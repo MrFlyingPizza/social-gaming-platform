@@ -14,6 +14,9 @@ As a side note, Docker is not the only container runtime available as many other
 ## Automatic Setup
 Visual Studio Code should be aware of our custom Docker container environment will prompt you to open this project inside of a dev container when you open it, where VS Code will automatically create a volume and Docker container for you to work in using our own [development Dockerfile](dev.Dockerfile).
 
+## Responding to Dev Container Changes
+If there are changes to the dev container Dockerfile or configuration after syncing your local repository with remote, you should promptly recreate your dev container to reflect those changes. The dev container extension should notify you when this happens.
+
 ## Manual Setup
 For whatever reason you can also manually create a Docker container, this does not require you to create a volume for the project. The directory of this README should be your working directory where you will execute commands described by the following steps.
 
