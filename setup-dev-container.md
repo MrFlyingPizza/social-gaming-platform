@@ -59,4 +59,10 @@ There are several reasons why you might need to change the Docker container envi
 If you need to do any of these, you must update the development Dockerfile and commit it to version control so that other developers can replicate your environment.
 
 ## Rebuilding the Docker Image
-Should you need to rebuild the Docker image
+Should you need to rebuild the Docker image if you made your own to start a Docker container manually. It may be wise to retag the old image before building the new image so that the old image is not untagged by the new image. New images will untag old images with the same tag.
+
+You can retag the old image through the following.
+```sh
+docker tag social-gaming-dev:latest social-gaming-dev:old
+```
+Use the command described in the [manual setup section](#manual-setup) to build the new image. 
