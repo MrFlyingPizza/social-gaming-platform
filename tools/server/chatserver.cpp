@@ -7,6 +7,7 @@
 
 
 #include "Server.h"
+#include "Lobby.h"
 
 #include <algorithm>
 #include <fstream>
@@ -15,6 +16,8 @@
 #include <string>
 #include <unistd.h>
 #include <vector>
+#include <unordered_map>
+
 
 
 using networking::Server;
@@ -23,7 +26,8 @@ using networking::Message;
 
 
 std::vector<Connection> clients;
-
+std::unordered_map<std::string, networking::Lobby> lobbies;
+std::unordered_map<Connection, std::string, networking::ConnectionHash> clientLobbyMap;
 
 void
 onConnect(Connection c) {
@@ -34,9 +38,18 @@ onConnect(Connection c) {
 
 void
 onDisconnect(Connection c) {
-  std::cout << "Connection lost: " << c.id << "\n";
-  auto eraseBegin = std::remove(std::begin(clients), std::end(clients), c);
-  clients.erase(eraseBegin, std::end(clients));
+    std::cout << "Connection lost: " << c.id << "\n";
+    auto eraseBegin = std::remove(clients.begin(), clients.end(), c);
+    clients.erase(eraseBegin, clients.end());
+
+    auto it = clientLobbyMap.find(c);
+    if (it != clientLobbyMap.end()) {
+        std::string lobbyId = it->second;
+        if (lobbies.find(lobbyId) != lobbies.end()) {
+            lobbies[lobbyId].removeClient(c);
+        }
+        clientLobbyMap.erase(it);
+    }
 }
 
 
@@ -53,11 +66,43 @@ processMessages(Server& server, const std::deque<Message>& incoming) {
   for (const auto& message : incoming) {
     if (message.text == "quit") {
       server.disconnect(message.connection);
+
     } else if (message.text == "shutdown") {
       std::cout << "Shutting down.\n";
       quit = true;
-    } else {
-      result << message.connection.id << "> " << message.text << "\n";
+
+    } else if (message.text.rfind("create ", 0) == 0) {
+      std::string lobbyId = message.text.substr(7);
+
+      if (lobbies.find(lobbyId) == lobbies.end()) {
+          lobbies[lobbyId] = networking::Lobby(lobbyId);
+      }
+      lobbies[lobbyId].addClient(message.connection);
+      clientLobbyMap[message.connection] = lobbyId;
+      result << "Created and joined lobby " << lobbyId << "\n";
+    } 
+
+    else if (message.text.rfind("join ", 0) == 0) {
+      std::string lobbyId = message.text.substr(5);
+
+      auto it = lobbies.find(lobbyId);
+      if (it != lobbies.end()) {
+          it->second.addClient(message.connection);
+          clientLobbyMap[message.connection] = lobbyId;
+          result << "Joined lobby " << lobbyId << "\n";
+      } else {
+          result << "Lobby " << lobbyId << " does not exist.\n";
+      }
+    }
+
+    else {
+      auto lobbyIt = clientLobbyMap.find(message.connection);
+      if (lobbyIt != clientLobbyMap.end()) {
+          std::string lobbyId = lobbyIt->second;
+          lobbies[lobbyId].appendMessage(message.connection.id + " > " + message.text);
+      } else {
+          result << "You are not in a lobby. Join or create one first.\n";
+      }
     }
   }
   return MessageResult{result.str(), quit};
@@ -65,12 +110,22 @@ processMessages(Server& server, const std::deque<Message>& incoming) {
 
 
 std::deque<Message>
-buildOutgoing(const std::string& log) {
-  std::deque<Message> outgoing;
-  for (auto client : clients) {
-    outgoing.push_back({client, log});
-  }
-  return outgoing;
+buildOutgoing() {
+    std::deque<Message> outgoing;
+
+    for (auto& [lobbyId, lobby] : lobbies) {
+        const auto& log = lobby.log;
+        if (log.empty()) continue;
+
+        for (const auto& client : lobby.clients) {
+            outgoing.push_back({client, log});
+        }
+
+        // Clear the lobby log after sending
+        lobby.clearLog();
+    }
+
+    return outgoing;
 }
 
 
@@ -112,7 +167,7 @@ main(int argc, char* argv[]) {
 
     const auto incoming = server.receive();
     const auto [log, shouldQuit] = processMessages(server, incoming);
-    const auto outgoing = buildOutgoing(log);
+    const auto outgoing = buildOutgoing();
     server.send(outgoing);
 
     if (shouldQuit || errorWhileUpdating) {
