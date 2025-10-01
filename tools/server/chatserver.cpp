@@ -17,7 +17,7 @@
 #include <unistd.h>
 #include <vector>
 #include <unordered_map>
-
+#include <cassert>
 
 
 using networking::Server;
@@ -98,34 +98,61 @@ processMessages(Server& server, const std::deque<Message>& incoming) {
     else {
       auto lobbyIt = clientLobbyMap.find(message.connection);
       if (lobbyIt != clientLobbyMap.end()) {
-          std::string lobbyId = lobbyIt->second;
-          lobbies[lobbyId].appendMessage(message.connection.id + " > " + message.text);
+        std::string lobbyId = lobbyIt->second;
+        auto lobbyMapIt = lobbies.find(lobbyId);
+        if (lobbyMapIt != lobbies.end()) {
+          assert(lobbyMapIt->second.clients.size() != 0);
+          
+          std::ostringstream msgStream;
+          msgStream << message.connection.id << " > " << message.text;
+          lobbyMapIt->second.appendMessage(msgStream.str());
+        }
       } else {
-          result << "You are not in a lobby. Join or create one first.\n";
+        result << "You are not in a lobby. Join or create one first.\n";
       }
     }
   }
   return MessageResult{result.str(), quit};
 }
 
+std::deque<Message>
+buildOutgoing(const std::string& serverLog) {
+  std::deque<Message> outgoing;
+  if (!clients.empty() && !serverLog.empty()) {
+    outgoing.push_back({clients[0], serverLog});
+  }
+  return outgoing;
+}
 
 std::deque<Message>
 buildOutgoing() {
-    std::deque<Message> outgoing;
+  std::deque<Message> outgoing;
 
-    for (auto& [lobbyId, lobby] : lobbies) {
-        const auto& log = lobby.log;
-        if (log.empty()) continue;
+  // Create a copy of lobby IDs to avoid iterator invalidation
+  std::vector<std::string> lobbyIds;
+  for (const auto& [lobbyId, lobby] : lobbies) {
+    lobbyIds.push_back(lobbyId);
+  }
 
-        for (const auto& client : lobby.clients) {
-            outgoing.push_back({client, log});
-        }
+  for (const auto& lobbyId : lobbyIds) {
+    auto lobbyIt = lobbies.find(lobbyId);
+    if (lobbyIt == lobbies.end()) {
+      continue;
+    }
+    
+    auto& lobby = lobbyIt->second;
+    const auto& log = lobby.log;
+    if (log.empty()) continue;
 
-        // Clear the lobby log after sending
-        lobby.clearLog();
+    for (const auto& client : lobby.clients) {
+        outgoing.push_back({client, log});
     }
 
-    return outgoing;
+    // Clear the lobby log after sending
+    lobby.clearLog();
+  }
+
+  return outgoing;
 }
 
 
@@ -169,6 +196,10 @@ main(int argc, char* argv[]) {
     const auto [log, shouldQuit] = processMessages(server, incoming);
     const auto outgoing = buildOutgoing();
     server.send(outgoing);
+
+    // server log for debugging
+    const auto server_outgoing = buildOutgoing(log);
+    server.send(server_outgoing);
 
     if (shouldQuit || errorWhileUpdating) {
       break;

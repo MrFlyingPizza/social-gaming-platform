@@ -11,7 +11,7 @@ namespace networking {
 struct Lobby {
     std::string id;
     std::vector<Connection> clients;
-    std::string log;
+    std::string log = "";
 
     Lobby() = default;
     Lobby(std::string lobbyId) : id(std::move(lobbyId)) {}
