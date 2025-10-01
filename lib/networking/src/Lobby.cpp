@@ -1,15 +1,21 @@
 #include "Lobby.h"
-#include <algorithm>
 
-void Lobby::addClient(networking::Connection c) {
+namespace networking {
+
+void Lobby::addClient(Connection c) {
     clients.push_back(c);
 }
 
-void Lobby::removeClient(networking::Connection c) {
-    auto it = std::remove(clients.begin(), clients.end(), c);
-    clients.erase(it, clients.end());
+void Lobby::removeClient(Connection c) {
+    clients.erase(std::remove(clients.begin(), clients.end(), c), clients.end());
 }
 
-void Lobby::addMessage(const networking::Message& message) {
-    log.push_back(message);
+void Lobby::appendMessage(const std::string& msg) {
+    log += msg + "\n";
 }
+
+void Lobby::clearLog() {
+    log.clear();
+}
+
+} // namespace networking

@@ -1,21 +1,26 @@
-#ifndef LOBBY_H
-#define LOBBY_H
+#ifndef NETWORKING_LOBBY_H
+#define NETWORKING_LOBBY_H
 
+#include "Server.h"
 #include <string>
 #include <vector>
-#include <deque>
-#include "Server.h"
+#include <algorithm>
+
+namespace networking {
 
 struct Lobby {
-    std::string id;
-    std::vector<networking::Connection> clients;
-    std::deque<networking::Message> log;
+    std::vector<Connection> clients;
+    std::string log;
 
-    Lobby(std::string lobbyId) : id(std::move(lobbyId)) {}
+    void addClient(Connection c);
 
-    void addClient(networking::Connection c);
-    void removeClient(networking::Connection c);
-    void addMessage(const networking::Message& message);
+    void removeClient(Connection c);
+
+    void appendMessage(const std::string& msg);
+
+    void clearLog();
 };
+
+}   // namespace networking
 
 #endif
