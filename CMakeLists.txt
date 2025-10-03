@@ -13,6 +13,9 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/lib")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/lib")
 
+include(cmake/CPM.cmake)
+include(FetchContent)
+
 if (CMAKE_SYSTEM_NAME STREQUAL Emscripten)
   set(NETWORKING_EMSCRIPTEN_BUILD ON)
   set(CMAKE_CXX_FLAGS_DEBUG
@@ -28,6 +31,12 @@ endif()
 option(ENABLE_FLUTTER_CLIENT "Build the Flutter client" ON)
 option(ENABLE_FTXUI_CLIENT   "Build the FTXUI client" ON)
 option(ENABLE_NCURSES_CLIENT "Build the NCurses client" ON)
+
+FetchContent_Declare(
+  googletest
+  URL https://github.com/google/googletest/archive/03597a01ee50ed33e9dfd640b249b4be3799d395.zip
+)
+FetchContent_MakeAvailable(googletest)
 
 add_subdirectory(lib)
 add_subdirectory(tools)
