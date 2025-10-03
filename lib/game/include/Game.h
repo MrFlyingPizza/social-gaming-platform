@@ -1,0 +1,5 @@
+namespace game
+{
+
+    class Game;
+}
