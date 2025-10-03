@@ -1,5 +1,3 @@
-include(cmake/CPM.cmake)
-
 # Downloads this wrapper library and tree-sitter.
 # Makes them available via the `cpp-tree-sitter` CMake library target.
 CPMAddPackage(
@@ -16,12 +14,12 @@ add_grammar_from_repo(tree-sitter-json                 # Defines the library nam
 )
 
 # Use the library in a demo program.
-add_library(src/Game.cpp)
-target_sources(demo
+add_library(game src/Game.cpp)
+target_sources(game
   PRIVATE
-    demo.cpp
+    src/Game.cpp
 )
-target_link_libraries(demo
+target_link_libraries(game Game.cpp
   tree-sitter-json
   cpp-tree-sitter
 )
