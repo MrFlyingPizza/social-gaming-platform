@@ -1,4 +1,5 @@
 #include "Lobby.h"
+#include <sstream>
 
 namespace networking {
 
@@ -16,7 +17,9 @@ bool Lobby::removeClient(Connection c) {
 }
 
 void Lobby::appendMessage(const std::string& msg) {
-    log += msg + "\n";
+    std::ostringstream oss;
+    oss << log << msg << '\n';
+    log = oss.str();
 }
 
 void Lobby::clearLog() {
