@@ -119,3 +119,36 @@ TEST_F(LobbyTest, AppendEmptyMessage) {
     
     EXPECT_EQ(lobby.log, "\n");
 }
+
+// Test clearing log
+TEST_F(LobbyTest, ClearLog) {
+    Lobby lobby("lobby1");
+    lobby.appendMessage("Message 1");
+    lobby.appendMessage("Message 2");
+    
+    EXPECT_FALSE(lobby.log.empty());
+    
+    lobby.clearLog();
+    
+    EXPECT_TRUE(lobby.log.empty());
+    EXPECT_EQ(lobby.log, "");
+}
+
+// Test clearing empty log
+TEST_F(LobbyTest, ClearEmptyLog) {
+    Lobby lobby("lobby1");
+    
+    lobby.clearLog();
+    
+    EXPECT_TRUE(lobby.log.empty());
+}
+
+// Test append after clear
+TEST_F(LobbyTest, AppendAfterClear) {
+    Lobby lobby("lobby1");
+    lobby.appendMessage("Message 1");
+    lobby.clearLog();
+    lobby.appendMessage("Message 2");
+    
+    EXPECT_EQ(lobby.log, "Message 2\n");
+}
