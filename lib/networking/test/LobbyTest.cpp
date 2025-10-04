@@ -92,3 +92,30 @@ TEST_F(LobbyTest, RemoveFromEmptyLobby) {
     EXPECT_TRUE(lobby.clients.empty());
 }
 
+
+// Test appending a single message
+TEST_F(LobbyTest, AppendSingleMessage) {
+    Lobby lobby("lobby1");
+    lobby.appendMessage("Hello, world!");
+    
+    EXPECT_EQ(lobby.log, "Hello, world!\n");
+}
+
+// Test appending multiple messages
+TEST_F(LobbyTest, AppendMultipleMessages) {
+    Lobby lobby("lobby1");
+    lobby.appendMessage("First message");
+    lobby.appendMessage("Second message");
+    lobby.appendMessage("Third message");
+    
+    std::string expected = "First message\nSecond message\nThird message\n";
+    EXPECT_EQ(lobby.log, expected);
+}
+
+// Test appending empty message
+TEST_F(LobbyTest, AppendEmptyMessage) {
+    Lobby lobby("lobby1");
+    lobby.appendMessage("");
+    
+    EXPECT_EQ(lobby.log, "\n");
+}
