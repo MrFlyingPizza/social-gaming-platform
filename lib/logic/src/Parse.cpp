@@ -1,0 +1,145 @@
+#include "sg/Parse.h"
+
+#include <sstream>
+
+namespace sg {
+
+static std::string slice(const std::string& src, const ts::Node& n) {
+    // Wrapper typically provides a byte-range accessor
+    auto range = n.getByteRange();  // { start, end }
+    return src.substr(range.start, range.end - range.start);
+}
+
+static std::string unquote(const std::string& s) {
+    if (s.size() >= 2 && s.front() == '"' && s.back() == '"') {
+        return s.substr(1, s.size() - 2);
+    }
+    return s;
+}
+
+// Forward decls
+static Value parseExpression(const ts::Node& n, const std::string& src);
+static Map parseValueMap(const ts::Node& n, const std::string& src);
+static List parseList(const ts::Node& n, const std::string& src);
+
+static Value parseExpression(const ts::Node& n, const std::string& src) {
+    ts::Node node = n;
+    while (node.getType() == "expression" && node.getNumChildren() == 1) {
+        node = node.getChild(0);
+    }
+
+    const std::string type(node.getType());
+
+    if (type == "quoted_string") {
+        std::string out;
+        for (uint32_t i = 0; i < node.getNumNamedChildren(); ++i) {
+            auto ch = node.getNamedChild(i);
+            if (ch.getType() == "string_text") {
+                out += slice(src, ch);
+            } else if (ch.getType() == "string_interpolation") {
+                // Keep interpolation raw for now (evaluate later if you want)
+                out += slice(src, ch);
+            }
+        }
+        if (out.empty())
+            out = unquote(slice(src, node));
+        return Value{std::move(out)};
+    }
+
+    if (type == "integer" || type == "number") {
+        const std::string num = slice(src, node);
+        if (num.find_first_of(".eE") != std::string::npos) {
+            return Value{std::stod(num)};
+        } else {
+            return Value{static_cast<int64_t>(std::stoll(num))};
+        }
+    }
+
+    if (type == "boolean") {
+        const std::string b = slice(src, node);
+        return Value{b.find("true") != std::string::npos};
+    }
+
+    if (type == "list_literal") {
+        return Value{parseList(node, src)};
+    }
+
+    if (type == "value_map") {
+        return Value{parseValueMap(node, src)};
+    }
+
+    if (type == "identifier") {
+        return Value{slice(src, node)};
+    }
+
+    if (node.getNumNamedChildren() == 1) {
+        return parseExpression(node.getNamedChild(0), src);
+    }
+
+    return Value{slice(src, node)};
+}
+
+static List parseList(const ts::Node& n, const std::string& src) {
+    List out;
+    for (uint32_t i = 0; i < n.getNumNamedChildren(); ++i) {
+        auto ch = n.getNamedChild(i);
+        if (ch.getType() == "expression_list") {
+            for (uint32_t j = 0; j < ch.getNumNamedChildren(); ++j) {
+                auto e = ch.getNamedChild(j);
+                out.push_back(parseExpression(e, src));
+            }
+        }
+    }
+    return out;
+}
+
+static Map parseValueMap(const ts::Node& n, const std::string& src) {
+    Map out;
+    for (uint32_t i = 0; i < n.getNumNamedChildren(); ++i) {
+        auto ch = n.getNamedChild(i);
+        if (ch.getType() == "map_entry") {
+            std::string key;
+            Value value;
+            for (uint32_t k = 0; k < ch.getNumNamedChildren(); ++k) {
+                auto part = ch.getNamedChild(k);
+                if (part.getType() == "identifier") {
+                    key = slice(src, part);
+                } else if (part.getType() == "expression") {
+                    value = parseExpression(part, src);
+                }
+            }
+            if (!key.empty())
+                out.emplace(std::move(key), std::move(value));
+        }
+    }
+    return out;
+}
+
+Map parseConstants(const ts::Node& root, const std::string& src) {
+    for (uint32_t i = 0; i < root.getNumNamedChildren(); ++i) {
+        auto ch = root.getNamedChild(i);
+        if (ch.getType() == "constants") {
+            for (uint32_t j = 0; j < ch.getNumNamedChildren(); ++j) {
+                auto nm = ch.getNamedChild(j);
+                if (nm.getType() == "value_map") {
+                    return parseValueMap(nm, src);
+                }
+            }
+        }
+    }
+    return {};
+}
+
+GameSpec parseSpec(const std::string& source) {
+    ts::Language language = tree_sitter_socialgaming();
+    ts::Parser parser{language};
+    ts::Tree tree = parser.parseString(source);
+    ts::Node root = tree.getRootNode();
+
+    GameSpec spec;
+    spec.constants = parseConstants(root, source);
+    // TODO: similarly parse variables / perPlayer / perAudience / rules, etc.
+    return spec;
+}
+
+}  // namespace sg
