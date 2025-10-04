@@ -40,3 +40,17 @@ install(TARGETS networking
   ARCHIVE DESTINATION lib
 )
 
+if(BUILD_TESTING)
+  add_executable(lobby_test
+    test/LobbyTest.cpp
+  )
+
+  target_link_libraries(lobby_test
+    PRIVATE
+      networking
+      gtest_main
+  )
+
+  add_test(NAME LobbyTest COMMAND lobby_test)
+endif()
+
