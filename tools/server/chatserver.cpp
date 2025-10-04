@@ -54,14 +54,14 @@ onDisconnect(Connection c) {
 
 
 struct MessageResult {
-  std::string result;
+  std::deque<Message> messages;
   bool shouldShutdown;
 };
 
 
 MessageResult
 processMessages(Server& server, const std::deque<Message>& incoming) {
-  std::ostringstream result;
+  std::deque<Message> serverMessages;
   bool quit = false;
   for (const auto& message : incoming) {
     if (message.text == "quit") {
@@ -79,20 +79,25 @@ processMessages(Server& server, const std::deque<Message>& incoming) {
       }
       lobbies[lobbyId].addClient(message.connection);
       clientLobbyMap[message.connection] = lobbyId;
-      result << "Created and joined lobby " << lobbyId << "\n";
+      
+      std::ostringstream response;
+      response << "Created and joined lobby " << lobbyId << "\n";
+      serverMessages.push_back({message.connection, response.str()});
     } 
 
     else if (message.text.rfind("join ", 0) == 0) {
       std::string lobbyId = message.text.substr(5);
 
+      std::ostringstream response;
       auto it = lobbies.find(lobbyId);
       if (it != lobbies.end()) {
           it->second.addClient(message.connection);
           clientLobbyMap[message.connection] = lobbyId;
-          result << "Joined lobby " << lobbyId << "\n";
+          response << "Joined lobby " << lobbyId << "\n";
       } else {
-          result << "Lobby " << lobbyId << " does not exist.\n";
+          response << "Lobby " << lobbyId << " does not exist.\n";
       }
+      serverMessages.push_back({message.connection, response.str()});
     }
 
     else {
@@ -108,39 +113,23 @@ processMessages(Server& server, const std::deque<Message>& incoming) {
           lobbyMapIt->second.appendMessage(msgStream.str());
         }
       } else {
-        result << "You are not in a lobby. Join or create one first.\n";
+        std::ostringstream response;
+        response << "You are not in a lobby. Join or create one first.\n";
+        serverMessages.push_back({message.connection, response.str()});
       }
     }
   }
-  return MessageResult{result.str(), quit};
+  return MessageResult{serverMessages, quit};
 }
 
-std::deque<Message>
-buildOutgoing(const std::string& serverLog) {
-  std::deque<Message> outgoing;
-  if (!clients.empty() && !serverLog.empty()) {
-    outgoing.push_back({clients[0], serverLog});
-  }
-  return outgoing;
-}
 
+
+// This function is for the lobbies
 std::deque<Message>
 buildOutgoing() {
   std::deque<Message> outgoing;
 
-  // Create a copy of lobby IDs to avoid iterator invalidation
-  std::vector<std::string> lobbyIds;
-  for (const auto& [lobbyId, lobby] : lobbies) {
-    lobbyIds.push_back(lobbyId);
-  }
-
-  for (const auto& lobbyId : lobbyIds) {
-    auto lobbyIt = lobbies.find(lobbyId);
-    if (lobbyIt == lobbies.end()) {
-      continue;
-    }
-    
-    auto& lobby = lobbyIt->second;
+  for (auto& [lobbyId, lobby] : lobbies) {
     const auto& log = lobby.log;
     if (log.empty()) continue;
 
@@ -148,7 +137,6 @@ buildOutgoing() {
         outgoing.push_back({client, log});
     }
 
-    // Clear the lobby log after sending
     lobby.clearLog();
   }
 
@@ -193,13 +181,10 @@ main(int argc, char* argv[]) {
     }
 
     const auto incoming = server.receive();
-    const auto [log, shouldQuit] = processMessages(server, incoming);
+    const auto [serverMessages, shouldQuit] = processMessages(server, incoming);
     const auto outgoing = buildOutgoing();
     server.send(outgoing);
-
-    // server log for debugging
-    const auto server_outgoing = buildOutgoing(log);
-    server.send(server_outgoing);
+    server.send(serverMessages);
 
     if (shouldQuit || errorWhileUpdating) {
       break;
