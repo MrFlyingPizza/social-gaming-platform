@@ -19,6 +19,7 @@ Implementation of the `Logic` portion of the Social Gaming Platform
 <!-- =================================================== -->
 
 ## Development Information
+**Note:** development setup was done using Linux environment
 
 ### Build & Run
 ```bash
