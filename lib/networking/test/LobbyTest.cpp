@@ -152,3 +152,34 @@ TEST_F(LobbyTest, AppendAfterClear) {
     
     EXPECT_EQ(lobby.log, "Message 2\n");
 }
+
+// Test a combination of Lobby operations: add clients, append messages, remove clients
+TEST_F(LobbyTest, ComplexWorkflow) {
+    Lobby lobby("game-lobby");
+    
+    // Add clients
+    lobby.addClient(conn1);
+    lobby.addClient(conn2);
+    EXPECT_EQ(lobby.clients.size(), 2);
+    
+    // Append messages
+    lobby.appendMessage("Player 1 joined");
+    lobby.appendMessage("Player 2 joined");
+    EXPECT_FALSE(lobby.log.empty());
+    
+    // Remove a client
+    bool removed = lobby.removeClient(conn1);
+    EXPECT_TRUE(removed);
+    EXPECT_EQ(lobby.clients.size(), 1);
+    
+    // Append more messages
+    lobby.appendMessage("Player 1 left");
+    
+    // Clear log
+    lobby.clearLog();
+    EXPECT_TRUE(lobby.log.empty());
+    
+    // Client list should remain unchanged
+    EXPECT_EQ(lobby.clients.size(), 1);
+    EXPECT_EQ(lobby.clients[0], conn2);
+}
