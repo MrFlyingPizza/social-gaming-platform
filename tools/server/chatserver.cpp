@@ -71,17 +71,58 @@ processMessages(Server& server, const std::deque<Message>& incoming) {
       std::cout << "Shutting down.\n";
       quit = true;
 
-    } else if (message.text.rfind("create ", 0) == 0) {
+    }
+    
+    else if (message.text == "list") {
+      std::ostringstream response;
+      response << "Available commands:\n"
+               << "  create <lobby_name> - Create a new lobby and join it\n"
+               << "  exit - Exit your currently joined lobby\n"
+               << "  join <lobby_name> - Join an existing lobby\n"
+               << "  list - Show this list of commands\n"
+               << "  quit - Disconnect from the server\n";
+      serverMessages.push_back({message.connection, response.str()});
+    }
+
+    else if (message.text == "exit") {
+      std::ostringstream response;
+
+      auto lobbyMapIt = clientLobbyMap.find(message.connection);
+      if (lobbyMapIt != clientLobbyMap.end()) {
+        auto lobbyIt = lobbies.find(lobbyMapIt->second);
+
+        if (lobbyIt != lobbies.end()) {
+          lobbyIt->second.removeClient(message.connection);
+          clientLobbyMap.erase(message.connection);
+
+          response << "Exited lobby " << lobbyMapIt->second << ".\n";
+        } else {
+          std::cerr << "FATAL ERROR: Client-lobby mapping is out of sync!\n"
+                    << "Client " << message.connection.id 
+                    << " is mapped to non-existent lobby " << lobbyMapIt->second << "\n";
+          std::abort();          
+        }
+
+      } else {
+        response << "You are not in lobby " << lobbyMapIt->second << ".\n";
+      }
+      serverMessages.push_back({message.connection, response.str()});
+    }
+    
+    else if (message.text.rfind("create ", 0) == 0) {
       std::string lobbyId = message.text.substr(7);
 
+      std::ostringstream response;
       if (lobbies.find(lobbyId) == lobbies.end()) {
           lobbies[lobbyId] = networking::Lobby(lobbyId);
+          lobbies[lobbyId].addClient(message.connection);
+          clientLobbyMap[message.connection] = lobbyId;
+          
+          response << "Created and joined lobby " << lobbyId << ".\n";
+      } else {
+        response << "Lobby " << lobbyId << " already exists.\n";
       }
-      lobbies[lobbyId].addClient(message.connection);
-      clientLobbyMap[message.connection] = lobbyId;
-      
-      std::ostringstream response;
-      response << "Created and joined lobby " << lobbyId << "\n";
+
       serverMessages.push_back({message.connection, response.str()});
     } 
 
