@@ -4,7 +4,10 @@ project(sg_parse_demo LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-include(cmake/CPM.cmake)
+if(NOT COMMAND CPMAddPackage)
+  # CPM isn't available yet — include the local CPM wrapper.
+  include(cmake/CPM.cmake)
+endif()
 
 # 1. Fetch wrapper + core tree-sitter
 CPMAddPackage(

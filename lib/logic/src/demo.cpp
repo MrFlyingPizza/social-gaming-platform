@@ -5,9 +5,9 @@
 #include <sstream>
 #include <string>
 
-#include "sg/Parse.h"  // brings parseSpec + extern lang symbol
-#include "sg/Spec.h"
-#include "sg/Value.h"
+#include "Parse.h"  // brings parseSpec + extern lang symbol
+#include "Spec.h"
+#include "Value.h"
 
 static std::string slurp(const std::string& path) {
     std::ifstream in(path, std::ios::binary);

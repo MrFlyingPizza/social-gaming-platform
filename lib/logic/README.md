@@ -143,10 +143,9 @@ logic/
 ├── games/
 │   └── rock-paper-scissors.game
 ├── include/
-│   └── sg/
-│       ├── Value.h
-│       ├── Spec.h
-│       └── Parse.h
+│    ├── Value.h
+│    ├── Spec.h
+│    └── Parse.h
 ├── src/
 │   ├── Parse.cpp
 │   └── demo.cpp
@@ -160,9 +159,9 @@ logic/
 - `/rock-paper-scissors.game`: rock-paper-scissors game configuration file
 
 ### /include
-- `/sg/Parse.h`: parsing API, callers hand in source text and get a `GameSpec` back
-- `/sg/Spec.h`: top-level container for parsed values (game spec)
-- `/sg/Value.h`: generic data model for parsed values
+- `/Parse.h`: parsing API, callers hand in source text and get a `GameSpec` back
+- `/Spec.h`: top-level container for parsed values (game spec)
+- `/Value.h`: generic data model for parsed values
 
 ### /src
 - `/demo.cpp`: CLI demo to parse a `.game` file and print sample lookups
