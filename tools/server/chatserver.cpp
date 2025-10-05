@@ -73,14 +73,30 @@ processMessages(Server& server, const std::deque<Message>& incoming) {
 
     }
     
-    else if (message.text == "list") {
+    else if (message.text == "list commands") {
       std::ostringstream response;
       response << "Available commands:\n"
                << "  create <lobby_name> - Create a new lobby and join it\n"
                << "  exit - Exit your currently joined lobby\n"
                << "  join <lobby_name> - Join an existing lobby\n"
-               << "  list - Show this list of commands\n"
+               << "  list commands - Show this list of commands\n"
+               << "  list lobbies - Show all available lobbies\n"
                << "  quit - Disconnect from the server\n";
+      serverMessages.push_back({message.connection, response.str()});
+    }
+
+    else if (message.text == "list lobbies") {
+      std::ostringstream response;
+      
+      if (lobbies.empty()) {
+        response << "No lobbies available.\n";
+      } else {
+        response << "Available lobbies:\n";
+        for (const auto& [lobbyId, lobby] : lobbies) {
+          response << "  " << lobbyId << " (" << lobby.clients.size() << " client(s))\n";
+        }
+      }
+      
       serverMessages.push_back({message.connection, response.str()});
     }
 

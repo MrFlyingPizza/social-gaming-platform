@@ -35,7 +35,7 @@
       $('#connect').click(function() {
         ws = new WebSocket(uri.value);
         ws.onopen = function(ev) {
-          appendText("Connected! Type \"list\" to see a list of commands.\n");
+          appendText("Connected! Type \"list commands\" to see a list of commands.\n");
         };
         ws.onclose = function(ev) {
           appendText("Disconnected!\n");
