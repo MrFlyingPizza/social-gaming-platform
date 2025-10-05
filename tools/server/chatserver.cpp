@@ -129,7 +129,10 @@ processMessages(Server& server, const std::deque<Message>& incoming) {
       std::string lobbyId = message.text.substr(7);
 
       std::ostringstream response;
-      if (lobbies.find(lobbyId) == lobbies.end()) {
+
+      if (clientLobbyMap.find(message.connection) != clientLobbyMap.end()) {
+        response << "You are already in a lobby. Use 'exit' to leave it first.\n";
+      } else if (lobbies.find(lobbyId) == lobbies.end()) {
           lobbies[lobbyId] = networking::Lobby(lobbyId);
           lobbies[lobbyId].addClient(message.connection);
           clientLobbyMap[message.connection] = lobbyId;
@@ -146,14 +149,20 @@ processMessages(Server& server, const std::deque<Message>& incoming) {
       std::string lobbyId = message.text.substr(5);
 
       std::ostringstream response;
-      auto it = lobbies.find(lobbyId);
-      if (it != lobbies.end()) {
-          it->second.addClient(message.connection);
-          clientLobbyMap[message.connection] = lobbyId;
-          response << "Joined lobby " << lobbyId << "\n";
+
+      if (clientLobbyMap.find(message.connection) != clientLobbyMap.end()) {
+        response << "You are already in a lobby. Use 'exit' to leave it first.\n";
       } else {
-          response << "Lobby " << lobbyId << " does not exist.\n";
+        auto it = lobbies.find(lobbyId);
+        if (it != lobbies.end()) {
+            it->second.addClient(message.connection);
+            clientLobbyMap[message.connection] = lobbyId;
+            response << "Joined lobby " << lobbyId << "\n";
+        } else {
+            response << "Lobby " << lobbyId << " does not exist.\n";
+        }        
       }
+
       serverMessages.push_back({message.connection, response.str()});
     }
 
