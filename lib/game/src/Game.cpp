@@ -17,14 +17,16 @@ static std::string slurp(const std::string& path) {
 }
 namespace game {
     Game::Game(const sg::Value& ID, const sg::Value& name) : gameID(ID), hostName(name.asString()) {
+        sg::Map playerMap;
         assert(name.isString());
-        player::Player host(name);
-        listOfPlayers.insert({name.asString(), host.getPlayerMap()});
+        player::Player host(name, std::move(playerMap));
+        listOfPlayers.insert({name.asString(), playerMap});
     }
     void Game::addPlayer(const sg::Value& playerName){
+        sg::Map playerMap;
         assert(playerName.isString());
-        player::Player p = player::Player(playerName);
-        listOfPlayers.insert({playerName.asString(), p.getPlayerMap()});
+        player::Player p = player::Player(playerName, std::move(playerMap));
+        listOfPlayers.insert({playerName.asString(), playerMap});
     }
     void Game::removePlayer(const std::string& name){
         size_t removed = listOfPlayers.erase(name);
