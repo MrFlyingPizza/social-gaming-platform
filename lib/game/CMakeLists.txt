@@ -19,7 +19,9 @@ target_sources(game
   PRIVATE
     src/Game.cpp
 )
-target_link_libraries(game Game.cpp
-  tree-sitter-json
-  cpp-tree-sitter
+target_link_libraries(Game
+  PUBLIC
+    tree-sitter-json
+    cpp-tree-sitter
+    logic
 )
