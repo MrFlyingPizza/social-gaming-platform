@@ -36,6 +36,10 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(googletest)
 
+if(BUILD_TESTING)
+  enable_testing()
+endif()
+
 add_subdirectory(lib)
 add_subdirectory(tools)
 
