@@ -1,4 +1,13 @@
-FROM ubuntu:noble
+FROM gcc:15.2-trixie
 
 # Ideally, keep all installations within 1 RUN statement to reduce the number of layers to the image when building.
-RUN apt-get update && apt-get install -y git build-essential gdb valgrind cmake libboost-all-dev wget curl clang clang-format
+RUN apt-get update \
+    && apt install -y \
+        gdb \
+        valgrind \
+        libboost-all-dev \
+        curl \
+        cmake \
+        gfortran-
+# no need for gfortran
+# no trailing "\" or it will break VSCode launching dev container

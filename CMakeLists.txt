@@ -28,15 +28,17 @@ else()
   )
 endif()
 
-option(ENABLE_FLUTTER_CLIENT "Build the Flutter client" ON)
 option(ENABLE_FTXUI_CLIENT   "Build the FTXUI client" ON)
-option(ENABLE_NCURSES_CLIENT "Build the NCurses client" ON)
 
 FetchContent_Declare(
   googletest
   URL https://github.com/google/googletest/archive/03597a01ee50ed33e9dfd640b249b4be3799d395.zip
 )
 FetchContent_MakeAvailable(googletest)
+
+if(BUILD_TESTING)
+  enable_testing()
+endif()
 
 add_subdirectory(lib)
 add_subdirectory(tools)
