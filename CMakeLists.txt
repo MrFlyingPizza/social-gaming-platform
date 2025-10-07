@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.24)
 project(SocialGamingPlatform LANGUAGES C CXX)
 
+# Make libraries build with -fPIC by default (for PIE-safe linking)
+# Avoid "PIE vs. non-PIC mismatch at link time" errors
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
 set(PACKAGE_NAME SocialGamingPlatform)
 set(PACKAGE_VERSION 0.3)
 set(PACKAGE_STRING "${PACKAGE_NAME} ${PACKAGE_VERSION}")

@@ -57,8 +57,6 @@ rm -rf build
 
 # create an out-of-source build dir and configure
 cmake -S . -B build -G "Unix Makefiles" 
-# OR to ignore ftx-ui for quicker build
-cmake -S . -B build -G "Unix Makefiles" -DENABLE_FTXUI_CLIENT=OFF
 
 # build the parser demo only
 cmake --build build --target sg_demo -j
