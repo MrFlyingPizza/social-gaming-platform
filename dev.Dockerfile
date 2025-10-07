@@ -8,6 +8,8 @@ RUN apt-get update \
         libboost-all-dev \
         curl \
         cmake \
+        clang \
+        clang-format \
         gfortran-
 # no need for gfortran
 # no trailing "\" or it will break VSCode launching dev container
