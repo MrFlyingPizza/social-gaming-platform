@@ -26,8 +26,9 @@ using networking::Message;
 
 
 std::vector<Connection> clients;
-std::unordered_map<std::string, networking::Lobby> lobbies;
-std::unordered_map<Connection, std::string, networking::ConnectionHash> clientLobbyMap;
+std::unordered_map<size_t, networking::Lobby> lobbies;
+std::unordered_map<Connection, size_t, networking::ConnectionHash> clientLobbyMap;
+size_t nextLobbyId = 1;
 
 void
 onConnect(Connection c) {
@@ -44,7 +45,7 @@ onDisconnect(Connection c) {
 
     auto it = clientLobbyMap.find(c);
     if (it != clientLobbyMap.end()) {
-        std::string lobbyId = it->second;
+        size_t lobbyId = it->second;
         if (lobbies.find(lobbyId) != lobbies.end()) {
             lobbies[lobbyId].removeClient(c);
         }
@@ -76,9 +77,9 @@ processMessages(Server& server, const std::deque<Message>& incoming) {
     else if (message.text == "list commands") {
       std::ostringstream response;
       response << "Available commands:\n"
-               << "  create <lobby_name> - Create a new lobby and join it\n"
+               << "  create &lt;lobby_name&gt; - Create a new lobby and join it\n"
                << "  exit - Exit your currently joined lobby\n"
-               << "  join <lobby_name> - Join an existing lobby\n"
+               << "  join &lt;lobby_id&gt; - Join an existing lobby\n"
                << "  list commands - Show this list of commands\n"
                << "  list lobbies - Show all available lobbies\n"
                << "  quit - Disconnect from the server\n";
@@ -93,7 +94,8 @@ processMessages(Server& server, const std::deque<Message>& incoming) {
       } else {
         response << "Available lobbies:\n";
         for (const auto& [lobbyId, lobby] : lobbies) {
-          response << "  " << lobbyId << " (" << lobby.clients.size() << " client(s))\n";
+          response << "  [" << lobbyId << "] " << lobby.getName() 
+                   << " (" << lobby.clients.size() << " client(s))\n";
         }
       }
       
@@ -115,52 +117,56 @@ processMessages(Server& server, const std::deque<Message>& incoming) {
         } else {
           std::cerr << "FATAL ERROR: Client-lobby mapping is out of sync!\n"
                     << "Client " << message.connection.id 
-                    << " is mapped to non-existent lobby " << lobbyMapIt->second << "\n";
+                    << " is mapped to non-existent lobby id " << lobbyMapIt->second << "\n";
           std::abort();          
         }
 
       } else {
-        response << "You are not in lobby " << lobbyMapIt->second << ".\n";
+        response << "You are not in a lobby.\n";
       }
       serverMessages.push_back({message.connection, response.str()});
     }
     
     else if (message.text.rfind("create ", 0) == 0) {
-      std::string lobbyId = message.text.substr(7);
+      std::string lobbyName = message.text.substr(7);
 
       std::ostringstream response;
 
       if (clientLobbyMap.find(message.connection) != clientLobbyMap.end()) {
         response << "You are already in a lobby. Use 'exit' to leave it first.\n";
-      } else if (lobbies.find(lobbyId) == lobbies.end()) {
-          lobbies[lobbyId] = networking::Lobby(lobbyId);
-          lobbies[lobbyId].addClient(message.connection);
-          clientLobbyMap[message.connection] = lobbyId;
-          
-          response << "Created and joined lobby " << lobbyId << ".\n";
       } else {
-        response << "Lobby " << lobbyId << " already exists.\n";
+        size_t newId = nextLobbyId++;
+        lobbies[newId] = networking::Lobby(newId, lobbyName);
+        lobbies[newId].addClient(message.connection);
+        clientLobbyMap[message.connection] = newId;
+        
+        response << "Created and joined lobby [" << newId << "] " << lobbyName << ".\n";        
       }
 
       serverMessages.push_back({message.connection, response.str()});
     } 
 
     else if (message.text.rfind("join ", 0) == 0) {
-      std::string lobbyId = message.text.substr(5);
-
+      std::string idStr = message.text.substr(5);
+      
       std::ostringstream response;
 
       if (clientLobbyMap.find(message.connection) != clientLobbyMap.end()) {
         response << "You are already in a lobby. Use 'exit' to leave it first.\n";
       } else {
-        auto it = lobbies.find(lobbyId);
-        if (it != lobbies.end()) {
+         try {
+          size_t lobbyId = std::stoull(idStr);
+          auto it = lobbies.find(lobbyId);
+          if (it != lobbies.end()) {
             it->second.addClient(message.connection);
             clientLobbyMap[message.connection] = lobbyId;
-            response << "Joined lobby " << lobbyId << "\n";
-        } else {
-            response << "Lobby " << lobbyId << " does not exist.\n";
-        }        
+            response << "Joined lobby [" << lobbyId << "] " << it->second.getName() << "\n";
+          } else {
+            response << "Lobby with ID " << lobbyId << " does not exist.\n";
+          }
+        } catch (const std::exception&) {
+          response << "Invalid lobby ID format.\n";
+        }      
       }
 
       serverMessages.push_back({message.connection, response.str()});
@@ -169,7 +175,7 @@ processMessages(Server& server, const std::deque<Message>& incoming) {
     else {
       auto lobbyIt = clientLobbyMap.find(message.connection);
       if (lobbyIt != clientLobbyMap.end()) {
-        std::string lobbyId = lobbyIt->second;
+        size_t lobbyId = lobbyIt->second;
         auto lobbyMapIt = lobbies.find(lobbyId);
         if (lobbyMapIt != lobbies.end()) {
           assert(lobbyMapIt->second.clients.size() != 0);
