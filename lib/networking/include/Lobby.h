@@ -9,13 +9,15 @@
 namespace networking {
 
 struct Lobby {
-    std::string id;
+    size_t id;
+    std::string name;
     std::vector<Connection> clients;
     std::string log = "";
 
     Lobby() = default;
-    Lobby(std::string lobbyId) : id(std::move(lobbyId)) {}
-
+    Lobby(size_t lobbyId, std::string lobbyName) 
+        : id(lobbyId), name(std::move(lobbyName)) {}
+        
     void addClient(Connection c);
 
     bool removeClient(Connection c);
@@ -23,6 +25,8 @@ struct Lobby {
     void appendMessage(const std::string& msg);
 
     void clearLog();
+
+    const std::string& getName() const;
 };
 
 }   // namespace networking

@@ -26,4 +26,8 @@ void Lobby::clearLog() {
     log.clear();
 }
 
+const std::string& Lobby::getName() const {
+    return name;
+}
+
 } // namespace networking
