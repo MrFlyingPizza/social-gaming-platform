@@ -14,7 +14,7 @@ using Map = std::unordered_map<std::string, Value>;
 
 struct Value {
     // monostate represents null/empty
-    using Var = std::variant<std::monostate, bool, uint32_t, int64_t, double, std::string, List, Map>;
+    using Var = std::variant<std::monostate, bool, int64_t, double, std::string, List, Map>;
     Var v;
 
     // isXxx() → type check

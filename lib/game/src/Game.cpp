@@ -16,7 +16,7 @@ static std::string slurp(const std::string& path) {
     return ss.str();
 }
 namespace game {
-    Game::Game(const sg::Value& ID, const sg::Value& name) : gameID(ID), hostName(name.asString()) {
+    Game::Game(const size_t& ID, const sg::Value& name) : gameID(ID), hostName(name.asString()) {
         sg::Map playerMap;
         assert(name.isString());
         player::Player host(name, std::move(playerMap));
