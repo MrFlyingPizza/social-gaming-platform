@@ -28,9 +28,7 @@ else()
   )
 endif()
 
-option(ENABLE_FLUTTER_CLIENT "Build the Flutter client" ON)
 option(ENABLE_FTXUI_CLIENT   "Build the FTXUI client" ON)
-option(ENABLE_NCURSES_CLIENT "Build the NCurses client" ON)
 
 FetchContent_Declare(
   googletest
