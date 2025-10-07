@@ -9,12 +9,6 @@
 #include "Spec.h"
 #include "Value.h"
 
-static std::string slurp(const std::string& path) {
-    std::ifstream in(path, std::ios::binary);
-    std::ostringstream ss;
-    ss << in.rdbuf();
-    return ss.str();
-}
 namespace game {
     Game::Game(const size_t& ID, const sg::Value& name) : gameID(ID), hostName(name.asString()) {
         sg::Map playerMap;
@@ -32,15 +26,4 @@ namespace game {
         size_t removed = listOfPlayers.erase(name);
         assert(removed != 0);
     }
-}
-int main(int argc, char** argv) {
-    if (argc < 2) {
-        std::cerr << "Usage: <Path to game.cpp> <path-to .game>\n";
-        return 1;
-    }
-
-    const std::string src = slurp(argv[1]);
-    sg::GameSpec spec = sg::parseSpec(src);
-
-    return 0;
 }
