@@ -9,7 +9,7 @@
 namespace networking {
 
 struct Lobby {
-    size_t id;
+    size_t id = 0;
     std::string name;
     std::vector<Connection> clients;
     std::string log = "";

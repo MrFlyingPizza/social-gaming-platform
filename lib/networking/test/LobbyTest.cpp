@@ -19,22 +19,30 @@ protected:
 // Test default constructor
 TEST_F(LobbyTest, DefaultConstructor) {
     Lobby lobby;
-    EXPECT_EQ(lobby.id, "");
+    EXPECT_EQ(lobby.id, 0);
+    EXPECT_EQ(lobby.name, "");
     EXPECT_TRUE(lobby.clients.empty());
     EXPECT_EQ(lobby.log, "");
 }
 
 // Test parameterized constructor
 TEST_F(LobbyTest, ParameterizedConstructor) {
-    Lobby lobby("test-lobby");
-    EXPECT_EQ(lobby.id, "test-lobby");
+    Lobby lobby(1, "test-lobby");
+    EXPECT_EQ(lobby.id, 1);
+    EXPECT_EQ(lobby.name, "test-lobby");
     EXPECT_TRUE(lobby.clients.empty());
     EXPECT_EQ(lobby.log, "");
 }
 
+// Test getName function
+TEST_F(LobbyTest, GetName) {
+    Lobby lobby(5, "custom-lobby");
+    EXPECT_EQ(lobby.getName(), "custom-lobby");
+}
+
 // Test adding a single client
 TEST_F(LobbyTest, AddSingleClient) {
-    Lobby lobby("lobby1");
+    Lobby lobby(1, "lobby1");
     lobby.addClient(conn1);
     
     EXPECT_EQ(lobby.clients.size(), 1);
@@ -43,7 +51,7 @@ TEST_F(LobbyTest, AddSingleClient) {
 
 // Test adding multiple clients
 TEST_F(LobbyTest, AddMultipleClients) {
-    Lobby lobby("lobby1");
+    Lobby lobby(1, "lobby1");
     lobby.addClient(conn1);
     lobby.addClient(conn2);
     lobby.addClient(conn3);
@@ -56,7 +64,7 @@ TEST_F(LobbyTest, AddMultipleClients) {
 
 // Test removing an existing client
 TEST_F(LobbyTest, RemoveExistingClient) {
-    Lobby lobby("lobby1");
+    Lobby lobby(1, "lobby1");
     lobby.addClient(conn1);
     lobby.addClient(conn2);
     lobby.addClient(conn3);
@@ -71,7 +79,7 @@ TEST_F(LobbyTest, RemoveExistingClient) {
 
 // Test removing a non-existing client
 TEST_F(LobbyTest, RemoveNonExistingClient) {
-    Lobby lobby("lobby1");
+    Lobby lobby(1, "lobby1");
     lobby.addClient(conn1);
     
     Connection conn4{4};
@@ -84,7 +92,7 @@ TEST_F(LobbyTest, RemoveNonExistingClient) {
 
 // Test removing from an empty lobby
 TEST_F(LobbyTest, RemoveFromEmptyLobby) {
-    Lobby lobby("lobby1");
+    Lobby lobby(1, "lobby1");
     
     bool removed = lobby.removeClient(conn1);
     
@@ -95,7 +103,7 @@ TEST_F(LobbyTest, RemoveFromEmptyLobby) {
 
 // Test appending a single message
 TEST_F(LobbyTest, AppendSingleMessage) {
-    Lobby lobby("lobby1");
+    Lobby lobby(1, "lobby1");
     lobby.appendMessage("Hello, world!");
     
     EXPECT_EQ(lobby.log, "Hello, world!\n");
@@ -103,7 +111,7 @@ TEST_F(LobbyTest, AppendSingleMessage) {
 
 // Test appending multiple messages
 TEST_F(LobbyTest, AppendMultipleMessages) {
-    Lobby lobby("lobby1");
+    Lobby lobby(1, "lobby1");
     lobby.appendMessage("First message");
     lobby.appendMessage("Second message");
     lobby.appendMessage("Third message");
@@ -114,7 +122,7 @@ TEST_F(LobbyTest, AppendMultipleMessages) {
 
 // Test appending empty message
 TEST_F(LobbyTest, AppendEmptyMessage) {
-    Lobby lobby("lobby1");
+    Lobby lobby(1, "lobby1");
     lobby.appendMessage("");
     
     EXPECT_EQ(lobby.log, "\n");
@@ -122,7 +130,7 @@ TEST_F(LobbyTest, AppendEmptyMessage) {
 
 // Test clearing log
 TEST_F(LobbyTest, ClearLog) {
-    Lobby lobby("lobby1");
+    Lobby lobby(1, "lobby1");
     lobby.appendMessage("Message 1");
     lobby.appendMessage("Message 2");
     
@@ -136,7 +144,7 @@ TEST_F(LobbyTest, ClearLog) {
 
 // Test clearing empty log
 TEST_F(LobbyTest, ClearEmptyLog) {
-    Lobby lobby("lobby1");
+    Lobby lobby(1, "lobby1");
     
     lobby.clearLog();
     
@@ -145,7 +153,7 @@ TEST_F(LobbyTest, ClearEmptyLog) {
 
 // Test append after clear
 TEST_F(LobbyTest, AppendAfterClear) {
-    Lobby lobby("lobby1");
+    Lobby lobby(1, "lobby1");
     lobby.appendMessage("Message 1");
     lobby.clearLog();
     lobby.appendMessage("Message 2");
@@ -155,7 +163,7 @@ TEST_F(LobbyTest, AppendAfterClear) {
 
 // Test a combination of Lobby operations: add clients, append messages, remove clients
 TEST_F(LobbyTest, ComplexWorkflow) {
-    Lobby lobby("game-lobby");
+    Lobby lobby(1, "game-lobby");
     
     // Add clients
     lobby.addClient(conn1);
