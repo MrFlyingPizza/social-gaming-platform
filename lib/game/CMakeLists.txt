@@ -19,15 +19,17 @@ target_sources(game
   PRIVATE
     src/Game.cpp
 )
+
+# adds files to this target for other targets to include.
 target_include_directories(game
   PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/../logic/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
 )
 
 target_link_libraries(game
   PUBLIC
     tree-sitter-json
     cpp-tree-sitter
-    logic
+    sgparser
 )
