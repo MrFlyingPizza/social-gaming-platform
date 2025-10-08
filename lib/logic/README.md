@@ -15,6 +15,14 @@ Implementation of the `Logic` portion of the Social Gaming Platform
 
 ## Development Information
 - Development information found in root `README.md`
+- In `demo.cpp` you can view either the *raw tree-sitter view* or the *parsed view*
+```bash
+# Print readable tree (named nodes only)
+./bin/sg_demo ../games/rock-paper-scissors.game --raw
+
+# Print full tree (all nodes including punctuation, keywords, etc.)
+./bin/sg_demo ../games/rock-paper-scissors.game --raw-all
+```
 
 <!-- =================================================== -->
 ## Code Information
