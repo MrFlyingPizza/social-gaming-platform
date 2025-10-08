@@ -130,23 +130,6 @@ Map parseConstants(const ts::Node& root, const std::string& src) {
     } return {};
 }
 
-//Constants and Variables are done identically, maybe we can reuse this code to parse both
-Map parseVariables(const ts::Node& root, const std::string& src) {
-    for (uint32_t i = 0; i < root.getNumNamedChildren(); ++i) {
-        auto ch = root.getNamedChild(i);
-        if (ch.getType() == "variables") {
-            for (uint32_t j = 0; j < ch.getNumNamedChildren(); ++j) {
-                auto nm = ch.getNamedChild(j);
-                if (nm.getType() == "value_map") {
-                    //even if the map is empty, later we will have to fill it.
-                    return parseValueMap(nm, src);
-                }
-            }
-        }
-    }
-    return {};
-}
-
 GameSpec parseSpec(const std::string& source) {
     ts::Language language = tree_sitter_socialgaming();
     ts::Parser parser{language};
@@ -155,7 +138,6 @@ GameSpec parseSpec(const std::string& source) {
 
     GameSpec spec;
     spec.constants = parseConstants(root, source);
-    spec.variables = parseVariables(root, source);
     // TODO: similarly parse rest of rules
     return spec;
 }
