@@ -3,9 +3,12 @@
 ## Branch Naming
 Use the following branch naming to allow other developers easily identify what your branch is for.
 ```
-<issue-number>-<short title of issue>
+<name of section>-<branch number> - <branch title>
 ```
-Example, `4-add-contributingmd`. This means the branch was made for issue 4, where I can find more information about the branch.
+- Example, `logic-01-add-base-code`
+- For example, the name of the section is “networking, “logic”, etc…
+- Branch title is a basic description of the branch (like how you’d normally name your branch)
+
 
 ## Style Guide
 There is no need for a rigorous strictly enforced style guide, just use good judgement and be consistent, really. If the existing code already has a certain style, you should follow it.
