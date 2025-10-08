@@ -4,9 +4,9 @@
 #include <iostream>
 #include <sstream>
 #include <string>
-#include "../include/Game.h"
-#include "../../logic/include/Parse.h"
-#include "../../logic/include/Spec.h"
+#include "Game.h"
+#include "Parse.h"
+#include "Spec.h"
 
 static std::string slurp(const std::string& path) {
     std::ifstream in(path, std::ios::binary);

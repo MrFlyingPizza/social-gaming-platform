@@ -1,4 +1,4 @@
-#include "../../logic/include/Value.h"
+#include "Value.h"
 #include <cstdint>
 #include <cassert>
 #include "Player.h"
