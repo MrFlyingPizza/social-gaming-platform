@@ -1,3 +1,4 @@
+// lib/logic/src/Parse.cpp
 #include "Parse.h"
 
 #include <sstream>
@@ -28,7 +29,7 @@ static Value parseExpression(const ts::Node& n, const std::string& src) {
         node = node.getChild(0);
     }
 
-    const std::string type(node.getType());
+    const std::string_view type(node.getType());
 
     if (type == "quoted_string") {
         std::string out;
