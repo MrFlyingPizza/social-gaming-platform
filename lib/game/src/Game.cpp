@@ -4,13 +4,12 @@
 #include <iostream>
 #include <sstream>
 #include <string>
-#include "Game.h"
-#include "Parse.h"
-#include "Spec.h"
-#include "Value.h"
+#include "../include/Game.h"
+#include "../../logic/include/Parse.h"
+#include "../../logic/include/Spec.h"
 
 namespace game {
-    Game::Game(const size_t& ID, const sg::Value& name) : gameID(ID), hostName(name.asString()) {
+    Game::Game(const size_t& ID, const sg::Value& name) : hostName(name.asString()),  gameID(ID) {
         sg::Map playerMap;
         assert(name.isString());
         player::Player host(name, std::move(playerMap));

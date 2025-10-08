@@ -28,9 +28,6 @@ struct Value {
     bool isInt() const {
         return std::holds_alternative<int64_t>(v);
     }
-    bool isUInt() const {
-        return std::holds_alternative<uint32_t>(v);
-    }
     bool isDouble() const {
         return std::holds_alternative<double>(v);
     }

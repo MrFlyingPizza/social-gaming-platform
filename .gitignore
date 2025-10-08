@@ -1,5 +1,2 @@
-build
-archive
-cmake
-
-.vscode
+build/
+.vscode/settings.json
