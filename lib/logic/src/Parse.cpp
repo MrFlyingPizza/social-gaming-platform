@@ -41,7 +41,7 @@ static Value parseExpression(const ts::Node& n, const std::string& src) {
                 out += slice(src, ch);
             }
         }
-        if (out.empty())
+    if (out.empty())
             out = unquote(slice(src, node));
         return Value{std::move(out)};
     }
@@ -126,8 +126,7 @@ Map parseConstants(const ts::Node& root, const std::string& src) {
                 }
             }
         }
-    }
-    return {};
+    } return {};
 }
 
 //Constants and Variables are done identically, maybe we can reuse this code to parse both
