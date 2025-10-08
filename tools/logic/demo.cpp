@@ -16,6 +16,19 @@ static std::string slurp(const std::string& path) {
     return ss.str();
 }
 
+void printVariables(const sg::GameSpec& spec) {
+    for (auto &[name, val] : spec.variables){
+        std::cout<<name<<std::endl;
+        if (val.isList()) {
+            const std::vector<sg::Value>& list = val.asList();
+            if (!list.empty()) {
+                std::cout << "First variable name: " << list[0].asString() << "\n";
+                return;
+            }
+        }
+    }
+}
+
 void printWeaponName(const sg::GameSpec& spec) {
     auto it = spec.constants.find("weapons");
     if (it != spec.constants.end() && it->second.isList()) {
@@ -42,6 +55,7 @@ int main(int argc, char** argv) {
     sg::GameSpec spec = sg::parseSpec(src);
 
     printWeaponName(spec);
+    printVariables(spec);
 
     return 0;
 }
