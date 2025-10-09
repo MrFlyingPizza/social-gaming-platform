@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket Client</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            min-width: 400px;
+            text-align: center;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            margin: 5px;
+        }
+
+        #connectBtn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        #connectBtn:hover {
+            background-color: #45a049;
+        }
+
+        #sendBtn {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        #sendBtn:hover {
+            background-color: #0b7dda;
+        }
+
+        #closeBtn {
+            background-color: #f44336;
+            color: white;
+        }
+
+        #closeBtn:hover {
+            background-color: #da190b;
+        }
+
+        #messageInput {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 200px;
+        }
+
+        .status-message {
+            margin-top: 10px;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        .error {
+            color: #f44336;
+        }
+
+        .success {
+            color: #4CAF50;
+        }
+
+        #messagesContainer {
+            margin-bottom: 20px;
+            text-align: left;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            background-color: #fafafa;
+            display: none;
+        }
+
+        .message {
+            margin: 5px 0;
+            padding: 5px;
+            background-color: white;
+            border-radius: 3px;
+            word-wrap: break-word;
+        }
+
+        #connectionControls {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .controls-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>WebSocket Client</h2>
+
+        <!-- Messages Display Area (hidden initially) -->
+        <div id="messagesContainer"></div>
+
+        <!-- Initial Connection Button -->
+        <div id="initialView">
+            <button id="connectBtn">Make Connection</button>
+            <div class="status-message" id="connectStatus"></div>
+        </div>
+
+        <!-- Connection Controls (hidden initially) -->
+        <div id="connectionControls">
+            <div class="controls-row">
+                <input type="text" id="messageInput" placeholder="Enter message..." />
+                <button id="sendBtn">Send</button>
+                <button id="closeBtn">Close Connection</button>
+            </div>
+            <div class="status-message" id="sendStatus"></div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        const wsUrl = 'ws://localhost:8080';
+
+        // DOM elements
+        const connectBtn = document.getElementById('connectBtn');
+        const sendBtn = document.getElementById('sendBtn');
+        const closeBtn = document.getElementById('closeBtn');
+        const messageInput = document.getElementById('messageInput');
+        const connectStatus = document.getElementById('connectStatus');
+        const sendStatus = document.getElementById('sendStatus');
+        const messagesContainer = document.getElementById('messagesContainer');
+        const initialView = document.getElementById('initialView');
+        const connectionControls = document.getElementById('connectionControls');
+
+        // Connect button handler
+        connectBtn.addEventListener('click', () => {
+            connectStatus.textContent = 'Connecting...';
+            connectStatus.className = 'status-message';
+
+            try {
+                ws = new WebSocket(wsUrl);
+
+                // Connection opened successfully
+                ws.onopen = (event) => {
+                    console.log('WebSocket connection established');
+                    connectStatus.textContent = '';
+
+                    // Show connection controls and messages area
+                    initialView.style.display = 'none';
+                    connectionControls.style.display = 'block';
+                    messagesContainer.style.display = 'block';
+                    messagesContainer.innerHTML = ''; // Clear previous messages
+
+                    // Focus on input field
+                    messageInput.value = '';
+                    messageInput.focus();
+                };
+
+                // Connection failed
+                ws.onerror = (error) => {
+                    console.error('WebSocket error:', error);
+                    connectStatus.textContent = 'Connection Failed';
+                    connectStatus.className = 'status-message error';
+                };
+
+                // Connection closed
+                ws.onclose = (event) => {
+                    console.log('WebSocket connection closed');
+                    resetToInitialState('Connection Closed.');
+                    ws = null;
+                };
+
+                // Message received from server
+                ws.onmessage = (event) => {
+                    console.log('Message received:', event.data);
+                    displayMessage(event.data);
+                };
+
+            } catch (error) {
+                console.error('Error creating WebSocket:', error);
+                connectStatus.textContent = 'Connection Failed';
+                connectStatus.className = 'status-message error';
+            }
+        });
+
+        // Send button handler
+        sendBtn.addEventListener('click', () => {
+            sendMessage();
+        });
+
+        // Enter key handler for message input
+        messageInput.addEventListener('keypress', (event) => {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Close button handler
+        closeBtn.addEventListener('click', () => {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.close();
+            }
+        });
+
+        // Function to send message
+        function sendMessage() {
+            const message = messageInput.value.trim();
+
+            if (!message) {
+                return; // Don't send empty messages
+            }
+
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                try {
+                    ws.send(message);
+                    messageInput.value = ''; // Clear input after sending
+                    sendStatus.textContent = '';
+                } catch (error) {
+                    console.error('Error sending message:', error);
+                    sendStatus.textContent = 'Failed to Send';
+                    sendStatus.className = 'status-message error';
+                }
+            } else {
+                sendStatus.textContent = 'Failed to Send';
+                sendStatus.className = 'status-message error';
+            }
+        }
+
+        // Function to display received message
+        function displayMessage(messageText) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message';
+            messageDiv.textContent = messageText;
+            messagesContainer.appendChild(messageDiv);
+
+            // Auto-scroll to bottom
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Function to reset to initial state
+        function resetToInitialState(statusText = '') {
+            initialView.style.display = 'block';
+            connectionControls.style.display = 'none';
+            messagesContainer.style.display = 'none';
+
+            if (statusText) {
+                connectStatus.textContent = statusText;
+                connectStatus.className = 'status-message error';
+            } else {
+                connectStatus.textContent = '';
+                connectStatus.className = 'status-message';
+            }
+
+            sendStatus.textContent = '';
+            messageInput.value = '';
+        }
+    </script>
+</body>
+</html>
