@@ -156,7 +156,7 @@ int main(int argc, char** argv) {
     }
 
     const std::string src = slurp(path);
-
+    
     // If any raw flag is passed → show raw grammar output
     if (flagRaw || flagRawAll) {
         ts::Tree rawTree = parseWithLanguage(src);
