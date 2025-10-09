@@ -138,7 +138,7 @@ GameSpec parseSpec(const std::string& source) {
 
     GameSpec spec;
     spec.constants = parseConstants(root, source);
-    // TODO: similarly parse variables / perPlayer / perAudience / rules, etc.
+    // TODO: similarly parse rest of rules
     return spec;
 }
 
