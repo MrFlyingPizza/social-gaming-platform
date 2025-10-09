@@ -119,6 +119,17 @@ static Map parseValueMap(const ts::Node& n, const std::string& src) {
     return out;
 }
 
+// Helper: push a parsed expression-like child into a vector<Value>
+static void collect_expr_like_children(const ts::Node &n, const std::string &src, std::vector<Value> &out) {
+    for (uint32_t i = 0; i < n.getNumChildren(); ++i) {
+        auto ch = n.getChild(i);
+        auto t = ch.getType();
+        if (t == "identifier" || t == "quoted_string" || t == "string" ||t == "list_literal" || t == "value_map" ||
+            ch.getNumNamedChildren() > 0) {
+            out.push_back(parseExpression(ch, src));
+            }
+    }
+}
 // Forward decl for recursive parsing
 static Rule parseRuleNode(const ts::Node &node, const std::string &src);
 
@@ -219,11 +230,45 @@ static Rule parseRuleNode(const ts::Node &node, const std::string &src) {
 
     // 4) message <players> "text"
     if (lower.rfind("message ", 0) == 0) {
+        r.kind = "message";
+        collect_expr_like_children(node, src, r.exprs);
+        return r;
     }
 
     // 5) discard X from Y
     if (lower.rfind("discard ", 0) == 0) {
+        r.kind = "discard";
+        for (uint32_t i = 0; i < node.getNumChildren(); ++i) {
+            auto ch = node.getChild(i);
+            std::string token = slice(src, ch);
+            if (token == "from") {
+                if (i > 0) r.exprs.push_back(parseExpression(node.getChild(i-1), src));
+                if (i + 1 < node.getNumChildren()) r.exprs.push_back(parseExpression(node.getChild(i+1), src));
+                break;
+            }
+        }
+        return r;
     }
+
+    // 6) extend / shuffle / sort / deal / reverse / scores / other verbs
+    {
+        static const char* verbs[] = {"extend", "shuffle", "sort", "deal", "reverse", "scores"};
+        for (auto v : verbs) {
+            std::string vow(v);
+            if (lower.rfind(vow + " ", 0) == 0) {
+                r.kind = vow;
+                collect_expr_like_children(node, src, r.exprs);
+                return r;
+            }
+        }
+    }
+
+    // 7) match statements: try to detect 'match' starting token
+    if (lower.rfind("match ", 0) == 0) {
+        # TODO
+    }
+
+    // 8) assignment detection
 
 
 }
