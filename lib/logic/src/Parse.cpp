@@ -3,6 +3,8 @@
 
 #include <sstream>
 #include <iostream>
+#include <algorithm>
+#include <cctype>
 
 namespace sg {
 
@@ -117,9 +119,81 @@ static Map parseValueMap(const ts::Node& n, const std::string& src) {
     return out;
 }
 
+// Forward decl for recursive parsing
+static Rule parseRuleNode(const ts::Node &node, const std::string &src);
+
+// Parse a sequence/container node that may contain many statements and return vector<Rule>
+static std::vector<Rule> parseRuleBlock(const ts::Node &blockNode, const std::string &src) {
+    std::vector<Rule> out;
+    for (uint32_t i = 0; i < blockNode.getNumNamedChildren(); ++i) {
+        ts::Node ch = blockNode.getNamedChild(i);
+        if (ch.getType() == "statement_list" || ch.getType() == "rules" || ch.getType() == "block" ||
+             ch.getType() == "body") {
+            auto inner = parseRuleBlock(ch, src);
+            out.insert(out.end(), inner.begin(), inner.end());
+            continue;
+            }
+        out.push_back(parseRuleNode(ch, src));
+    }
+    return out;
+}
+// Parses one statement node to a Rule
+static Rule parseRuleNode(const ts::Node &node, const std::string &src) {
+    Rule r;
+    r.raw = slice(src, node);
+    r.kind = node.getType();
+
+    std::string raw = r.raw;
+    std::string lower = raw;
+    std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c){ return std::tolower(c); });
+
+    // 1) For / parallel for
+    if (lower.find("for ") != std::string::npos) {
+        r.kind = "for";
+        for (uint32_t i = 0; i < node.getNumChildren(); ++i) {
+            auto ch = node.getChild(i);
+            std::string token = slice(src, ch);
+            if (token == "in") {
+                if (i > 0 && i + 1 < node.getNumChildren()) {
+                    // left (i-1) is var, right (i+1) is iterable
+                    r.attrs.emplace("var", parseExpression(node.getChild(i-1), src));
+                    r.attrs.emplace("iterable", parseExpression(node.getChild(i+1), src));
+                }
+                break;
+            }
+        }
+        for (uint32_t i = 0; i < node.getNumNamedChildren(); ++i) {
+            auto ch = node.getNamedChild(i);
+            if (ch.getType() == "block" || ch.getType() == "body" || ch.getType() == "statement_list") {
+                r.body = parseRuleBlock(ch, src);
+                break;
+            }
+        }
+        return r;
+    }
+    // 2) parallel for explicit phrase
+    if (lower.find("parallel for") != std::string::npos) {
+    }
+
+    // 3) input choice / input text / input vote
+    if (lower.rfind("input ", 0) == 0) {
+    }
+
+    // 4) message <players> "text"
+    if (lower.rfind("message ", 0) == 0) {
+    }
+
+    // 5) discard X from Y
+    if (lower.rfind("discard ", 0) == 0) {
+    }
+
+
+}
+
 //To be implemented!! Will parse all of the rules... Will most likely need many helper functions
 void parseRules(const ts::Node& node, const std::string& src, GameSpec& spec){
-
+    std::vector<Rule> parsed = parseRuleBlock(node, src);
+    spec.rules = std::move(parsed);
 }
 
 //To be implemented!
