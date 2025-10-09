@@ -2,6 +2,7 @@
 #include "Parse.h"
 
 #include <sstream>
+#include <iostream>
 
 namespace sg {
 
@@ -116,18 +117,52 @@ static Map parseValueMap(const ts::Node& n, const std::string& src) {
     return out;
 }
 
-Map parseConstants(const ts::Node& root, const std::string& src) {
-    for (uint32_t i = 0; i < root.getNumNamedChildren(); ++i) {
-        auto ch = root.getNamedChild(i);
-        if (ch.getType() == "constants") {
-            for (uint32_t j = 0; j < ch.getNumNamedChildren(); ++j) {
-                auto nm = ch.getNamedChild(j);
-                if (nm.getType() == "value_map") {
-                    return parseValueMap(nm, src);
-                }
+//To be implemented!! Will parse all of the rules... Will most likely need many helper functions
+void parseRules(const ts::Node& node, const std::string& src, GameSpec& spec){
+
+}
+
+//To be implemented!
+void parseConfig(const ts::Node& node, const std::string& src, GameSpec& spec){
+
+}
+
+void parseChildren(const ts::Node& type, const std::string& src, GameSpec& spec){
+    for (uint32_t j = 0; j < type.getNumNamedChildren(); ++j) {
+        ts::Node nm = type.getNamedChild(j);
+        //variables, constants, per_player or per_audience are here
+        if (nm.getType() == "value_map") {
+            if (type.getType() == "constants"){
+                spec.constants = parseValueMap(nm, src);
+            }
+            else if (type.getType() == "variables"){
+                spec.variables = parseValueMap(nm, src);
+            } 
+            else if (type.getType() == "per_player"){
+                spec.perPlayer = parseValueMap(nm, src);
+            }
+            else{
+                spec.perAudience = parseValueMap(nm, src);
             }
         }
-    } return {};
+        //handle rules
+        else if (nm.getType() == "body"){
+            parseRules(nm, src, spec);
+        }
+        //otherwise its config !
+        else{
+            parseConfig(nm, src, spec);
+        }
+    }
+}
+
+void parseGeneric(const ts::Node& root, const std::string& src, GameSpec& spec) {
+    for (uint32_t i = 0; i < root.getNumNamedChildren(); ++i) {
+        ts::Node ch = root.getNamedChild(i);
+        if (ch.getType() != "comments") {
+            parseChildren(ch, src, spec);
+        }
+    } 
 }
 
 GameSpec parseSpec(const std::string& source) {
@@ -137,8 +172,8 @@ GameSpec parseSpec(const std::string& source) {
     ts::Node root = tree.getRootNode();
 
     GameSpec spec;
-    spec.constants = parseConstants(root, source);
-    // TODO: similarly parse variables / perPlayer / perAudience / rules, etc.
+    //parses everything into spec, from here its broken down into various functions... parseChildren -> parseRules or parseConfig
+    parseGeneric(root, source, spec);
     return spec;
 }
 

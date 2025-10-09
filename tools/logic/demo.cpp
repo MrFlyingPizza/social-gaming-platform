@@ -104,21 +104,40 @@ void printValue(const sg::Value& v, int indent = 0) {
     }
 }
 
-// Print all constants from the parsed spec
-void printAllConstants(const sg::GameSpec& spec) {
+void printPairsPretty(const std::string& key, const sg::Value& val){
+    std::cout << key << ": ";
+    if (val.isMap() || val.isList()) {
+        std::cout << "\n";
+        printValue(val, 1);
+    } else {
+        printValue(val, 0);
+    }
+}
+// Print all currently completed parsed statements from the game config
+void printAllParse(const sg::GameSpec& spec) {
     if (spec.constants.empty()) {
         std::cout << "No constants found.\n";
-        return;
     }
-    std::cout << "\n=== Constants ===\n";
+    else if (spec.variables.empty()){
+        std::cout << "No variables found.\n";
+    }
+    else if (spec.perPlayer.empty()){
+        std::cout << "No per player values found.\n";
+    }
+    else if (spec.perAudience.empty()){
+        std::cout << "No per audience values found.\n";
+    }
     for (const auto& [key, val] : spec.constants) {
-        std::cout << key << ": ";
-        if (val.isMap() || val.isList()) {
-            std::cout << "\n";
-            printValue(val, 1);
-        } else {
-            printValue(val, 0);
-        }
+        printPairsPretty(key,val);
+    }
+    for (const auto& [key, val] : spec.variables) {
+        printPairsPretty(key,val);
+    }
+    for (const auto& [key, val] : spec.perPlayer) {
+        printPairsPretty(key,val);
+    }
+    for (const auto& [key, val] : spec.perAudience) {
+        printPairsPretty(key,val);
     }
 }
 
@@ -150,7 +169,7 @@ int main(int argc, char** argv) {
     // --- Default behaviour: run parsed expression pipeline ---
     sg::GameSpec spec = sg::parseSpec(src);
     // printWeaponName(spec); // example of accessing a specific field
-    printAllConstants(spec);
+    printAllParse(spec);
 
     return 0;
 }

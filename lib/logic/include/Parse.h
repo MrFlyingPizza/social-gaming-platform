@@ -15,6 +15,6 @@ namespace sg {
 GameSpec parseSpec(const std::string& source);
 
 // Helpers if you want direct access
-Map parseConstants(const ts::Node& root, const std::string& source);
+Map parseGeneric(const ts::Node& root, const std::string& source);
 
 }  // namespace sg
