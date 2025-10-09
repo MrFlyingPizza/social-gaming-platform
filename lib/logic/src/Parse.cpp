@@ -198,6 +198,23 @@ static Rule parseRuleNode(const ts::Node &node, const std::string &src) {
 
     // 3) input choice / input text / input vote
     if (lower.rfind("input ", 0) == 0) {
+        r.kind = "input";
+        for (uint32_t i = 0; i < node.getNumChildren(); ++i) {
+            auto ch = node.getChild(i);
+            std::string token = slice(src, ch);
+            if (token == "to" && i + 1 < node.getNumChildren()) {
+                r.attrs.emplace("to", parseExpression(node.getChild(i+1), src));
+            }
+        }
+        // inner attributes often provided as a value_map or block; parse first value_map named child
+        for (uint32_t i = 0; i < node.getNumNamedChildren(); ++i) {
+            auto ch = node.getNamedChild(i);
+            if (ch.getType() == "value_map" || ch.getType() == "setup" || ch.getType() == "block") {
+                r.attrs.emplace("attrs", Value{ parseValueMap(ch, src) });
+                break;
+            }
+        }
+        return r;
     }
 
     // 4) message <players> "text"
