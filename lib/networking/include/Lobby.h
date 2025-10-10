@@ -1,13 +1,13 @@
 #ifndef NETWORKING_LOBBY_H
 #define NETWORKING_LOBBY_H
 
-#include "Server.h"
 #include <string>
 #include <vector>
-#include <algorithm>
+
+#include "Server.h"
 
 namespace networking {
-
+using Connection = size_t;
 struct Lobby {
     size_t id = 0;
     std::string name;
@@ -15,9 +15,8 @@ struct Lobby {
     std::string log = "";
 
     Lobby() = default;
-    Lobby(size_t lobbyId, std::string lobbyName) 
-        : id(lobbyId), name(std::move(lobbyName)) {}
-        
+    Lobby(size_t lobbyId, std::string lobbyName) : id(lobbyId), name(std::move(lobbyName)) {}
+
     void addClient(Connection c);
 
     bool removeClient(Connection c);
@@ -29,6 +28,6 @@ struct Lobby {
     const std::string& getName() const;
 };
 
-}   // namespace networking
+}  // namespace networking
 
 #endif

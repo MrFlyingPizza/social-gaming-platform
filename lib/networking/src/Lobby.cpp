@@ -1,4 +1,6 @@
 #include "Lobby.h"
+
+#include <algorithm>
 #include <sstream>
 
 namespace networking {
@@ -30,4 +32,4 @@ const std::string& Lobby::getName() const {
     return name;
 }
 
-} // namespace networking
+}  // namespace networking
