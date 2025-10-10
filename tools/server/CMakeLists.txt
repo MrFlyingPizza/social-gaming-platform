@@ -1,23 +1,11 @@
-
-add_executable(chatserver
-  chatserver.cpp
+add_executable(gameserver)
+target_sources(gameserver
+    PRIVATE
+        gameserver.cpp
 )
 
-set_target_properties(chatserver
-                      PROPERTIES
-                      LINKER_LANGUAGE CXX
-                      CXX_STANDARD 17
-                      PREFIX ""
+add_executable(testclient)
+target_sources(testclient
+    PRIVATE 
+        testclient.cpp
 )
-
-find_package(Threads REQUIRED)
-
-target_link_libraries(chatserver
-  networking
-  ${CMAKE_THREAD_LIBS_INIT}
-)
-
-install(TARGETS chatserver
-  RUNTIME DESTINATION bin
-)
-
