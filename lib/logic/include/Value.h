@@ -61,6 +61,9 @@ struct Value {
     Map& asMap() {
         return std::get<Map>(v);
     }
+    bool asBool() const {
+        return std::get<bool>(v);
+    }
 };
 
 }  // namespace sg

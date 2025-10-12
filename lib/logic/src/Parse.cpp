@@ -122,11 +122,6 @@ void parseRules(const ts::Node& node, const std::string& src, GameSpec& spec){
 
 }
 
-//To be implemented!
-void parseConfig(const ts::Node& node, const std::string& src, GameSpec& spec){
-
-}
-
 void parseChildren(const ts::Node& type, const std::string& src, GameSpec& spec){
     for (uint32_t j = 0; j < type.getNumNamedChildren(); ++j) {
         ts::Node nm = type.getNamedChild(j);
@@ -158,24 +153,28 @@ void parseChildren(const ts::Node& type, const std::string& src, GameSpec& spec)
             parseRules(nm, src, spec);
         }
         //these next four are all for config. they are name, player range, audience, and setup respectively
-        else if (nm.getType() == "quoted_string"){
-            parseConfig(nm, src, spec);
-        }
-        else if (nm.getType() == "number_range"){
-            parseConfig(nm, src, spec);
-        }
-        else if (nm.getType() == "boolean"){
-            parseConfig(nm, src, spec);
-        }
-        else if (nm.getType() == "setup_rule"){
-            parseConfig(nm, src, spec);
+        else if (type.getType() == "configuration") {
+            if (nm.getType() == "quoted_string"){
+                spec.config.name = parseExpression(nm, src).asString();
+            }
+            else if (nm.getType() == "number_range"){
+                spec.config.playerRange = parseExpression(nm, src);
+            }
+            else if (nm.getType() == "boolean"){
+                spec.config.audience = parseExpression(nm, src);
+            }
+            else if (nm.getType() == "setup_rule"){
+                spec.config.setupRule = parseExpression(nm, src);
+            }
         }
         else if (nm.getType() == "comment"){
             //ignore - these are just the comments in the config file. nothing we need to parse
         }
         else {
-            std::cerr << "parseChildren reached else statement it shouldn't have. (unknown type)"<< std::endl;
-            std::exit(EXIT_FAILURE);
+            // Make this raise an exception instead
+            throw std::runtime_error(
+                "parseChildren reached else statement it shouldn't have. Unknown type" + std::string(nm.getType())
+            );
         }
     }
 }

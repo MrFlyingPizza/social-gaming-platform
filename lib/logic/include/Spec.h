@@ -10,7 +10,12 @@ struct GameSpec {
     Map variables;    // e.g., { board: [], turn: 0, ... }
     Map perPlayer;    // defaults for each player (e.g., { score: 0 })
     Map perAudience;  // defaults for audience
-                      //  TODO: add Config, Rules, etc., as model evolves
+    struct Config {
+        std::string name;           // Game name
+        Value playerRange;          // e.g., "1-6"
+        Value audience;             // e.g., true/false
+        Value setupRule;            // e.g., "each player starts with 5 cards"
+    } config;
 };
 
 }  // namespace sg
