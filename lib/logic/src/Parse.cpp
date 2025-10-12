@@ -117,22 +117,22 @@ static Map parseValueMap(const ts::Node& n, const std::string& src) {
     return out;
 }
 
-void Parser::parseChildren(const ts::Node& type, const std::string& src, GameSpec& spec) {
+void Parser::parseChildren(const ts::Node& type) {
     for (uint32_t j = 0; j < type.getNumNamedChildren(); ++j) {
         ts::Node nm = type.getNamedChild(j);
         // variables, constants, per_player or per_audience are here
         if (nm.getType() == "value_map") {
             if (type.getType() == "constants") {
-                spec.constants = parseValueMap(nm, src);
+                spec.constants = parseValueMap(nm, source);
                 return;
             } else if (type.getType() == "variables") {
-                spec.variables = parseValueMap(nm, src);
+                spec.variables = parseValueMap(nm, source);
                 return;
             } else if (type.getType() == "per_player") {
-                spec.perPlayer = parseValueMap(nm, src);
+                spec.perPlayer = parseValueMap(nm, source);
                 return;
             } else if (type.getType() == "per_audience") {
-                spec.perAudience = parseValueMap(nm, src);
+                spec.perAudience = parseValueMap(nm, source);
                 return;
             } else {
                 std::cerr << "parseChildren reached else statement it shouldn't have. (not known "
@@ -143,18 +143,18 @@ void Parser::parseChildren(const ts::Node& type, const std::string& src, GameSpe
         }
         // handle rules
         else if (nm.getType() == "body") {
-            Parser::parseRules(nm, src, spec);
+            Parser::parseRules(nm);
         }
         // these next four are all for config. they are name, player range, audience, and setup
         // respectively
         else if (nm.getType() == "quoted_string") {
-            Parser::parseConfig(nm, src, spec);
+            Parser::parseConfig(nm);
         } else if (nm.getType() == "number_range") {
-            Parser::parseConfig(nm, src, spec);
+            Parser::parseConfig(nm);
         } else if (nm.getType() == "boolean") {
-            Parser::parseConfig(nm, src, spec);
+            Parser::parseConfig(nm);
         } else if (nm.getType() == "setup_rule") {
-            Parser::parseConfig(nm, src, spec);
+            Parser::parseConfig(nm);
         } else if (nm.getType() == "comment") {
             // ignore - these are just the comments in the config file. nothing we need to parse
         } else {
@@ -165,26 +165,26 @@ void Parser::parseChildren(const ts::Node& type, const std::string& src, GameSpe
     }
 }
 
-void Parser::parseGeneric(const ts::Node& root, const std::string& src, GameSpec& spec) {
+void Parser::parseGeneric(const ts::Node& root) {
     for (uint32_t i = 0; i < root.getNumNamedChildren(); ++i) {
         ts::Node ch = root.getNamedChild(i);
         if (ch.getType() != "comments") {
-            parseChildren(ch, src, spec);
+            parseChildren(ch);
         }
     }
 }
 
-GameSpec Parser::parseSpec(const std::string& source) {
+Parser::Parser(const std::string& source, GameSpec& spec) noexcept : source(source), spec(spec) {}
+
+void Parser::parse() {
     ts::Language language = tree_sitter_socialgaming();
     ts::Parser parser{language};
     ts::Tree tree = parser.parseString(source);
     ts::Node root = tree.getRootNode();
 
-    GameSpec spec;
     // parses everything into spec, from here its broken down into various functions...
     // parseChildren -> parseRules or parseConfig
-    parseGeneric(root, source, spec);
-    return spec;
+    parseGeneric(root);
 }
 
 }  // namespace sg

@@ -169,7 +169,8 @@ int main(int argc, char** argv) {
     }
 
     // --- Default behaviour: run parsed expression pipeline ---
-    sg::GameSpec spec = sg::Parser::parseSpec(src);
+    sg::GameSpec spec;
+    sg::Parser(src, spec).parse();
     // printWeaponName(spec); // example of accessing a specific field
     printAllParse(spec);
 

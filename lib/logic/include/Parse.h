@@ -12,17 +12,24 @@ extern "C" TSLanguage* tree_sitter_socialgaming();
 namespace sg {
 
 // Parse a .game source string into a GameSpec (currently fills constants; extend as needed)
-struct Parser {
+class Parser {
+    GameSpec& spec;
+    const std::string& source;
     // Helpers if you want direct access
-    static void parseGeneric(const ts::Node& root, const std::string& src, GameSpec& spec);
+    void parseGeneric(const ts::Node&);
 
-    static void parseRules(const ts::Node& node, const std::string& src, GameSpec& spec);
+    void parseRules(const ts::Node&);
 
-    static void parseConfig(const ts::Node& node, const std::string& src, GameSpec& spec);
+    void parseConfig(const ts::Node&);
 
-    static void parseChildren(const ts::Node& type, const std::string& src, GameSpec& spec);
+    void parseChildren(const ts::Node&);
 
-    static GameSpec parseSpec(const std::string& source);
+  public:
+    /**
+     * Avoid owning the raw data and game spec to prevent unnecessary copying.
+     */
+    explicit Parser(const std::string&, GameSpec&) noexcept;
+    void parse();
 };
 
 }  // namespace sg

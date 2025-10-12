@@ -1,5 +1,9 @@
 #include "Parse.h"
 
-void sg::Parser::parseConfig(const ts::Node& node, const std::string& src, GameSpec& spec) {
+namespace sg {
+
+void Parser::parseConfig(const ts::Node& node) {
     // stub;
 }
+
+}  // namespace sg
