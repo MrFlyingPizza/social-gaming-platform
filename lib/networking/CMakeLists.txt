@@ -1,8 +1,18 @@
 
+# Fetch nlohmann/json for JSON serialization/deserialization
+CPMAddPackage(
+  NAME nlohmann_json
+  VERSION 3.11.3
+  GITHUB_REPOSITORY nlohmann/json
+  OPTIONS
+    "JSON_BuildTests OFF"
+)
+
 add_library(networking
   src/Server.cpp
   src/Client.cpp
   src/Lobby.cpp
+  src/GenericMessage.cpp
 )
 
 target_include_directories(networking
@@ -17,12 +27,16 @@ if (NETWORKING_EMSCRIPTEN_BUILD)
   target_link_libraries(networking
     PRIVATE
       websocket.js
+    PUBLIC
+      nlohmann_json::nlohmann_json
   )
 else()
   find_package(Boost 1.72 COMPONENTS system REQUIRED)
   target_link_libraries(networking
     PRIVATE
       ${Boost_LIBRARIES}
+    PUBLIC
+      nlohmann_json::nlohmann_json
   )
   target_include_directories(networking
     PRIVATE
@@ -52,5 +66,17 @@ if(BUILD_TESTING)
   )
 
   add_test(NAME LobbyTest COMMAND lobby_test)
+
+  add_executable(generic_message_test
+    test/GenericMessageTest.cpp
+  )
+
+  target_link_libraries(generic_message_test
+    PRIVATE
+      networking
+      gtest_main
+  )
+
+  add_test(NAME GenericMessageTest COMMAND generic_message_test)
 endif()
 
