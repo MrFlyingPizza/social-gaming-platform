@@ -97,6 +97,7 @@ static List parseList(const ts::Node& n, const std::string& src) {
 
 static Map parseValueMap(const ts::Node& n, const std::string& src) {
     Map out;
+    Map subout;
     for (uint32_t i = 0; i < n.getNumNamedChildren(); ++i) { // looks at rounds, nothing deeper
         auto ch = n.getNamedChild(i);
         if (ch.getType() == "map_entry") {
@@ -113,32 +114,23 @@ static Map parseValueMap(const ts::Node& n, const std::string& src) {
             if (!key.empty())
                 out.emplace(std::move(key), std::move(value));
         } else if (n.getType() == "setup_rule") {
-            std::string outerKey;
-            Map subout;
-
             // The first child should be the identifier for the setup rule, e.g., "rounds"
-            if (ch.getType() == "identifier") {
-                outerKey = slice(src, ch);
-            } else {
-                for (uint32_t k = 0; k < ch.getNumNamedChildren(); ++k) {
-                    auto part = ch.getNamedChild(k);
-                    std::string key;
-                    Value val;
-
-                    if (part.getType() == "identifier") { // Kind, prompt, range, etc.
-                        key = slice(src, part);
-                    } else {
-                        val = parseExpression(part, src);
-                    }
-
-                    if (!key.empty()) {
-                        subout.emplace(std::move(key), std::move(val));
-                    }
+            for (uint32_t k = 0; k < ch.getNumNamedChildren(); ++k) {
+                auto part = ch.getNamedChild(k);
+                std::string key;
+                Value val = parseExpression(part, src);
+                key = part.getType();
+                //special case for number range since we need to get both numbers
+                if (ch.getType() == "number_range") {
+                    part = ch.getNamedChild(++k);
+                    Value val2 = parseExpression(part, src);   
+                    Value pairVal = Value{(std::pair{val.asInt(), val2.asInt()})};
+                    out.emplace(std::move(key), std::move(pairVal));
+                    break;
                 }
-            }
-
-            if (!outerKey.empty()) {
-                out.emplace(std::move(outerKey), Value{subout});
+                if (!key.empty()) {
+                    out.emplace(std::move(key), std::move(val));
+                }
             }
         }
     }
@@ -229,10 +221,16 @@ void parseChildren(const ts::Node& type, const std::string& src, GameSpec& spec)
                 spec.config.audience = parseExpression(nm, src);
             }
             else if (nm.getType() == "setup_rule"){
-                spec.config.setupRule = parseValueMap(nm, src);
-                std::cout << "Setup rule parsed" << std::endl;
-                std::cout << "Setup rule contents:\n";
-                printMap(spec.config.setupRule);
+                //this should always be true simply due to the format of how setup works
+                if (nm.getChild(0).getType() == "identifier"){
+                    //there can be multiple setups
+                    spec.config.setupRule.emplace(slice(src, nm.getChild(0)), parseValueMap(nm, src));
+                }
+                else{
+                    throw std::runtime_error(
+                        "setup rule doesnt have an identifier or its placed incorrectly in the config file" + std::string(nm.getChild(0).getType())
+                    );
+                }
             }
         }
         else if (nm.getType() == "comment"){

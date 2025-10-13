@@ -83,6 +83,8 @@ void printValue(const sg::Value& v, int indent = 0) {
         std::cout << pad << std::get<double>(v.v) << "\n";
     } else if (v.isString()) {
         std::cout << pad << "\"" << v.asString() << "\"\n";
+    } else if (v.isPair()){
+        std::cout << pad << "\"" << v.asPair().first << " , " << v.asPair().second << "\"\n";
     } else if (v.isList()) {
         std::cout << pad << "[\n";
         for (const auto& item : v.asList()) {
@@ -127,16 +129,45 @@ void printAllParse(const sg::GameSpec& spec) {
     else if (spec.perAudience.empty()){
         std::cout << "No per audience values found.\n";
     }
+    else if (spec.config.setupRule.empty()){
+        std::cout << "No setup found in config.\n"; 
+    }
     for (const auto& [key, val] : spec.constants) {
+        std::cout << "Constants:\n";
         printPairsPretty(key,val);
     }
     for (const auto& [key, val] : spec.variables) {
+        std::cout << "Variables:\n";
         printPairsPretty(key,val);
     }
     for (const auto& [key, val] : spec.perPlayer) {
+        std::cout << "Per player:\n";
         printPairsPretty(key,val);
     }
     for (const auto& [key, val] : spec.perAudience) {
+        std::cout << "Per audience:\n";
+        printPairsPretty(key,val);
+    }
+    std::cout<< "Config:\n";
+    if (spec.config.name.empty()){
+        std::cout << "No config name found in config.\n"; 
+    }
+    else {
+        std::cout << "Name: " << spec.config.name << "\n";
+    }
+    if (spec.config.playerRange.isNull()){
+        std::cout << "No config player range found in config.\n"; 
+    }
+    else{
+        std::cout << "Player range: " << spec.config.playerRange.asString() << "\n";
+    }
+    if (spec.config.audience.isNull()){
+        std::cout << "No config audience found in config.\n"; 
+    }
+    else{
+        std::cout << "Audience: " << std::boolalpha << spec.config.audience.asBool() << "\n";
+    }
+    for (const auto& [key, val] : spec.config.setupRule) {
         printPairsPretty(key,val);
     }
 }
