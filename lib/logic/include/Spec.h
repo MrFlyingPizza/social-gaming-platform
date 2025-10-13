@@ -14,7 +14,7 @@ struct GameSpec {
         std::string name;           // Game name
         Value playerRange;          // e.g., "1-6"
         Value audience;             // e.g., true/false
-        Value setupRule;            // e.g., "each player starts with 5 cards"
+        Map setupRule;            // e.g., "each player starts with 5 cards"
     } config;
 };
 

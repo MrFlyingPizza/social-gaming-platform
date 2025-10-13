@@ -97,7 +97,7 @@ static List parseList(const ts::Node& n, const std::string& src) {
 
 static Map parseValueMap(const ts::Node& n, const std::string& src) {
     Map out;
-    for (uint32_t i = 0; i < n.getNumNamedChildren(); ++i) {
+    for (uint32_t i = 0; i < n.getNumNamedChildren(); ++i) { // looks at rounds, nothing deeper
         auto ch = n.getNamedChild(i);
         if (ch.getType() == "map_entry") {
             std::string key;
@@ -112,6 +112,34 @@ static Map parseValueMap(const ts::Node& n, const std::string& src) {
             }
             if (!key.empty())
                 out.emplace(std::move(key), std::move(value));
+        } else if (n.getType() == "setup_rule") {
+            std::string outerKey;
+            Map subout;
+
+            // The first child should be the identifier for the setup rule, e.g., "rounds"
+            if (ch.getType() == "identifier") {
+                outerKey = slice(src, ch);
+            } else {
+                for (uint32_t k = 0; k < ch.getNumNamedChildren(); ++k) {
+                    auto part = ch.getNamedChild(k);
+                    std::string key;
+                    Value val;
+
+                    if (part.getType() == "identifier") { // Kind, prompt, range, etc.
+                        key = slice(src, part);
+                    } else {
+                        val = parseExpression(part, src);
+                    }
+
+                    if (!key.empty()) {
+                        subout.emplace(std::move(key), std::move(val));
+                    }
+                }
+            }
+
+            if (!outerKey.empty()) {
+                out.emplace(std::move(outerKey), Value{subout});
+            }
         }
     }
     return out;
@@ -122,7 +150,44 @@ void parseRules(const ts::Node& node, const std::string& src, GameSpec& spec){
 
 }
 
+void printMap(const sg::Map& m, int indent = 2) {
+    std::string pad(indent, ' ');
+    for (const auto& [key, val] : m) {
+        std::cout << pad << "Key: " << key << "\n";
+        if (val.isMap()) {
+            std::cout << pad << "Value: {\n";
+            printMap(val.asMap(), indent + 4);
+            std::cout << pad << "}\n";
+        } else {
+            std::cout << pad << "Value: " << val.asString() << "\n";
+        }
+    }
+}
+
 void parseChildren(const ts::Node& type, const std::string& src, GameSpec& spec){
+    for (uint32_t i = 0; i < type.getNumNamedChildren(); ++i) {
+        if (type.getType() == "configuration"){
+            std::cout << "Type type: " << type.getType() << std::endl;
+            auto ch = type.getNamedChild(i); // same as nm below
+            std::cout << "\tch type: " << ch.getType() << std::endl;
+            std::string key;
+            Value value;
+            for (uint32_t k = 0; k < ch.getNumNamedChildren(); ++k) {
+                auto part = ch.getNamedChild(k);
+                std::cout << "\t\tPart type: " << part.getType() << std::endl;
+                if (part.getType() == "identifier") {
+                    key = slice(src, part);
+                    std::cout << "\t\t\tKey: " << key << std::endl;
+                } else if (part.getType() == "expression") {
+                    value = parseExpression(part, src);
+                    std::cout << "\t\t\tValue: " << value.asString() << std::endl;
+                }
+            }
+        }
+       
+       
+    }
+
     for (uint32_t j = 0; j < type.getNumNamedChildren(); ++j) {
         ts::Node nm = type.getNamedChild(j);
         //variables, constants, per_player or per_audience are here
@@ -164,7 +229,10 @@ void parseChildren(const ts::Node& type, const std::string& src, GameSpec& spec)
                 spec.config.audience = parseExpression(nm, src);
             }
             else if (nm.getType() == "setup_rule"){
-                spec.config.setupRule = parseExpression(nm, src);
+                spec.config.setupRule = parseValueMap(nm, src);
+                std::cout << "Setup rule parsed" << std::endl;
+                std::cout << "Setup rule contents:\n";
+                printMap(spec.config.setupRule);
             }
         }
         else if (nm.getType() == "comment"){
