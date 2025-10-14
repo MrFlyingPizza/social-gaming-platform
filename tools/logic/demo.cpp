@@ -113,6 +113,76 @@ void printPairsPretty(const std::string& key, const sg::Value& val){
         printValue(val, 0);
     }
 }
+
+void printRuleValue(const sg::Value& val, int indent = 0) {
+    std::string pad(indent, ' ');
+
+    if (val.isNull()) {
+        std::cout << "null";
+    } else if (val.isBool()) {
+        std::cout << (std::get<bool>(val.v) ? "true" : "false");
+    } else if (val.isInt()) {
+        std::cout << std::get<int64_t>(val.v);
+    } else if (val.isDouble()) {
+        std::cout << std::get<double>(val.v);
+    } else if (val.isString()) {
+        std::cout << "\"" << val.asString() << "\"";
+    } else if (val.isList()) {
+        std::cout << "[\n";
+        for (const auto& item : val.asList()) {
+            std::cout << pad << "  ";
+            printRuleValue(item, indent + 2);
+            std::cout << "\n";
+        }
+        std::cout << pad << "]";
+    } else if (val.isMap()) {
+        std::cout << "{\n";
+        for (const auto& [k, v] : val.asMap()) {
+            std::cout << pad << "  " << k << ": ";
+            printRuleValue(v, indent + 2);
+            std::cout << "\n";
+        }
+        std::cout << pad << "}";
+    } else {
+        std::cout << "<unknown>";
+    }
+}
+
+void printRule(const sg::Rule& r, int indent) {
+    std::string pad(indent, ' ');
+    std::cout << pad << "- kind: " << r.kind << "\n";
+
+    if (!r.attrs.empty()) {
+        std::cout << pad << "  attrs:\n";
+        for (const auto& [k, v] : r.attrs) {
+            std::cout << pad << "    " << k << ": ";
+            printRuleValue(v, indent + 4);
+            std::cout << "\n";
+        }
+    }
+
+    if (!r.exprs.empty()) {
+        std::cout << pad << "  exprs:\n";
+        for (const auto& e : r.exprs) {
+            std::cout << pad << "    ";
+            printRuleValue(e, indent + 4);
+            std::cout << "\n";
+        }
+    }
+
+    if (!r.body.empty()) {
+        std::cout << pad << "  body:\n";
+        for (const auto& b : r.body)
+            printRule(b, indent + 4);
+    }
+}
+
+void printRules(const std::vector<sg::Rule>& rules) {
+    std::cout << "=== Parsed Rules ===\n";
+    for (const auto& r : rules)
+        printRule(r, 0);
+}
+
 // Print all currently completed parsed statements from the game config
 void printAllParse(const sg::GameSpec& spec) {
     if (spec.constants.empty()) {
@@ -139,6 +209,11 @@ void printAllParse(const sg::GameSpec& spec) {
     for (const auto& [key, val] : spec.perAudience) {
         printPairsPretty(key,val);
     }
+    if (spec.rules.empty()) {
+		std::cout << "No rules found.\n";
+	} else {
+		printRules(spec.rules);
+	}
 }
 
 int main(int argc, char** argv) {
@@ -171,5 +246,4 @@ int main(int argc, char** argv) {
     // printWeaponName(spec); // example of accessing a specific field
     printAllParse(spec);
 
-    return 0;
 }
