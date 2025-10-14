@@ -1,0 +1,22 @@
+name: Docker Image CI
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "dev.Dockerfile"
+
+jobs:
+
+  build-and-push:
+
+    runs-on: [ self-hosted ]
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Build Docker Image
+      run: docker build . --file dev.Dockerfile --tag mrflyingpizza/social-gaming-dev:$(date +%s) --tag mrflyingpizza/social-gaming-dev:latest
+    - name: Docker Login
+      run: docker login -u mrflyingpizza -p dckr_pat_xgo5ENyqSiCqcD0GUSU2sLZSzEI    
+    - name: Docker Push
+      run: docker push mrflyingpizza/social-gaming-dev:latest
