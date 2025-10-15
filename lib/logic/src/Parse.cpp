@@ -124,17 +124,17 @@ static Rule parseRuleNode(const ts::Node &node, const std::string &src);
 
 // Helper: Collect top-level expression-like children
 static void collect_expr_like_children(const ts::Node& node, Rule& r,
-                                       const std::string& source, int depth = 0) {
+                                       const std::string& src) {
     const int numChildren = static_cast<int>(node.getNumChildren());
     for (int i = 0; i < numChildren; ++i) {
         auto child = node.getChild(i);
-        auto raw = slice(source, child);
+        auto raw = slice(src, child);
 
         if (child.getType() == "player_set") {
             if (child.getNumNamedChildren() > 0)
-                r.exprs.push_back(parseExpression(child.getNamedChild(0), source));
+                r.exprs.push_back(parseExpression(child.getNamedChild(0), src));
             else
-                r.exprs.push_back(Value{ slice(source, child) });
+                r.exprs.push_back(Value{ slice(src, child) });
             continue;
         }
 
@@ -147,12 +147,12 @@ static void collect_expr_like_children(const ts::Node& node, Rule& r,
              child.getType() == "unary_expression" ||
              child.getType() == "call_expression" ||
              child.getType() == "quoted_string")) {
-            r.exprs.push_back(parseExpression(child, source));
+            r.exprs.push_back(parseExpression(child, src));
             continue;
         }
 
         if (child.getNumChildren() > 0)
-            collect_expr_like_children(child, r, source, depth + 1);
+            collect_expr_like_children(child, r, src);
     }
 }
 
