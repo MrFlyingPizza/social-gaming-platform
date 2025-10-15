@@ -194,196 +194,215 @@ static std::vector<Rule> parseRuleBlock(const ts::Node &blockNode, const std::st
     return out;
 }
 
+// parallel_for / for Rule Parse
+static Rule parseForNode(const ts::Node& node, const std::string& src, bool isParallel) {
+    Rule r;
+    r.kind = isParallel ? "parallel_for" : "for";
+    r.raw = slice(src, node);
+
+    for (uint32_t i = 0; i + 1 < node.getNumChildren(); ++i) {
+        if (slice(src, node.getChild(i)) == "in") {
+            if (i > 0)
+                r.attrs["var"] = parseExpression(node.getChild(i - 1), src);
+            if (i + 1 < node.getNumChildren())
+                r.attrs["iterable"] = parseExpression(node.getChild(i + 1), src);
+            break;
+        }
+    }
+
+    if (node.getNumNamedChildren() > 0)
+        r.body = parseRuleBlock(node.getNamedChild(node.getNumNamedChildren() - 1), src);
+
+    return r;
+}
+
+// Input (choice/text/range/vote) Rule Parse
+static Rule parseInputNode(const ts::Node& node, const std::string& src, const std::string& rawLower) {
+    Rule r;
+    r.kind = "input";
+    r.raw = slice(src, node);
+
+    for (uint32_t i = 0; i < node.getNumChildren(); ++i) {
+        auto ch = node.getChild(i);
+        std::string tok = slice(src, ch);
+        if (tok == "input" && i + 1 < node.getNumChildren()) {
+            auto maybe = node.getChild(i + 1);
+            if (maybe.isNamed() && maybe.getType() == "identifier")
+                r.attrs["var"] = parseExpression(maybe, src);
+        } else if (tok == "to" && i + 1 < node.getNumChildren()) {
+            r.attrs["to"] = parseExpression(node.getChild(i + 1), src);
+        }
+    }
+
+    Map labeled;
+    bool sawLabeled = false;
+    for (uint32_t i = 0; i + 1 < node.getNumChildren(); ++i) {
+        auto keyNode = node.getChild(i);
+        std::string keyText = slice(src, keyNode);
+        if (!keyNode.isNamed() && keyText.size() && keyText.back() == ':') {
+            std::string key = keyText.substr(0, keyText.size() - 1);
+            auto valNode = node.getChild(i + 1);
+            labeled[key] = parseExpression(valNode, src);
+            sawLabeled = true;
+            ++i;
+        }
+    }
+
+    if (sawLabeled) {
+        r.attrs["attrs"] = Value{ std::move(labeled) };
+    } else {
+        for (uint32_t i = 0; i < node.getNumNamedChildren(); ++i) {
+            auto ch = node.getNamedChild(i);
+            if (ch.getType() == "value_map" || ch.getType() == "setup" || ch.getType() == "block") {
+                r.attrs["attrs"] = Value{ parseValueMap(ch, src) };
+                break;
+            }
+        }
+    }
+
+    return r;
+}
+
+// Verbs (message, discard, extend, etc.) Rule Parse
+static bool parseVerbNode(const ts::Node& node, const std::string& src,
+                          const std::string& rawLower, Rule& outRule) {
+    static const char* verbs[] = {"message","discard","extend","shuffle","sort","deal","reverse","scores"};
+    for (auto v : verbs) {
+        if (node.getType() == v || rawLower.find(v) == 0) {
+            outRule.kind = v;
+            collect_expr_like_children(node, outRule, src);
+            return true;
+        }
+        if (node.getNumNamedChildren() > 0) {
+            auto firstNamed = node.getNamedChild(0);
+            if (firstNamed.getType() == v) {
+                outRule.kind = v;
+                collect_expr_like_children(firstNamed, outRule, src);
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Match / Case Rule Parse
+static Rule parseMatchNode(const ts::Node& node, const std::string& src) {
+    Rule r;
+    r.kind = "match";
+    r.raw = slice(src, node);
+
+    if (node.getNumNamedChildren() > 0) {
+        auto tgt = node.getNamedChild(0);
+        r.attrs["target"] = Value{ slice(src, tgt) };
+    }
+
+    for (uint32_t i = 1; i < node.getNumNamedChildren(); ++i) {
+        auto caseNode = node.getNamedChild(i);
+        auto caseType = caseNode.getType();
+        if (caseType != "match_entry" && caseType != "case_entry")
+            continue;
+
+        int arrowPos = -1;
+        int numChildren = static_cast<int>(caseNode.getNumChildren());
+        for (int k = 0; k < numChildren; ++k) {
+            if (slice(src, caseNode.getChild(k)) == "=>") {
+                arrowPos = k;
+                break;
+            }
+        }
+        if (arrowPos == -1) continue;
+
+        Rule caseRule;
+        caseRule.kind = "case";
+        caseRule.raw = slice(src, caseNode);
+
+        bool foundPattern = false;
+        for (int k = 0; k < arrowPos; ++k) {
+            auto child = caseNode.getChild(k);
+            if (child.isNamed()) {
+                caseRule.attrs["pattern"] = parseExpression(child, src);
+                foundPattern = true;
+                break;
+            }
+        }
+
+        if (!foundPattern) {
+            auto arrowRange = caseNode.getChild(arrowPos).getByteRange();
+            auto caseRange = caseNode.getByteRange();
+            std::string patternText = src.substr(caseRange.start,
+                                                 arrowRange.start - caseRange.start);
+            patternText.erase(0, patternText.find_first_not_of(" \t\n\r"));
+            patternText.erase(patternText.find_last_not_of(" \t\n\r") + 1);
+            caseRule.attrs["pattern"] = Value{ patternText };
+        }
+
+        int bodyIdx = arrowPos + 1;
+        while (bodyIdx < numChildren && slice(src, caseNode.getChild(bodyIdx)) == ";")
+            ++bodyIdx;
+
+        if (bodyIdx < numChildren) {
+            auto bodyNode = caseNode.getChild(bodyIdx);
+            if (bodyNode.getNumNamedChildren() > 0 &&
+                (bodyNode.getType() == "block" ||
+                 bodyNode.getType() == "statement_list" ||
+                 bodyNode.getType() == "body"))
+                caseRule.body = parseRuleBlock(bodyNode, src);
+            else
+                caseRule.body.push_back(parseRuleNode(bodyNode, src));
+        }
+
+        r.body.push_back(std::move(caseRule));
+    }
+
+    return r;
+}
+
+// Assignment (=, <-, :=, stores) Rule Parse
+static Rule parseAssignmentNode(const ts::Node& node, const std::string& src) {
+    Rule r;
+    r.raw = slice(src, node);
+    r.kind = "assign";
+
+    for (uint32_t i = 0; i + 1 < node.getNumChildren(); ++i) {
+        std::string token = slice(src, node.getChild(i));
+        if (token == "<-" || token == "=" || token == "stores" || token == ":=") {
+            if (i > 0)
+                r.attrs["left"] = parseExpression(node.getChild(i - 1), src);
+            if (i + 1 < node.getNumChildren())
+                r.attrs["right"] = parseExpression(node.getChild(i + 1), src);
+            break;
+        }
+    }
+    return r;
+}
+
 // Parse a single statement node into a Rule
 static Rule parseRuleNode(const ts::Node &node, const std::string &src) {
     Rule r;
     r.raw = slice(src, node);
-    r.kind = node.getType();
     std::string rawLower = r.raw;
     std::transform(rawLower.begin(), rawLower.end(), rawLower.begin(),
                    [](unsigned char c){ return std::tolower(c); });
 
-    // ---------------------------- 1) parallel_for ----------------------------
-    if (node.getType() == "parallel_for" || rawLower.find("parallel for") == 0) {
-        r.kind = "parallel_for";
-        for (uint32_t i = 0; i + 1 < node.getNumChildren(); ++i)
-            if (slice(src, node.getChild(i)) == "in") {
-                if (i > 0) r.attrs["var"] = parseExpression(node.getChild(i - 1), src);
-                if (i + 1 < node.getNumChildren()) r.attrs["iterable"] = parseExpression(node.getChild(i + 1), src);
-                break;
-            }
-        if (node.getNumNamedChildren() > 0)
-            r.body = parseRuleBlock(node.getNamedChild(node.getNumNamedChildren() - 1), src);
+    if (rawLower.find("parallel for") == 0)
+        return parseForNode(node, src, true);
+
+    if (rawLower.find("for ") == 0)
+        return parseForNode(node, src, false);
+
+    if (rawLower.find("input ") == 0)
+        return parseInputNode(node, src, rawLower);
+
+    if (parseVerbNode(node, src, rawLower, r))
         return r;
-    }
 
-    // ---------------------------- 2) for ----------------------------
-    if (node.getType() == "for" || rawLower.find("for ") == 0) {
-        r.kind = "for";
-        for (uint32_t i = 0; i + 1 < node.getNumChildren(); ++i)
-            if (slice(src, node.getChild(i)) == "in") {
-                if (i > 0) r.attrs["var"] = parseExpression(node.getChild(i - 1), src);
-                if (i + 1 < node.getNumChildren()) r.attrs["iterable"] = parseExpression(node.getChild(i + 1), src);
-                break;
-            }
-        if (node.getNumNamedChildren() > 0)
-            r.body = parseRuleBlock(node.getNamedChild(node.getNumNamedChildren() - 1), src);
-        return r;
-    }
+    if (rawLower.find("match ") == 0)
+        return parseMatchNode(node, src);
 
-    // ---------------------------- 3) input (choice/text/range/vote) ----------------------------
-    if (rawLower.find("input ") == 0 ||
-        node.getType() == "input_choice" || node.getType() == "input_text" ||
-        node.getType() == "input_vote"   || node.getType() == "input_range") {
-
-        r.kind = "input";
-        for (uint32_t i = 0; i < node.getNumChildren(); ++i) {
-            auto ch = node.getChild(i);
-            std::string tok = slice(src, ch);
-            if (tok == "input") {
-                if (i + 1 < node.getNumChildren()) {
-                    auto maybe = node.getChild(i + 1);
-                    if (maybe.isNamed() && maybe.getType() == "identifier")
-                        r.attrs["var"] = parseExpression(maybe, src);
-                }
-            } else if (tok == "to" && i + 1 < node.getNumChildren()) {
-                r.attrs["to"] = parseExpression(node.getChild(i + 1), src);
-            }
-        }
-
-        Map labeled;
-        bool sawLabeled = false;
-        for (uint32_t i = 0; i + 1 < node.getNumChildren(); ++i) {
-            auto keyNode = node.getChild(i);
-            auto keyType = keyNode.getType();
-            std::string keyText = slice(src, keyNode);
-            if (!keyNode.isNamed() && !keyType.empty() && keyText.size() && keyText.back() == ':') {
-                std::string key = keyText;
-                if (!key.empty() && key.back() == ':') key.pop_back();
-                auto valNode = node.getChild(i + 1);
-                labeled[key] = parseExpression(valNode, src);
-                sawLabeled = true;
-                ++i;
-            }
-        }
-        if (sawLabeled) {
-            r.attrs["attrs"] = Value{ std::move(labeled) };
-        } else {
-            for (uint32_t i = 0; i < node.getNumNamedChildren(); ++i) {
-                auto ch = node.getNamedChild(i);
-                if (ch.getType() == "value_map" || ch.getType() == "setup" || ch.getType() == "block") {
-                    r.attrs["attrs"] = Value{ parseValueMap(ch, src) };
-                    break;
-                }
-            }
-        }
-        return r;
-    }
-
-    // ---------------------------- 4) verbs ----------------------------
-    {
-        static const char* verbs[] = {"message","discard","extend","shuffle","sort","deal","reverse","scores"};
-        for (auto v : verbs) {
-            if (node.getType() == v || rawLower.find(v) == 0) {
-                r.kind = v;
-                collect_expr_like_children(node, r, src);
-                return r;
-            }
-            if (node.getNumNamedChildren() > 0) {
-                auto firstNamed = node.getNamedChild(0);
-                if (firstNamed.getType() == v) {
-                    r.kind = v;
-                    collect_expr_like_children(firstNamed, r, src);
-                    return r;
-                }
-            }
-        }
-    }
-
-	// ---------------------------- 5) match----------------------------
-	if (node.getType() == "match" || rawLower.find("match ") == 0) {
-    	r.kind = "match";
-
-    	if (node.getNumNamedChildren() > 0) {
-        	auto tgt = node.getNamedChild(0);
-        	r.attrs["target"] = Value{ slice(src, tgt) };
-    	}
-
-    	for (uint32_t i = 1; i < node.getNumNamedChildren(); ++i) {
-        	auto caseNode = node.getNamedChild(i);
-        	auto caseType = caseNode.getType();
-
-        	if (caseType != "match_entry" && caseType != "case_entry") {
-            	continue;
-        	}
-
-        	int arrowPos = -1;
-        	int numChildren = static_cast<int>(caseNode.getNumChildren());
-        	for (int k = 0; k < numChildren; ++k) {
-            	if (slice(src, caseNode.getChild(k)) == "=>") {
-                	arrowPos = k;
-                	break;
-            	}
-        	}
-
-        	if (arrowPos == -1) continue;
-
-        	Rule caseRule;
-        	caseRule.kind = "case";
-        	caseRule.raw = slice(src, caseNode);
-
-        	bool foundPattern = false;
-        	for (int k = 0; k < arrowPos; ++k) {
-            	auto child = caseNode.getChild(k);
-            	if (child.isNamed()) {
-                	caseRule.attrs["pattern"] = parseExpression(child, src);
-                	foundPattern = true;
-                	break;
-            	}
-        	}
-
-        	if (!foundPattern) {
-            	auto arrowRange = caseNode.getChild(arrowPos).getByteRange();
-            	auto caseRange = caseNode.getByteRange();
-            	std::string patternText = src.substr(caseRange.start,
-                                                 arrowRange.start - caseRange.start);
-            	patternText.erase(0, patternText.find_first_not_of(" \t\n\r"));
-            	patternText.erase(patternText.find_last_not_of(" \t\n\r") + 1);
-            	caseRule.attrs["pattern"] = Value{ patternText };
-        	}
-
-        	int bodyIdx = arrowPos + 1;
-        	while (bodyIdx < numChildren && slice(src, caseNode.getChild(bodyIdx)) == ";") {
-            	++bodyIdx;
-        	}
-
-        	if (bodyIdx < numChildren) {
-            	auto bodyNode = caseNode.getChild(bodyIdx);
-            	if (bodyNode.getNumNamedChildren() > 0 &&
-                	(bodyNode.getType() == "block" ||
-                 	bodyNode.getType() == "statement_list" ||
-                 	bodyNode.getType() == "body")) {
-                	caseRule.body = parseRuleBlock(bodyNode, src);
-            	} else {
-                	caseRule.body.push_back(parseRuleNode(bodyNode, src));
-            	}
-        	}
-
-        	r.body.push_back(std::move(caseRule));
-    	}
-
-    	return r;
-	}
-
-    // ---------------------------- 6) assignment ----------------------------
     for (uint32_t i = 0; i + 1 < node.getNumChildren(); ++i) {
         std::string token = slice(src, node.getChild(i));
-        if (token == "<-" || token == "=" || token == "stores" || token == ":=") {
-            r.kind = "assign";
-            if (i > 0) r.attrs["left"] = parseExpression(node.getChild(i - 1), src);
-            if (i + 1 < node.getNumChildren()) r.attrs["right"] = parseExpression(node.getChild(i + 1), src);
-            return r;
-        }
+        if (token == "<-" || token == "=" || token == "stores" || token == ":=")
+            return parseAssignmentNode(node, src);
     }
 
     r.kind = "unknown";
