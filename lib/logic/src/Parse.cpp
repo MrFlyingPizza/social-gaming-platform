@@ -1,10 +1,10 @@
 // lib/logic/src/Parse.cpp
 #include "Parse.h"
 
-#include <sstream>
-#include <iostream>
 #include <algorithm>
 #include <cctype>
+#include <iostream>
+#include <sstream>
 
 namespace sg {
 
@@ -45,7 +45,7 @@ static Value parseExpression(const ts::Node& n, const std::string& src) {
                 out += slice(src, ch);
             }
         }
-    if (out.empty())
+        if (out.empty())
             out = unquote(slice(src, node));
         return Value{std::move(out)};
     }
@@ -120,11 +120,10 @@ static Map parseValueMap(const ts::Node& n, const std::string& src) {
 }
 
 // Forward decl for recursive parsing
-static Rule parseRuleNode(const ts::Node &node, const std::string &src);
+static Rule parseRuleNode(const ts::Node& node, const std::string& src);
 
 // Helper: Collect top-level expression-like children
-static void collect_expr_like_children(const ts::Node& node, Rule& r,
-                                       const std::string& src) {
+static void collect_expr_like_children(const ts::Node& node, Rule& r, const std::string& src) {
     const int numChildren = static_cast<int>(node.getNumChildren());
     for (int i = 0; i < numChildren; ++i) {
         auto child = node.getChild(i);
@@ -134,19 +133,15 @@ static void collect_expr_like_children(const ts::Node& node, Rule& r,
             if (child.getNumNamedChildren() > 0)
                 r.exprs.push_back(parseExpression(child.getNamedChild(0), src));
             else
-                r.exprs.push_back(Value{ slice(src, child) });
+                r.exprs.push_back(Value{slice(src, child)});
             continue;
         }
 
         if (child.isNamed() &&
-            (child.getType() == "expression" ||
-             child.getType() == "qualified_identifier" ||
-             child.getType() == "list_literal" ||
-             child.getType() == "identifier" ||
-             child.getType() == "binary_expression" ||
-             child.getType() == "unary_expression" ||
-             child.getType() == "call_expression" ||
-             child.getType() == "quoted_string")) {
+            (child.getType() == "expression" || child.getType() == "qualified_identifier" ||
+             child.getType() == "list_literal" || child.getType() == "identifier" ||
+             child.getType() == "binary_expression" || child.getType() == "unary_expression" ||
+             child.getType() == "call_expression" || child.getType() == "quoted_string")) {
             r.exprs.push_back(parseExpression(child, src));
             continue;
         }
@@ -157,7 +152,7 @@ static void collect_expr_like_children(const ts::Node& node, Rule& r,
 }
 
 // Parse a block of statements recursively
-static std::vector<Rule> parseRuleBlock(const ts::Node &blockNode, const std::string &src) {
+static std::vector<Rule> parseRuleBlock(const ts::Node& blockNode, const std::string& src) {
     std::vector<Rule> out;
     const uint32_t childCount = blockNode.getNumChildren();
     for (uint32_t i = 0; i < childCount; ++i) {
@@ -217,7 +212,8 @@ static Rule parseForNode(const ts::Node& node, const std::string& src, bool isPa
 }
 
 // Input (choice/text/range/vote) Rule Parse
-static Rule parseInputNode(const ts::Node& node, const std::string& src, const std::string& rawLower) {
+static Rule parseInputNode(const ts::Node& node, const std::string& src,
+                           const std::string& rawLower) {
     Rule r;
     r.kind = "input";
     r.raw = slice(src, node);
@@ -249,12 +245,12 @@ static Rule parseInputNode(const ts::Node& node, const std::string& src, const s
     }
 
     if (sawLabeled) {
-        r.attrs["attrs"] = Value{ std::move(labeled) };
+        r.attrs["attrs"] = Value{std::move(labeled)};
     } else {
         for (uint32_t i = 0; i < node.getNumNamedChildren(); ++i) {
             auto ch = node.getNamedChild(i);
             if (ch.getType() == "value_map" || ch.getType() == "setup" || ch.getType() == "block") {
-                r.attrs["attrs"] = Value{ parseValueMap(ch, src) };
+                r.attrs["attrs"] = Value{parseValueMap(ch, src)};
                 break;
             }
         }
@@ -264,9 +260,10 @@ static Rule parseInputNode(const ts::Node& node, const std::string& src, const s
 }
 
 // Verbs (message, discard, extend, etc.) Rule Parse
-static bool parseVerbNode(const ts::Node& node, const std::string& src,
-                          const std::string& rawLower, Rule& outRule) {
-    static const char* verbs[] = {"message","discard","extend","shuffle","sort","deal","reverse","scores"};
+static bool parseVerbNode(const ts::Node& node, const std::string& src, const std::string& rawLower,
+                          Rule& outRule) {
+    static const char* verbs[] = {"message", "discard", "extend",  "shuffle",
+                                  "sort",    "deal",    "reverse", "scores"};
     for (auto v : verbs) {
         if (node.getType() == v || rawLower.find(v) == 0) {
             outRule.kind = v;
@@ -293,7 +290,7 @@ static Rule parseMatchNode(const ts::Node& node, const std::string& src) {
 
     if (node.getNumNamedChildren() > 0) {
         auto tgt = node.getNamedChild(0);
-        r.attrs["target"] = Value{ slice(src, tgt) };
+        r.attrs["target"] = Value{slice(src, tgt)};
     }
 
     for (uint32_t i = 1; i < node.getNumNamedChildren(); ++i) {
@@ -310,7 +307,8 @@ static Rule parseMatchNode(const ts::Node& node, const std::string& src) {
                 break;
             }
         }
-        if (arrowPos == -1) continue;
+        if (arrowPos == -1)
+            continue;
 
         Rule caseRule;
         caseRule.kind = "case";
@@ -329,11 +327,11 @@ static Rule parseMatchNode(const ts::Node& node, const std::string& src) {
         if (!foundPattern) {
             auto arrowRange = caseNode.getChild(arrowPos).getByteRange();
             auto caseRange = caseNode.getByteRange();
-            std::string patternText = src.substr(caseRange.start,
-                                                 arrowRange.start - caseRange.start);
+            std::string patternText =
+                src.substr(caseRange.start, arrowRange.start - caseRange.start);
             patternText.erase(0, patternText.find_first_not_of(" \t\n\r"));
             patternText.erase(patternText.find_last_not_of(" \t\n\r") + 1);
-            caseRule.attrs["pattern"] = Value{ patternText };
+            caseRule.attrs["pattern"] = Value{patternText};
         }
 
         int bodyIdx = arrowPos + 1;
@@ -343,8 +341,7 @@ static Rule parseMatchNode(const ts::Node& node, const std::string& src) {
         if (bodyIdx < numChildren) {
             auto bodyNode = caseNode.getChild(bodyIdx);
             if (bodyNode.getNumNamedChildren() > 0 &&
-                (bodyNode.getType() == "block" ||
-                 bodyNode.getType() == "statement_list" ||
+                (bodyNode.getType() == "block" || bodyNode.getType() == "statement_list" ||
                  bodyNode.getType() == "body"))
                 caseRule.body = parseRuleBlock(bodyNode, src);
             else
@@ -377,12 +374,12 @@ static Rule parseAssignmentNode(const ts::Node& node, const std::string& src) {
 }
 
 // Parse a single statement node into a Rule
-static Rule parseRuleNode(const ts::Node &node, const std::string &src) {
+static Rule parseRuleNode(const ts::Node& node, const std::string& src) {
     Rule r;
     r.raw = slice(src, node);
     std::string rawLower = r.raw;
     std::transform(rawLower.begin(), rawLower.end(), rawLower.begin(),
-                   [](unsigned char c){ return std::tolower(c); });
+                   [](unsigned char c) { return std::tolower(c); });
 
     if (rawLower.find("parallel for") == 0)
         return parseForNode(node, src, true);
@@ -409,87 +406,81 @@ static Rule parseRuleNode(const ts::Node &node, const std::string &src) {
     return r;
 }
 
-void parseRules(const ts::Node& node, const std::string& src, GameSpec& spec) {
-    spec.rules = parseRuleBlock(node, src);
+void Parser::parseRules(const ts::Node& node) {
+    spec.rules = parseRuleBlock(node, source);
 }
 
-//To be implemented!
-void parseConfig(const ts::Node& node, const std::string& src, GameSpec& spec){
+// To be implemented!
+void Parser::parseConfig(const ts::Node& node) {}
 
-}
-
-void parseChildren(const ts::Node& type, const std::string& src, GameSpec& spec){
+void Parser::parseChildren(const ts::Node& type) {
     for (uint32_t j = 0; j < type.getNumNamedChildren(); ++j) {
         ts::Node nm = type.getNamedChild(j);
-        //variables, constants, per_player or per_audience are here
+        // variables, constants, per_player or per_audience are here
         if (nm.getType() == "value_map") {
-            if (type.getType() == "constants"){
-                spec.constants = parseValueMap(nm, src);
+            if (type.getType() == "constants") {
+                spec.constants = parseValueMap(nm, source);
                 return;
-            }
-            else if (type.getType() == "variables"){
-                spec.variables = parseValueMap(nm, src);
+            } else if (type.getType() == "variables") {
+                spec.variables = parseValueMap(nm, source);
                 return;
-            } 
-            else if (type.getType() == "per_player"){
-                spec.perPlayer = parseValueMap(nm, src);
+            } else if (type.getType() == "per_player") {
+                spec.perPlayer = parseValueMap(nm, source);
                 return;
-            }
-            else if (type.getType() == "per_audience"){
-                spec.perAudience = parseValueMap(nm, src);
+            } else if (type.getType() == "per_audience") {
+                spec.perAudience = parseValueMap(nm, source);
                 return;
-            }
-            else{
-                std::cerr << "parseChildren reached else statement it shouldn't have. (not known type for having value_map)"<< std::endl;
+            } else {
+                std::cerr << "parseChildren reached else statement it shouldn't have. (not known "
+                             "type for having value_map)"
+                          << std::endl;
                 std::exit(EXIT_FAILURE);
             }
         }
-        //handle rules
-        else if (nm.getType() == "body"){
-            parseRules(nm, src, spec);
+        // handle rules
+        else if (nm.getType() == "body") {
+            Parser::parseRules(nm);
         }
-        //these next four are all for config. they are name, player range, audience, and setup respectively
-        else if (nm.getType() == "quoted_string"){
-            parseConfig(nm, src, spec);
-        }
-        else if (nm.getType() == "number_range"){
-            parseConfig(nm, src, spec);
-        }
-        else if (nm.getType() == "boolean"){
-            parseConfig(nm, src, spec);
-        }
-        else if (nm.getType() == "setup_rule"){
-            parseConfig(nm, src, spec);
-        }
-        else if (nm.getType() == "comment"){
-            //ignore - these are just the comments in the config file. nothing we need to parse
-        }
-        else {
-            std::cerr << "parseChildren reached else statement it shouldn't have. (unknown type)"<< std::endl;
+        // these next four are all for config. they are name, player range, audience, and setup
+        // respectively
+        else if (nm.getType() == "quoted_string") {
+            Parser::parseConfig(nm);
+        } else if (nm.getType() == "number_range") {
+            Parser::parseConfig(nm);
+        } else if (nm.getType() == "boolean") {
+            Parser::parseConfig(nm);
+        } else if (nm.getType() == "setup_rule") {
+            Parser::parseConfig(nm);
+        } else if (nm.getType() == "comment") {
+            // ignore - these are just the comments in the config file. nothing we need to parse
+        } else {
+            std::cerr << "parseChildren reached else statement it shouldn't have. (unknown type)"
+                      << std::endl;
             std::exit(EXIT_FAILURE);
         }
     }
 }
 
-void parseGeneric(const ts::Node& root, const std::string& src, GameSpec& spec) {
+void Parser::parseGeneric(const ts::Node& root) {
     for (uint32_t i = 0; i < root.getNumNamedChildren(); ++i) {
         ts::Node ch = root.getNamedChild(i);
         if (ch.getType() != "comments") {
-            parseChildren(ch, src, spec);
+            parseChildren(ch);
         }
-    } 
+    }
 }
 
-GameSpec parseSpec(const std::string& source) {
+Parser::Parser(const std::string& source, GameSpec& spec) noexcept : source(source), spec(spec) {}
+
+void Parser::parse() {
     ts::Language language = tree_sitter_socialgaming();
     ts::Parser parser{language};
     ts::Tree tree = parser.parseString(source);
     ts::Node root = tree.getRootNode();
 
-    GameSpec spec;
-    //parses everything into spec, from here its broken down into various functions... parseChildren -> parseRules or parseConfig
-    parseGeneric(root, source, spec);
-    return spec;
+    // parses everything into spec, from here its broken down into various functions...
+    // parseChildren -> parseRules or parseConfig
+    parseGeneric(root);
 }
 
 }  // namespace sg

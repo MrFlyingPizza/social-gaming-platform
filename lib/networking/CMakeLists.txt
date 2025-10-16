@@ -52,5 +52,25 @@ if(BUILD_TESTING)
   )
 
   add_test(NAME LobbyTest COMMAND lobby_test)
+
+  # Echo server test (requires Boost)
+  if(NOT NETWORKING_EMSCRIPTEN_BUILD)
+    add_executable(echo_server_test
+      test/EchoServerTest.cpp
+    )
+
+    target_link_libraries(echo_server_test
+      PRIVATE
+        ${Boost_LIBRARIES}
+        gtest_main
+    )
+
+    target_include_directories(echo_server_test
+      PRIVATE
+        ${Boost_INCLUDE_DIR}
+    )
+
+    add_test(NAME EchoServerTest COMMAND echo_server_test)
+  endif()
 endif()
 
