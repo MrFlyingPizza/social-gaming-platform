@@ -67,6 +67,7 @@ if(BUILD_TESTING)
 
   add_test(NAME LobbyTest COMMAND lobby_test)
 
+  # Unit Test for GenericMessage.cpp
   add_executable(generic_message_test
     test/GenericMessageTest.cpp
   )
@@ -78,5 +79,25 @@ if(BUILD_TESTING)
   )
 
   add_test(NAME GenericMessageTest COMMAND generic_message_test)
+
+  # Echo server test (requires Boost)
+  if(NOT NETWORKING_EMSCRIPTEN_BUILD)
+    add_executable(echo_server_test
+      test/EchoServerTest.cpp
+    )
+
+    target_link_libraries(echo_server_test
+      PRIVATE
+        ${Boost_LIBRARIES}
+        gtest_main
+    )
+
+    target_include_directories(echo_server_test
+      PRIVATE
+        ${Boost_INCLUDE_DIR}
+    )
+
+    add_test(NAME EchoServerTest COMMAND echo_server_test)
+  endif()
 endif()
 

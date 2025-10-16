@@ -4,6 +4,7 @@ if (NETWORKING_EMSCRIPTEN_BUILD)
 else()
   add_subdirectory(server)
   add_subdirectory(networking)
+  add_subdirectory(web-client)
 endif()
 
 if (ENABLE_FTXUI_CLIENT)

@@ -11,10 +11,64 @@ extern "C" TSLanguage* tree_sitter_socialgaming();
 
 namespace sg {
 
-// Parse a .game source string into a GameSpec (currently fills constants; extend as needed)
-GameSpec parseSpec(const std::string& source);
+// Removes '"' from front and back of a string
+std::string unquote(const std::string&);
 
-// Helpers if you want direct access
-Map parseGeneric(const ts::Node& root, const std::string& source);
+// Parse a .game source string into a GameSpec (currently fills constants; extend as needed)
+class Parser {
+    const std::string& source;
+
+    GameSpec& spec;
+
+    /**
+     * Expects a root node.
+     */
+    void parseRoot(const ts::Node&);
+
+    /**
+     * Parses top-level rules block.
+     */
+    void parseRules(const ts::Node&);
+
+    /**
+     * Parses top-level config block.
+     */
+    void parseConfig(const ts::Node&);
+
+    void parseChildren(const ts::Node&);
+
+  public:
+    /**
+     * Avoid owning the raw data and game spec to prevent unnecessary copying.
+     */
+    explicit Parser(const std::string&, GameSpec&) noexcept;
+
+    /**
+     * Get a slice of the string represented by the node.
+     */
+    std::string slice(const ts::Node&) const;
+
+    /**
+     * Parses expression in the source string located by the given node into a value.
+     * Defaults to the slices located by the given node.
+     */
+    Value parseExpression(const ts::Node&) const;
+
+    /**
+     * Parses a list from the source string located by the given node.
+     * Defaults to an empty list.
+     */
+    List parseList(const ts::Node&) const;
+
+    /**
+     * Parses a map from the source string located by the given node.
+     * Defaults to an empty map.
+     */
+    Map parseValueMap(const ts::Node&) const;
+
+    void parse();
+
+    friend class RuleParser;
+};
 
 }  // namespace sg
