@@ -29,12 +29,12 @@ enum class MessageType {
  * All specific message types should inherit from this interface.
  * This allows polymorphic sending of messages without knowing their specific type.
  */
-class IMessage {
+class Message {
 public:
-    virtual ~IMessage() = default;
+    virtual ~Message() = default;
     
     /**
-     * Returns a string representation of the data structure
+     * Returns a JSON string representation of the message
      */
     virtual std::string toJson() const = 0;
     
@@ -47,7 +47,7 @@ public:
 /**
  * Function that converts a MessageType enum into it's string representation
  */
-const char* messageTypeToString(MessageType type);
+std::string messageTypeToString(MessageType type);
 
 /**
  * Function that takes in a string and converts it into an enum MessageType

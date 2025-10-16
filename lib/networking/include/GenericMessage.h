@@ -57,7 +57,7 @@ public:
  *       // ... handle other types
  *   }
  */
-class GenericMessage {
+class GenericMessage : public Message {
 public:
     /**
      * Parse a JSON string into a GenericMessage
@@ -67,16 +67,20 @@ public:
     static GenericMessage fromJson(std::string_view json);
     
     /**
-     * Get the MessageType enum value
+     * Get the MessageType enum value (implements Message interface)
      */
-    MessageType getType() const { return type_; }
+    MessageType getType() const override { return type_; }
     
     /**
-     * Get the original JSON string
+     * Returns the original JSON string (implements Message interface)
+     */
+    std::string toJson() const override { return rawJson_; }
+    
+    /**
+     * Get the original JSON string (same as toJson(), kept for backward compatibility)
      */
     const std::string& getRawJson() const { return rawJson_; }
     
-
     // Methods to convert GenericMessage to specific types
     // Each will throw MessageTypeException if the type doesn't match
     

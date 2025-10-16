@@ -8,7 +8,7 @@ using json = nlohmann::json;
 namespace networking {
 
 // Helper function implementations for MessageType conversion
-const char* messageTypeToString(MessageType type) {
+std::string messageTypeToString(MessageType type) {
     switch (type) {
         case MessageType::BROADCAST:     return "BROADCAST";
         case MessageType::SCORE:         return "SCORE";

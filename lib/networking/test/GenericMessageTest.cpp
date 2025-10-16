@@ -145,15 +145,15 @@ TEST_F(GenericMessageTest, ConversionToWrongTypeThrows) {
 
 // Test messageTypeToString helper function
 TEST_F(GenericMessageTest, MessageTypeToStringConversion) {
-    EXPECT_STREQ(messageTypeToString(MessageType::BROADCAST), "BROADCAST");
-    EXPECT_STREQ(messageTypeToString(MessageType::SCORE), "SCORE");
-    EXPECT_STREQ(messageTypeToString(MessageType::CHOICE_PROMPT), "CHOICE_PROMPT");
-    EXPECT_STREQ(messageTypeToString(MessageType::TEXT_PROMPT), "TEXT_PROMPT");
-    EXPECT_STREQ(messageTypeToString(MessageType::RANGE_PROMPT), "RANGE_PROMPT");
-    EXPECT_STREQ(messageTypeToString(MessageType::CHOICE_INPUT), "CHOICE_INPUT");
-    EXPECT_STREQ(messageTypeToString(MessageType::TEXT_INPUT), "TEXT_INPUT");
-    EXPECT_STREQ(messageTypeToString(MessageType::RANGE_INPUT), "RANGE_INPUT");
-    EXPECT_STREQ(messageTypeToString(MessageType::UNKNOWN), "UNKNOWN");
+    EXPECT_EQ(messageTypeToString(MessageType::BROADCAST), "BROADCAST");
+    EXPECT_EQ(messageTypeToString(MessageType::SCORE), "SCORE");
+    EXPECT_EQ(messageTypeToString(MessageType::CHOICE_PROMPT), "CHOICE_PROMPT");
+    EXPECT_EQ(messageTypeToString(MessageType::TEXT_PROMPT), "TEXT_PROMPT");
+    EXPECT_EQ(messageTypeToString(MessageType::RANGE_PROMPT), "RANGE_PROMPT");
+    EXPECT_EQ(messageTypeToString(MessageType::CHOICE_INPUT), "CHOICE_INPUT");
+    EXPECT_EQ(messageTypeToString(MessageType::TEXT_INPUT), "TEXT_INPUT");
+    EXPECT_EQ(messageTypeToString(MessageType::RANGE_INPUT), "RANGE_INPUT");
+    EXPECT_EQ(messageTypeToString(MessageType::UNKNOWN), "UNKNOWN");
 }
 
 // Test stringToMessageType helper function
