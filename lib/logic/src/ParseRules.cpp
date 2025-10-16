@@ -1,9 +1,285 @@
-#include "Parse.h"
+#include <algorithm>
+
+#include "RuleParser.h"
 
 namespace sg {
 
+RuleParser::RuleParser(const Parser& owner, const ts::Node& ruleNode, Rule& outRule) noexcept
+    : parser(owner), node(ruleNode), rule(outRule) {}
+
+// Parse a block of statements recursively
+std::vector<Rule> RuleParser::parseRuleBlock(const ts::Node& blockNode, const Parser& parser) {
+    std::vector<Rule> out;
+    const uint32_t childCount = blockNode.getNumChildren();
+    for (uint32_t i = 0; i < childCount; ++i) {
+        ts::Node child = blockNode.getChild(i);
+        auto type = child.getType();
+        std::string raw = parser.slice(child);
+
+        if (!child.isNamed() || type == "comment" || raw == ";" || raw.empty())
+            continue;
+
+        if (type == "statement_list" || type == "block" || type == "body") {
+            auto nested = parseRuleBlock(child, parser);
+            out.insert(out.end(), nested.begin(), nested.end());
+            continue;
+        }
+
+        if (type == "rule") {
+            if (child.getNumNamedChildren() == 1) {
+                Rule r;
+                RuleParser(parser, child.getNamedChild(0), r).parse();
+                if (!(r.kind == "unknown" && r.exprs.empty() && r.body.empty() && r.attrs.empty()))
+                    out.push_back(std::move(r));
+            } else {
+                Rule r;
+                RuleParser(parser, child, r).parse();
+                if (!(r.kind == "unknown" && r.exprs.empty() && r.body.empty() && r.attrs.empty()))
+                    out.push_back(std::move(r));
+            }
+            continue;
+        }
+
+        Rule r;
+        RuleParser(parser, child, r).parse();
+        if (!(r.kind == "unknown" && r.exprs.empty() && r.body.empty() && r.attrs.empty()))
+            out.push_back(std::move(r));
+    }
+    return out;
+}
+
+// parallel_for / for Rule Parse
+void RuleParser::parseFor(bool isParallel) {
+    rule.kind = isParallel ? "parallel_for" : "for";
+
+    for (uint32_t i = 0; i + 1 < node.getNumChildren(); ++i) {
+        if (parser.slice(node.getChild(i)) == "in") {
+            if (i > 0)
+                rule.attrs["var"] = parser.parseExpression(node.getChild(i - 1));
+            if (i + 1 < node.getNumChildren())
+                rule.attrs["iterable"] = parser.parseExpression(node.getChild(i + 1));
+            break;
+        }
+    }
+
+    if (node.getNumNamedChildren() > 0)
+        rule.body = parseRuleBlock(node.getNamedChild(node.getNumNamedChildren() - 1), parser);
+}
+
+// Input (choice/text/range/vote) Rule Parse
+void RuleParser::parseInput() {
+    rule.kind = "input";
+
+    for (uint32_t i = 0; i < node.getNumChildren(); ++i) {
+        auto ch = node.getChild(i);
+        std::string tok = parser.slice(ch);
+        if (tok == "input" && i + 1 < node.getNumChildren()) {
+            auto maybe = node.getChild(i + 1);
+            if (maybe.isNamed() && maybe.getType() == "identifier")
+                rule.attrs["var"] = parser.parseExpression(maybe);
+        } else if (tok == "to" && i + 1 < node.getNumChildren()) {
+            rule.attrs["to"] = parser.parseExpression(node.getChild(i + 1));
+        }
+    }
+
+    Map labeled;
+    bool sawLabeled = false;
+    for (uint32_t i = 0; i + 1 < node.getNumChildren(); ++i) {
+        auto keyNode = node.getChild(i);
+        std::string keyText = parser.slice(keyNode);
+        if (!keyNode.isNamed() && keyText.size() && keyText.back() == ':') {
+            std::string key = keyText.substr(0, keyText.size() - 1);
+            auto valNode = node.getChild(i + 1);
+            labeled[key] = parser.parseExpression(valNode);
+            sawLabeled = true;
+            ++i;
+        }
+    }
+
+    if (sawLabeled) {
+        rule.attrs["attrs"] = Value{std::move(labeled)};
+    } else {
+        for (uint32_t i = 0; i < node.getNumNamedChildren(); ++i) {
+            auto ch = node.getNamedChild(i);
+            if (ch.getType() == "value_map" || ch.getType() == "setup" || ch.getType() == "block") {
+                rule.attrs["attrs"] = Value{parser.parseValueMap(ch)};
+                break;
+            }
+        }
+    }
+}
+
+// Helper: Collect top-level expression-like children
+void RuleParser::parseChildrenExpressions(const ts::Node& node) {
+    const int numChildren = static_cast<int>(node.getNumChildren());
+    for (int i = 0; i < numChildren; ++i) {
+        auto child = node.getChild(i);
+        auto raw = parser.slice(child);
+
+        if (child.getType() == "player_set") {
+            if (child.getNumNamedChildren() > 0)
+                rule.exprs.push_back(parser.parseExpression(child.getNamedChild(0)));
+            else
+                rule.exprs.push_back(Value{parser.slice(child)});
+            continue;
+        }
+
+        if (child.isNamed() &&
+            (child.getType() == "expression" || child.getType() == "qualified_identifier" ||
+             child.getType() == "list_literal" || child.getType() == "identifier" ||
+             child.getType() == "binary_expression" || child.getType() == "unary_expression" ||
+             child.getType() == "call_expression" || child.getType() == "quoted_string")) {
+            rule.exprs.push_back(parser.parseExpression(child));
+            continue;
+        }
+
+        if (child.getNumChildren() > 0)
+            parseChildrenExpressions(child);
+    }
+}
+
+// Verbs (message, discard, extend, etc.) Rule Parse
+bool RuleParser::parseVerb() {
+    static const char* verbs[] = {"message", "discard", "extend",  "shuffle",
+                                  "sort",    "deal",    "reverse", "scores"};
+
+    std::transform(rule.raw.begin(), rule.raw.end(), rule.raw.begin(),
+                   [](unsigned char c) { return std::tolower(c); });
+
+    for (auto v : verbs) {
+        if (node.getType() == v || rule.raw.find(v) == 0) {
+            rule.kind = v;
+            parseChildrenExpressions(node);
+            return true;
+        }
+        if (node.getNumNamedChildren() > 0) {
+            auto firstNamed = node.getNamedChild(0);
+            if (firstNamed.getType() == v) {
+                rule.kind = v;
+                parseChildrenExpressions(firstNamed);
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Match / Case Rule Parse
+void RuleParser::parseMatch() {
+    rule.kind = "match";
+
+    if (node.getNumNamedChildren() > 0) {
+        rule.attrs["target"] = Value{parser.slice(node.getNamedChild(0))};
+    }
+
+    for (uint32_t i = 1; i < node.getNumNamedChildren(); ++i) {
+        auto caseNode = node.getNamedChild(i);
+        auto caseType = caseNode.getType();
+        if (caseType != "match_entry" && caseType != "case_entry")
+            continue;
+
+        int arrowPos = -1;
+        int numChildren = static_cast<int>(caseNode.getNumChildren());
+        for (int k = 0; k < numChildren; ++k) {
+            if (parser.slice(caseNode.getChild(k)) == "=>") {
+                arrowPos = k;
+                break;
+            }
+        }
+        if (arrowPos == -1)
+            continue;
+
+        Rule caseRule;
+        caseRule.kind = "case";
+        caseRule.raw = parser.slice(caseNode);
+
+        bool foundPattern = false;
+        for (int k = 0; k < arrowPos; ++k) {
+            auto child = caseNode.getChild(k);
+            if (child.isNamed()) {
+                caseRule.attrs["pattern"] = parser.parseExpression(child);
+                foundPattern = true;
+                break;
+            }
+        }
+
+        if (!foundPattern) {
+            auto arrowRange = caseNode.getChild(arrowPos).getByteRange();
+            auto caseRange = caseNode.getByteRange();
+            std::string patternText =
+                parser.source.substr(caseRange.start, arrowRange.start - caseRange.start);
+            patternText.erase(0, patternText.find_first_not_of(" \t\n\r"));
+            patternText.erase(patternText.find_last_not_of(" \t\n\r") + 1);
+            caseRule.attrs["pattern"] = Value{patternText};
+        }
+
+        int bodyIdx = arrowPos + 1;
+        while (bodyIdx < numChildren && parser.slice(caseNode.getChild(bodyIdx)) == ";")
+            ++bodyIdx;
+
+        if (bodyIdx < numChildren) {
+            auto bodyNode = caseNode.getChild(bodyIdx);
+            if (bodyNode.getNumNamedChildren() > 0 &&
+                (bodyNode.getType() == "block" || bodyNode.getType() == "statement_list" ||
+                 bodyNode.getType() == "body"))
+                caseRule.body = parseRuleBlock(bodyNode, parser);
+            else {
+                Rule r;
+                RuleParser(parser, bodyNode, r).parse();
+                caseRule.body.push_back(r);
+            }
+        }
+
+        rule.body.push_back(std::move(caseRule));
+    }
+}
+
+// Assignment (=, <-, :=, stores) Rule Parse
+void RuleParser::parseAssignment() {
+    rule.kind = "assign";
+
+    for (uint32_t i = 0; i + 1 < node.getNumChildren(); ++i) {
+        std::string token = parser.slice(node.getChild(i));
+        if (token == "<-" || token == "=" || token == "stores" || token == ":=") {
+            if (i > 0)
+                rule.attrs["left"] = parser.parseExpression(node.getChild(i - 1));
+            if (i + 1 < node.getNumChildren())
+                rule.attrs["right"] = parser.parseExpression(node.getChild(i + 1));
+            break;
+        }
+    }
+}
+
+void RuleParser::parse() {
+    rule.raw = parser.slice(node);
+    std::string rawLower = rule.raw;
+
+    if (rawLower.find("parallel for") == 0)
+        parseFor(true);
+
+    if (rawLower.find("for ") == 0)
+        parseFor(false);
+
+    if (rawLower.find("input ") == 0)
+        parseInput();
+
+    if (parseVerb())
+        return;
+
+    if (rawLower.find("match ") == 0)
+        parseMatch();
+
+    for (uint32_t i = 0; i + 1 < node.getNumChildren(); ++i) {
+        std::string token = parser.slice(node.getChild(i));
+        if (token == "<-" || token == "=" || token == "stores" || token == ":=")
+            parseAssignment();
+    }
+
+    rule.kind = "unknown";
+}
+
 void Parser::parseRules(const ts::Node& node) {
-    // stub
+    spec.rules = RuleParser::parseRuleBlock(node, *this);
 }
 
 }  // namespace sg
