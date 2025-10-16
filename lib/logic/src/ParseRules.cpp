@@ -254,25 +254,36 @@ void RuleParser::parse() {
     rule.raw = parser.slice(node);
     std::string rawLower = rule.raw;
 
-    if (rawLower.find("parallel for") == 0)
+    if (rawLower.find("parallel for") == 0) {
         parseFor(true);
-
-    if (rawLower.find("for ") == 0)
-        parseFor(false);
-
-    if (rawLower.find("input ") == 0)
-        parseInput();
-
-    if (parseVerb())
         return;
+    }
 
-    if (rawLower.find("match ") == 0)
+    if (rawLower.find("for ") == 0) {
+        parseFor(false);
+        return;
+    }
+
+    if (rawLower.find("input ") == 0) {
+        parseInput();
+        return;
+    }
+
+    if (parseVerb()) {
+        return;
+    }
+
+    if (rawLower.find("match ") == 0) {
         parseMatch();
+        return;
+    }
 
     for (uint32_t i = 0; i + 1 < node.getNumChildren(); ++i) {
         std::string token = parser.slice(node.getChild(i));
-        if (token == "<-" || token == "=" || token == "stores" || token == ":=")
+        if (token == "<-" || token == "=" || token == "stores" || token == ":=") {
             parseAssignment();
+            return;
+        }
     }
 
     rule.kind = "unknown";
