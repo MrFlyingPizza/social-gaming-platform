@@ -13,8 +13,10 @@ namespace sg {
 
 // Parse a .game source string into a GameSpec (currently fills constants; extend as needed)
 class Parser {
-    GameSpec& spec;
     const std::string& source;
+
+    GameSpec& spec;
+
     // Helpers if you want direct access
     void parseGeneric(const ts::Node&);
 
