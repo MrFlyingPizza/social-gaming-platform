@@ -66,6 +66,16 @@ make # if rebuild required
 ./bin/sg_demo ../games/rock-paper-scissors.game
 ```
 
+### Testing (ParseTest.cpp)
+
+```bash
+# create an out-of-source build dir and configure, setting BUILD_TESTING to ON
+cmake -S . -B build -G "Unix Makefiles" -DBUILD_TESTING=ON
+
+# build, additionally targeting the test file to ensure creation
+cmake --build build --target parse_test -j
+```
+
 ### Code Formatting
 Using `clang-format` with a Google-based style for consistent C++ code
 
