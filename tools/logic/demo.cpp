@@ -212,6 +212,7 @@ void printAllParse(const sg::GameSpec& spec) {
     for (const auto& [key, val] : spec.perAudience) {
         printPairsPretty(key, val);
     }
+    
     if (spec.rules.empty()) {
 		std::cout << "No rules found.\n";
 	} else {
@@ -226,7 +227,7 @@ int main(int argc, char** argv) {
     }
 
     const std::string path = argv[1];
-    bool flagSExpr = false, flagRaw = false, flagRawAll = false;
+    bool flagRaw = false, flagRawAll = false;
     for (int i = 2; i < argc; ++i) {
         std::string a = argv[i];
         if (a == "--raw")

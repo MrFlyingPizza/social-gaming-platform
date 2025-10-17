@@ -15,13 +15,21 @@ struct Rule {
     std::vector<Rule> body;   // Nested statements (body of blocks)
 };
 
+struct Config {
+    std::string name;           // Game name
+    Value playerRange;          // e.g., "1-6"
+    Value audience;             // e.g., true/false
+    Map setupRule;            // e.g., "each player starts with 5 cards"
+};
+
 struct GameSpec {
     Map constants;    // e.g., { weapons: [ {...}, {...} ], colors: [...], ... }
     Map variables;    // e.g., { board: [], turn: 0, ... }
     Map perPlayer;    // defaults for each player (e.g., { score: 0 })
     Map perAudience;  // defaults for audience
     std::vector<Rule> rules;
-                      //  TODO: add Config, etc., as model evolves
+
+    Config config; 
 };
 
 }  // namespace sg

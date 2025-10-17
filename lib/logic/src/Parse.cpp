@@ -115,12 +115,12 @@ Map Parser::parseValueMap(const ts::Node& n) const {
             for (uint32_t k = 0; k < ch.getNumNamedChildren(); ++k) {
                 auto part = ch.getNamedChild(k);
                 std::string key;
-                Value val = parseExpression(part, src);
+                Value val = parseExpression(part);
                 key = part.getType();
                 //special case for number range since we need to get both numbers
                 if (ch.getType() == "number_range") {
                     part = ch.getNamedChild(++k);
-                    Value val2 = parseExpression(part, src);   
+                    Value val2 = parseExpression(part);   
                     Value pairVal = Value{(std::pair{val.asInt(), val2.asInt()})};
                     out.emplace(std::move(key), std::move(pairVal));
                     break;
