@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WebSocket Client</title>
+    <title>Social Gaming Client</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -13,6 +13,7 @@
             min-height: 100vh;
             margin: 0;
             background-color: #f0f0f0;
+            padding: 20px;
         }
 
         .container {
@@ -20,7 +21,8 @@
             padding: 30px;
             border-radius: 8px;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            min-width: 400px;
+            min-width: 500px;
+            max-width: 700px;
             text-align: center;
         }
 
@@ -113,11 +115,95 @@
             align-items: center;
             gap: 10px;
         }
+
+        /* Create Game Panel Styles */
+        #createGamePanel {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #4CAF50;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+
+        #createGamePanel h3 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .file-input-wrapper {
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .file-input-wrapper label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        #gameFileInput {
+            display: block;
+            padding: 8px;
+            font-size: 14px;
+            max-width: 350px;
+            margin: 0 auto;
+        }
+
+        #createGameBtn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+
+        #createGameBtn:hover:not(:disabled) {
+            background-color: #45a049;
+        }
+
+        #createGameBtn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .file-info {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e8f5e9;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        hr {
+            margin: 30px 0;
+            border: none;
+            border-top: 1px solid #ddd;
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h2>WebSocket Client</h2>
+        <h2>Social Gaming Client</h2>
+
+        <!-- Create Game Panel -->
+        <div id="createGamePanel">
+            <h3>Create Game</h3>
+            <div class="file-input-wrapper">
+                <label for="gameFileInput">Select Game File (.game):</label>
+                <input
+                    type="file"
+                    id="gameFileInput"
+                    accept=".game"
+                    aria-label="Game file input"
+                />
+            </div>
+            <div id="fileInfo" class="file-info" style="display: none;"></div>
+            <button id="createGameBtn" disabled>Create</button>
+            <div class="status-message" id="createGameStatus"></div>
+        </div>
+
+        <hr>
 
         <!-- Messages Display Area (hidden initially) -->
         <div id="messagesContainer"></div>
@@ -141,6 +227,7 @@
 
     <script>
         let ws = null;
+        let selectedGameFile = null;
         const wsUrl = 'ws://localhost:8080';
 
         // DOM elements
@@ -153,6 +240,134 @@
         const messagesContainer = document.getElementById('messagesContainer');
         const initialView = document.getElementById('initialView');
         const connectionControls = document.getElementById('connectionControls');
+
+        // Create Game elements
+        const gameFileInput = document.getElementById('gameFileInput');
+        const createGameBtn = document.getElementById('createGameBtn');
+        const createGameStatus = document.getElementById('createGameStatus');
+        const fileInfo = document.getElementById('fileInfo');
+
+        // ========== CREATE GAME FUNCTIONALITY ==========
+
+        // File input change handler
+        gameFileInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+
+            if (file) {
+                // Validate file extension
+                if (!file.name.endsWith('.game')) {
+                    createGameStatus.textContent = 'Please select a .game file';
+                    createGameStatus.className = 'status-message error';
+                    createGameBtn.disabled = true;
+                    fileInfo.style.display = 'none';
+                    selectedGameFile = null;
+                    return;
+                }
+
+                // Store the file
+                selectedGameFile = file;
+
+                // Display file info
+                fileInfo.innerHTML = `
+                    <strong>Selected:</strong> ${file.name}<br>
+                    <strong>Size:</strong> ${(file.size / 1024).toFixed(2)} KB
+                `;
+                fileInfo.style.display = 'block';
+
+                // Enable create button
+                createGameBtn.disabled = false;
+                createGameStatus.textContent = '';
+            } else {
+                selectedGameFile = null;
+                createGameBtn.disabled = true;
+                fileInfo.style.display = 'none';
+            }
+        });
+
+        // Create Game button handler
+        createGameBtn.addEventListener('click', async () => {
+            if (!selectedGameFile) {
+                createGameStatus.textContent = 'Please select a game file first';
+                createGameStatus.className = 'status-message error';
+                return;
+            }
+
+            createGameStatus.textContent = 'Connecting to server...';
+            createGameStatus.className = 'status-message';
+
+            try {
+                // Create WebSocket connection
+                ws = new WebSocket(wsUrl);
+
+                // Connection opened successfully
+                ws.onopen = async (event) => {
+                    console.log('WebSocket connection established for game creation');
+                    createGameStatus.textContent = 'Uploading game file...';
+
+                    try {
+                        // First, send the CREATE command as text
+                        ws.send('CREATE');
+                        console.log('Sent CREATE command');
+
+                        // Wait a bit to ensure command is processed
+                        await new Promise(resolve => setTimeout(resolve, 100));
+
+                        // Read file as binary data
+                        const arrayBuffer = await selectedGameFile.arrayBuffer();
+
+                        // Send the binary file data
+                        ws.send(arrayBuffer);
+                        console.log(`Sent game file: ${selectedGameFile.name} (${arrayBuffer.byteLength} bytes)`);
+
+                        createGameStatus.textContent = 'Game file uploaded successfully!';
+                        createGameStatus.className = 'status-message success';
+
+                    } catch (error) {
+                        console.error('Error uploading file:', error);
+                        createGameStatus.textContent = 'Failed to upload game file';
+                        createGameStatus.className = 'status-message error';
+                    }
+                };
+
+                // Connection failed
+                ws.onerror = (error) => {
+                    console.error('WebSocket error:', error);
+                    createGameStatus.textContent = 'Connection Failed';
+                    createGameStatus.className = 'status-message error';
+                };
+
+                // Connection closed
+                ws.onclose = (event) => {
+                    console.log('WebSocket connection closed');
+                    if (createGameStatus.textContent.includes('successfully')) {
+                        // Keep success message
+                    } else if (!createGameStatus.textContent) {
+                        createGameStatus.textContent = 'Connection closed';
+                        createGameStatus.className = 'status-message error';
+                    }
+                    ws = null;
+                };
+
+                // Handle server responses
+                ws.onmessage = (event) => {
+                    console.log('Server response:', event.data);
+                    displayMessage('Server: ' + event.data);
+
+                    // If game created successfully, could parse response here
+                    if (event.data.includes('Game created') || event.data.includes('SUCCESS')) {
+                        createGameStatus.textContent = 'Game created successfully!';
+                        createGameStatus.className = 'status-message success';
+                    }
+                };
+
+            } catch (error) {
+                console.error('Error creating WebSocket:', error);
+                createGameStatus.textContent = 'Connection Failed';
+                createGameStatus.className = 'status-message error';
+            }
+        });
+
+        // ========== REGULAR CHAT FUNCTIONALITY ==========
 
         // Connect button handler
         connectBtn.addEventListener('click', () => {
@@ -255,6 +470,11 @@
             messageDiv.textContent = messageText;
             messagesContainer.appendChild(messageDiv);
 
+            // Make sure messages container is visible
+            if (messagesContainer.style.display === 'none') {
+                messagesContainer.style.display = 'block';
+            }
+
             // Auto-scroll to bottom
             messagesContainer.scrollTop = messagesContainer.scrollHeight;
         }
@@ -263,7 +483,6 @@
         function resetToInitialState(statusText = '') {
             initialView.style.display = 'block';
             connectionControls.style.display = 'none';
-            messagesContainer.style.display = 'none';
 
             if (statusText) {
                 connectStatus.textContent = statusText;
