@@ -15,11 +15,12 @@ struct Rule {
     std::vector<Rule> body;   // Nested statements (body of blocks)
 };
 
+// Not using `Value` since we know top level config will always have specific types
 struct Config {
-    std::string name;           // Game name
-    Value playerRange;          // e.g., "1-6"
-    Value audience;             // e.g., true/false
-    Map setupRule;            // e.g., "each player starts with 5 cards"
+    std::string name;                            // "Rock, Paper, Scissors"
+    std::pair<int64_t,int64_t> playerRange{0,0}; // (min, max)
+    bool audience{false};                        // true / false
+    Map setup;                                   // key -> Value::Map { kind, prompt, [range], [default], [choices] }
 };
 
 struct GameSpec {

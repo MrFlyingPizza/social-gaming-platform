@@ -112,9 +112,3 @@ struct Value {
 };
 
 }  // namespace sg
-
-/*
-TODO:
-add a typed struct and write a small converter from Value to that
-struct for stronger compile-time checks and better IDE help.
-*/

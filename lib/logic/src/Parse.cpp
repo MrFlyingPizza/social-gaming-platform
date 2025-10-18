@@ -8,9 +8,14 @@
 
 namespace sg {
 
+// handle both single and double quotes
 std::string unquote(const std::string& s) {
-    if (s.size() >= 2 && s.front() == '"' && s.back() == '"') {
-        return s.substr(1, s.size() - 2);
+    if (s.size() >= 2) {
+        const char a = s.front(), b = s.back();
+        if ((a == '"'  && b == '"') ||
+            (a == '\'' && b == '\'')) {
+            return s.substr(1, s.size() - 2);
+        }
     }
     return s;
 }
@@ -92,43 +97,26 @@ List Parser::parseList(const ts::Node& n) const {
     return out;
 }
 
+// Handled named & unnamed string keys
 Map Parser::parseValueMap(const ts::Node& n) const {
     Map out;
-    Map subout;
-    for (uint32_t i = 0; i < n.getNumNamedChildren(); ++i) { // looks at rounds, nothing deeper
+    for (uint32_t i = 0; i < n.getNumNamedChildren(); ++i) {
         auto ch = n.getNamedChild(i);
         if (ch.getType() == "map_entry") {
             std::string key;
             Value value;
             for (uint32_t k = 0; k < ch.getNumNamedChildren(); ++k) {
                 auto part = ch.getNamedChild(k);
-                if (part.getType() == "identifier") {
+                const std::string_view t(part.getType());
+                if (t == "identifier") {
                     key = slice(part);
-                } else if (part.getType() == "expression") {
+                } else if (t == "quoted_string") {
+                    key = unquote(slice(part));
+                } else if (t == "expression") {
                     value = parseExpression(part);
                 }
             }
-            if (!key.empty())
-                out.emplace(std::move(key), std::move(value));
-        } else if (n.getType() == "setup_rule") {
-            // The first child should be the identifier for the setup rule, e.g., "rounds"
-            for (uint32_t k = 0; k < ch.getNumNamedChildren(); ++k) {
-                auto part = ch.getNamedChild(k);
-                std::string key;
-                Value val = parseExpression(part);
-                key = part.getType();
-                //special case for number range since we need to get both numbers
-                if (ch.getType() == "number_range") {
-                    part = ch.getNamedChild(++k);
-                    Value val2 = parseExpression(part);   
-                    Value pairVal = Value{(std::pair{val.asInt(), val2.asInt()})};
-                    out.emplace(std::move(key), std::move(pairVal));
-                    break;
-                }
-                if (!key.empty()) {
-                    out.emplace(std::move(key), std::move(val));
-                }
-            }
+            if (!key.empty()) out.emplace(std::move(key), std::move(value));
         }
     }
     return out;
