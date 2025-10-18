@@ -34,3 +34,23 @@ target_link_libraries(sg_parser
 
 # 4) Demo CLI: exists in `tools/logic/src/demo.cpp` so the demo can be
 #    built from the top-level project.
+
+if(BUILD_TESTING)
+  add_executable(parse_test
+    test/ParseTest.cpp
+  )
+
+  # Pull include dirs from sgparser
+  target_include_directories(parse_test
+    PRIVATE
+      ${CMAKE_CURRENT_SOURCE_DIR}/include
+  )
+
+  target_link_libraries(parse_test
+    PRIVATE
+      sgparser    # <- link the actual library
+      gtest_main
+  )
+
+  add_test(NAME ParseTest COMMAND parse_test)
+endif()
