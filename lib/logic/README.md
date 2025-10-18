@@ -7,9 +7,6 @@ Implementation of the `Logic` portion of the Social Gaming Platform
   - [Core Ideas](#core-ideas)
   - [Access Examples](#access-examples)
 - [Directory Information](#directory-information)
-  - [/games](#games)
-  - [/include](#include)
-  - [/src](#src)
 
 <!-- =================================================== -->
 
@@ -18,10 +15,10 @@ Implementation of the `Logic` portion of the Social Gaming Platform
 - In `demo.cpp` you can view either the *raw tree-sitter view* or the *parsed view*
 ```bash
 # Print readable tree (named nodes only)
-./bin/sg_demo ../games/rock-paper-scissors.game --raw
+./bin/sg_parser_demo ../games/rock-paper-scissors.game --raw
 
 # Print full tree (all nodes including punctuation, keywords, etc.)
-./bin/sg_demo ../games/rock-paper-scissors.game --raw-all
+./bin/sg_parser_demo ../games/rock-paper-scissors.game --raw-all
 ```
 
 <!-- =================================================== -->
@@ -52,32 +49,8 @@ Implementation of the `Logic` portion of the Social Gaming Platform
     ```
 
 ### Access Examples
-- List all Constants
-    ```cpp
-    for (auto& [k, v] : spec.constants) {
-        std::cout << "const " << k << " = ";
-        if (v.isString())  std::cout << v.asString();
-        else if (v.isInt())    std::cout << v.asInt();
-        else if (v.isDouble()) std::cout << v.asDouble();
-        else if (v.isBool())   std::cout << (v.asBool() ? "true" : "false");
-        else if (v.isList())   std::cout << "list[" << v.asList().size() << "]";
-        else if (v.isMap())    std::cout << "map{"  << v.asMap().size()  << "}";
-    }
-    ```
-- Safe *dot-path* lookup
-    ```cpp
-    // getPath(spec.constants, "weapons[0].name") -> const Value*
-    if (const sg::Value* v = getPath(spec.constants, "weapons[0].name")) {
-        if (v->isString()) std::cout << v->asString() << "\n";
-    }
-    ```
-- Variables / per-player / per-audience follow the same pattern:
-    ```cpp
-    for (auto& [k, v] : spec.variables) { /* ... */ }
-    for (auto& [k, v] : spec.perPlayer)  { /* ... */ }
-    for (auto& [k, v] : spec.perAudience){ /* ... */ }
-    ```
-
+- Examples can be found in `tools/logic/src/print_helpers.cpp`
+    
 <!-- =================================================== -->
 
 ## Directory Information
@@ -86,22 +59,13 @@ logic/
 ├── include/
 │    ├── Value.h
 │    ├── Spec.h
+│    ├── RuleParser.h
 │    └── Parse.h
 ├── src/
-│   └── Parse.cpp
+│    ├── ParseConfig.cpp
+│    ├── ParseRules.cpp
+│    └── Parse.cpp
 ├── .gitignore
 ├── CMakeLists.txt
 └── README.md
 ```
-
-### /games
-- `/rock-paper-scissors.game`: rock-paper-scissors game configuration file
-
-### /include
-- `/Parse.h`: parsing API, callers hand in source text and get a `GameSpec` back
-- `/Spec.h`: top-level container for parsed values (game spec)
-- `/Value.h`: generic data model for parsed values
-
-### /src
-- `/demo.cpp`: CLI demo to parse a `.game` file and print sample lookups
-- `/Parse.cpp`: Tree-sitter → Value conversion (expressions, maps, lists, numbers...)

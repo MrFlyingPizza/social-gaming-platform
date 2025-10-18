@@ -14,25 +14,25 @@ add_grammar_from_repo(tree-sitter-socialgaming
   0.0.2
 )
 
-# 3. Your parsing/model library = "sgparser"
-add_library(sgparser
+# 3. Parsing/model library = "sg_parser"
+add_library(sg_parser
   src/Parse.cpp
   src/ParseConfig.cpp
   src/ParseRules.cpp
 )
 
-target_include_directories(sgparser
+target_include_directories(sg_parser
   PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-target_link_libraries(sgparser
+target_link_libraries(sg_parser
   PUBLIC
     cpp-tree-sitter
     tree-sitter-socialgaming
 )
 
-# 4) Demo CLI: exists in `tools/logic/demo.cpp` so the demo can be 
+# 4) Demo CLI: exists in `tools/logic/src/demo.cpp` so the demo can be
 #    built from the top-level project.
 
 if(BUILD_TESTING)

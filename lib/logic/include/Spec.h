@@ -15,13 +15,22 @@ struct Rule {
     std::vector<Rule> body;   // Nested statements (body of blocks)
 };
 
+// Not using `Value` since we know top level config will always have specific types
+struct Config {
+    std::string name;                            // "Rock, Paper, Scissors"
+    std::pair<int64_t,int64_t> playerRange{0,0}; // (min, max)
+    bool audience{false};                        // true / false
+    Map setup;                                   // key -> Value::Map { kind, prompt, [range], [default], [choices] }
+};
+
 struct GameSpec {
     Map constants;    // e.g., { weapons: [ {...}, {...} ], colors: [...], ... }
     Map variables;    // e.g., { board: [], turn: 0, ... }
     Map perPlayer;    // defaults for each player (e.g., { score: 0 })
     Map perAudience;  // defaults for audience
     std::vector<Rule> rules;
-                      //  TODO: add Config, etc., as model evolves
+
+    Config config; 
 };
 
 }  // namespace sg
