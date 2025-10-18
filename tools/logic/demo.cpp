@@ -212,7 +212,6 @@ void printAllParse(const sg::GameSpec& spec) {
     for (const auto& [key, val] : spec.perAudience) {
         printPairsPretty(key, val);
     }
-    
     if (spec.rules.empty()) {
 		std::cout << "No rules found.\n";
 	} else {
@@ -222,7 +221,7 @@ void printAllParse(const sg::GameSpec& spec) {
 
 int main(int argc, char** argv) {
     if (argc < 2) {
-        std::cerr << "Usage: sg_demo <path-to-.game> [--sexpr|--raw|--raw-all]\n";
+        std::cerr << "Usage: sg_demo <path-to-.game> [--raw|--raw-all]\n";
         return 1;
     }
 
@@ -238,7 +237,7 @@ int main(int argc, char** argv) {
 
     const std::string src = slurp(path);
 
-    // If any raw flag is passed → show raw grammar output
+    // If any raw flag is passed -> show raw grammar output
     if (flagRaw || flagRawAll) {
         ts::Tree rawTree = parseWithLanguage(src);
         ts::Node root = rawTree.getRootNode();

@@ -8,7 +8,7 @@
    },
    "customizations": {
       "vscode": {
-         "extensions": ["ms-vscode.cpptools", "xaver.clang-format"],
+         "extensions": ["ms-vscode.cpptools", "xaver.clang-format", "ms-vscode.cmake-tools"],
          "settings": {
             "terminal.integrated.profiles.linux": {
                "zsh": { "path": "/bin/zsh" }
