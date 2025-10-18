@@ -94,7 +94,7 @@ void Parser::parseConfig(const ts::Node& node) {
         const uint32_t N = node.getNumChildren();
         for (uint32_t i = 0; i < N; ++i) {
             auto ch = node.getChild(i);
-            const std::string_view type = ch.getType();
+            // const std::string_view type = ch.getType();
             const std::string txt  = trim(slice(ch));
 
             // Labels are unnamed tokens like "kind:", "prompt:", etc.
