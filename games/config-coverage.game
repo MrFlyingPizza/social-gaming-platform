@@ -1,0 +1,96 @@
+configuration {
+  name: "Config Coverage: All Setup Kinds"
+  player range: (1, 16)
+  audience: true
+
+  setup: {
+    // BOOLEAN — with default
+    allow_powerups {
+      kind: boolean
+      prompt: "Enable power-ups?"
+      default: true
+    }
+
+    // INTEGER — with range + default
+    max_rounds {
+      kind: integer
+      prompt: "Maximum number of rounds"
+      range: (1, 50)
+      default: 10
+    }
+
+    // INTEGER — with range only (no default)
+    min_players_needed {
+      kind: integer
+      prompt: "Minimum players required to start"
+      range: (1, 16)
+    }
+
+    // STRING — with default
+    welcome_message {
+      kind: string
+      prompt: "Welcome message to display"
+      default: "Welcome to the arena!"
+    }
+
+    // STRING — no default
+    team_name_prefix {
+      kind: string
+      prompt: "Prefix for team names"
+    }
+
+    // ENUM — choices + default
+    game_mode {
+      kind: enum
+      prompt: "Select a game mode"
+      choices: {
+        quick:    "Short and punchy",
+        standard: "Balanced default",
+        marathon: "Long strategic session"
+      }
+      default: standard
+    }
+
+    // MULTIPLE-CHOICE — choices + list default
+    map_rotation {
+      kind: multiple-choice
+      prompt: "Choose which maps to include"
+      choices: {
+        forest:   "Forest Glade",
+        desert:   "Desert Ruins",
+        tundra:   "Frozen Tundra",
+        volcano:  "Molten Core"
+      }
+      // default is a list literal of identifiers (valid expression)
+      default: [forest, tundra]
+    }
+
+    // QUESTION-ANSWER — with a string default (acts as a prefill/example)
+    security_question {
+      kind: question-answer
+      prompt: "Set a security question for tiebreakers"
+      default: "What is your favorite co-op move?"
+    }
+
+    // JSON — default as an object-shaped value_map (identifier keys only)
+    advanced_settings {
+      kind: json
+      prompt: "Advanced JSON-like settings"
+      default: {
+        allowSkips: true,
+        maxSkips: 2,
+        timeouts: {
+          turnSeconds: 30,
+          roundSeconds: 300
+        },
+        tags: ["beta", "fun"]  // list literal is allowed in expressions
+      }
+    }
+  }
+}
+
+constants { }      // minimal valid map
+variables { }      // minimal valid map
+per-player { }     // minimal valid map
+per-audience { }   // minimal valid map
+rules { }          // empty body is allowed

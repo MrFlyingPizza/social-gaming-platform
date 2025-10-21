@@ -18,7 +18,8 @@ namespace sg {
 namespace {
 
     // read (lo,hi) from a number_range node
-    static std::pair<int64_t,int64_t> readRange(const Parser& P, const ts::Node& rangeNode) {
+    static std::pair<int64_t,int64_t> 
+    readRange(const Parser& P, const ts::Node& rangeNode) {
         int64_t lo = 0, hi = 0;
         int seen = 0;
         for (uint32_t i = 0; i < rangeNode.getNumNamedChildren(); ++i) {
@@ -41,11 +42,43 @@ namespace {
     }
 
     // helper to trim trivial whitespace for token comparisons
-    static std::string trim(std::string s) {
+    static std::string 
+    trim(std::string s) {
         auto wsfront = std::find_if_not(s.begin(), s.end(), [](unsigned char c){ return std::isspace(c); });
         auto wsback  = std::find_if_not(s.rbegin(), s.rend(), [](unsigned char c){ return std::isspace(c); }).base();
         if (wsback <= wsfront) return {};
         return std::string(wsfront, wsback);
+    }
+
+    static inline std::string_view 
+    nodeType(const ts::Node& n) {
+        return std::string_view(n.getType());
+    }
+
+    // Extract { identifier ':' quoted_string } from an enum_description node
+    // Uses parser.slice() for identifier and parser.parseExpression() for the description.
+    static std::optional<std::pair<std::string, std::string>>
+    parseEnumDescription(const Parser& parser, const ts::Node& enumDesc) {
+        if (!enumDesc.isNamed() || nodeType(enumDesc) != "enum_description") return std::nullopt;
+
+        std::string key;
+        std::string value;
+
+        const uint32_t C = enumDesc.getNumNamedChildren();
+        for (uint32_t i = 0; i < C; ++i) {
+            auto ch = enumDesc.getNamedChild(i);
+            auto ty = nodeType(ch);
+
+            if (ty == "identifier") {
+                key = parser.slice(ch);
+            } else if (ty == "quoted_string") {
+                // parseExpression already handles quoted strings and returns Value(string)
+                Value v = parser.parseExpression(ch);
+                if (v.isString()) value = v.asString();
+            }
+        }
+        if (!key.empty()) return std::make_pair(std::move(key), std::move(value));
+        return std::nullopt;
     }
 
 } // namespace
@@ -132,13 +165,27 @@ void Parser::parseConfig(const ts::Node& node) {
                     }
                 }
             } else if (txt == "choices:") {
-                // Next named child is a value_map; parse with quoted-string key support
+                Map out;               // key -> description
+                bool sawEnum = false;  // did we see at least one enum_description?
+                // Scan forward: grammar gives '{', then one or more enum_description nodes, commas, then '}'.
                 for (uint32_t j = i + 1; j < N; ++j) {
                     auto v = node.getChild(j);
-                    if (v.isNamed() && std::string_view(v.getType()) == "value_map") {
-                        choices = parseValueMap(v);
-                        break;
+                    if (!v.isNamed()) continue;
+
+                    const auto ty = nodeType(v);
+                    if (ty == "enum_description") {
+                        sawEnum = true;
+                        if (auto kv = parseEnumDescription(*this, v)) {
+                            out.emplace(std::move(kv->first), Value(std::move(kv->second)));
+                        }
+                        continue;
                     }
+                    // If we started reading enum_descriptions and hit a different named node, stop—choices block is done.
+                    if (sawEnum) break;
+                }
+
+                if (sawEnum && !out.empty()) {
+                    choices = std::move(out);
                 }
             }
         }
