@@ -1,0 +1,155 @@
+// ============================
+// 1) Configuration
+// ============================
+configuration {
+  name: "Rock, Paper, Scissors - Full Example"
+  player range: (2, 8)
+  audience: true
+
+  setup: {
+    rounds {
+      kind: integer
+      prompt: "Number of rounds"
+      range: (1, 20)
+      default: 5
+    }
+
+    public_voting {
+      kind: boolean
+      prompt: "Show votes publicly?"
+      default: false
+    }
+
+    difficulty {
+      kind: enum
+      prompt: "Difficulty"
+      choices: {
+        easy:   "For beginners",
+        normal: "Balanced",
+        hard:   "Challenge!",
+      }
+      default: normal
+    }
+
+    map_rotation {
+      kind: multiple-choice
+      prompt: "Which arenas?"
+      choices: {
+        forest:  "Forest Glade",
+        desert:  "Desert Ruins",
+        tundra:  "Frozen Tundra",
+        volcano: "Molten Core",
+      }
+      default: [forest, tundra]
+    }
+
+    welcome_message {
+      kind: string
+      prompt: "Welcome text"
+      default: "Welcome to RPS!"
+    }
+
+    advanced {
+      kind: json
+      prompt: "Advanced options"
+      default: {
+        allowSkips: true,
+        maxSkips: 1,
+        tags: ["arcade", "classic"],
+      }
+    }
+
+    tiebreaker_prompt {
+      kind: question-answer
+      prompt: "Custom tiebreaker question"
+      default: "What’s your lucky number?"
+    }
+  }
+}
+
+// ============================
+// 2) Constants
+// ============================
+constants {
+  weapons: [
+    { name: "Rock",     beats: "Scissors" },
+    { name: "Paper",    beats: "Rock" },
+    { name: "Scissors", beats: "Paper" },
+  ],
+  colors: ["red", "blue", "green"]
+}
+
+// ============================
+// 3) Variables (global)
+// ============================
+variables {
+  round: 1,
+  maxRounds: 10,
+  gameOver: false
+}
+
+// ============================
+// 4) Per-player defaults
+// ============================
+per-player {
+  name: "",
+  weapon: "",
+  wins: 0
+}
+
+// ============================
+// 5) Per-audience defaults
+// ============================
+per-audience {
+  vote: "",
+  confidence: 0.0
+}
+
+// ============================
+// 6) Rules (game flow)
+// ============================
+rules {
+  for round in configuration.rounds.upfrom(1) {
+
+    // Reset winners each round
+    discard winners.size() from winners;
+
+    // Broadcast round prompt
+    message all "Round {round}. Choose your weapon!";
+
+    // Collect choices in parallel
+    parallel for player in players {
+      input choice to player {
+        prompt: "{player.name}, choose your weapon!"
+        choices: weapons.name
+        target: player.name
+        timeout: 10
+      }
+    }
+
+    // Compute winners: anyone whose weapon is not countered by anyone else
+    for weapon in weapons {
+      match !players.elements.weapon.contains(weapon.name) {
+        true => {
+          extend winners with players.elements.collect(player, player.weapon = weapon.beats);
+        }
+      }
+    }
+
+    // Announce outcome and update scores
+    match true {
+      winners.size() = players.size() || winners.size() = 0 => {
+        message all "Tie game!";
+      }
+      true => {
+        message all "Winners: {winners.elements.name}";
+        for winner in winners {
+          winner.wins <- winner.wins + 1;
+        }
+      }
+    }
+  }
+
+  // Final scoreboard
+  scores ["wins"];
+}

@@ -1,9 +1,10 @@
 #include <gtest/gtest.h>
+
 #include <boost/asio.hpp>
 #include <boost/beast.hpp>
-#include <thread>
 #include <chrono>
 #include <fstream>
+#include <thread>
 
 namespace beast = boost::beast;
 namespace http = beast::http;
@@ -13,7 +14,7 @@ using tcp = net::ip::tcp;
 
 // Helper class to manage a test WebSocket client
 class TestWebSocketClient {
-public:
+  public:
     TestWebSocketClient() : ioc_(1), socket_(ioc_) {}
 
     bool connect(const std::string& host, const std::string& port) {
@@ -59,9 +60,11 @@ public:
         }
     }
 
-    std::string getError() const { return error_; }
+    std::string getError() const {
+        return error_;
+    }
 
-private:
+  private:
     net::io_context ioc_;
     websocket::stream<tcp::socket> socket_;
     std::string error_;
@@ -69,7 +72,7 @@ private:
 
 // Helper class to manage a test HTTP client
 class TestHttpClient {
-public:
+  public:
     TestHttpClient() : ioc_(1), socket_(ioc_) {}
 
     bool connect(const std::string& host, const std::string& port) {
@@ -103,9 +106,11 @@ public:
         }
     }
 
-    std::string getError() const { return error_; }
+    std::string getError() const {
+        return error_;
+    }
 
-private:
+  private:
     net::io_context ioc_;
     tcp::socket socket_;
     std::string error_;
@@ -113,7 +118,7 @@ private:
 
 // Test fixture for Echo Server tests
 class EchoServerTest : public ::testing::Test {
-protected:
+  protected:
     void SetUp() override {
         // Create a temporary HTML file for testing
         htmlFile_ = "/tmp/test_echo_server.html";
@@ -144,8 +149,7 @@ TEST_F(EchoServerTest, WebSocketEcho) {
     if (!connected) {
         // Skip test if server is not available
         GTEST_SKIP() << "Echo server not running on localhost:8080. "
-                     << "This test requires a running server. Error: "
-                     << client.getError();
+                     << "This test requires a running server. Error: " << client.getError();
     }
 
     // Test single message echo
