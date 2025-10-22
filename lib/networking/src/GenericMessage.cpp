@@ -35,6 +35,22 @@ MessageType stringToMessageType(const std::string& str) {
     return MessageType::UNKNOWN;
 }
 
+// Helper function implementations for MessageSender conversion
+std::string messageSenderToString(MessageSender sender) {
+    switch (sender) {
+        case MessageSender::CLIENT:  return "CLIENT";
+        case MessageSender::SERVER:  return "SERVER";
+        case MessageSender::UNKNOWN: return "UNKNOWN";
+        default:                     return "UNKNOWN";
+    }
+}
+
+MessageSender stringToMessageSender(const std::string& str) {
+    if (str == "CLIENT") return MessageSender::CLIENT;
+    if (str == "SERVER") return MessageSender::SERVER;
+    return MessageSender::UNKNOWN;
+}
+
 // GenericMessage implementation
 GenericMessage GenericMessage::fromJson(std::string_view jsonStr) {
     try {
@@ -44,6 +60,11 @@ GenericMessage GenericMessage::fromJson(std::string_view jsonStr) {
         // Check for required "type" field
         if (!j.contains("type")) {
             throw MessageParseException("Missing required 'type' field in JSON message");
+        }
+
+        // Check for required "sender" field
+        if (!j.contains("sender")) {
+            throw MessageParseException("Missing required 'sender' field in JSON message");
         }
         
         // Get the type field (can be string or integer)
@@ -66,10 +87,30 @@ GenericMessage GenericMessage::fromJson(std::string_view jsonStr) {
             throw MessageParseException("Unknown or invalid message type");
         }
         
+        // Get the sender field (can be string or integer)
+        MessageSender sender = MessageSender::UNKNOWN;
+        
+        if (j["sender"].is_string()) {
+            std::string senderStr = j["sender"].get<std::string>();
+            sender = stringToMessageSender(senderStr);
+        } else if (j["sender"].is_number_integer()) {
+            int senderInt = j["sender"].get<int>();
+            // Cast integer to MessageSender enum
+            if (senderInt >= 0 && senderInt < static_cast<int>(MessageSender::UNKNOWN)) {
+                sender = static_cast<MessageSender>(senderInt);
+            }
+        } else {
+            throw MessageParseException("`sender` field must be a string or integer");
+        }
+        
+        if (sender == MessageSender::UNKNOWN) {
+            throw MessageParseException("Unknown or invalid message sender");
+        }
+
         // Store the original JSON string
         std::string rawJson(jsonStr);
         
-        return GenericMessage(type, std::move(rawJson));
+        return GenericMessage(type, sender, std::move(rawJson));
         
     } catch (const json::parse_error& e) {
         std::ostringstream oss;
