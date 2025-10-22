@@ -6,6 +6,15 @@
 namespace networking {
 
 /**
+ * Enum to specify the sender of a message
+ */
+enum class MessageSender {
+    CLIENT,    // Message sent from client to server
+    SERVER,    // Message sent from server to client
+    UNKNOWN    // For error handling
+};
+
+/**
  * This enum specifies the type of messages that will be used. It was initially specified in Issue #16.
  * Add more types as needed later
  */
@@ -42,6 +51,11 @@ public:
      * Gets the MessageType of the object
      */
     virtual MessageType getType() const = 0;
+
+    /**
+     * Gets the MessageSender of the object
+     */
+    virtual MessageSender getSender() const = 0;
 };
 
 /**
@@ -53,6 +67,16 @@ std::string messageTypeToString(MessageType type);
  * Function that takes in a string and converts it into an enum MessageType
  */
 MessageType stringToMessageType(const std::string& str);
+
+/**
+ * Function that converts a MessageSender enum into its string representation
+ */
+std::string messageSenderToString(MessageSender sender);
+
+/**
+ * Function that takes in a string and converts it into an enum MessageSender
+ */
+MessageSender stringToMessageSender(const std::string& str);
 
 }  // namespace networking
 
