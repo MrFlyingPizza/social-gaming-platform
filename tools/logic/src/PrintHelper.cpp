@@ -32,7 +32,7 @@ void printValue(const sg::Value& v, int indent) {
         std::cout << pad << std::get<double>(v.v) << "\n";
     } else if (v.isString()) {
         std::cout << pad << "\"" << v.asString() << "\"\n";
-    } else if (v.isPair()){
+    } else if (v.isPair()) {
         std::cout << pad << "\"" << v.asPair().first << " , " << v.asPair().second << "\"\n";
     } else if (v.isList()) {
         std::cout << pad << "[\n";
@@ -137,8 +137,8 @@ void printRules(const std::vector<sg::Rule>& rules) {
 void printConfig(const sg::Config& config) {
     std::cout << "=== Configuration ===\n";
     std::cout << "name: " << config.name << "\n";
-    std::cout << "player range: (" << config.playerRange.first
-              << ", " << config.playerRange.second << ")\n";
+    std::cout << "player range: (" << config.playerRange.first << ", " << config.playerRange.second
+              << ")\n";
     std::cout << "audience: " << (config.audience ? "true" : "false") << "\n";
 
     std::cout << "setup:\n";
@@ -160,31 +160,39 @@ void printConfig(const sg::Config& config) {
 
 // Print all currently completed parsed statements from the game config
 void printAllParse(const sg::GameSpec& spec) {
-    printConfig(spec.config); // config always present
-    
+    printConfig(spec.config);  // config always present
+
     if (spec.constants.empty())
         std::cout << "No constants found.\n";
     else
-        for (const auto& [key, val] : spec.constants)
-            printPairsPretty(key, val);
+        std::cout << "=== Constants ===\n";
+    for (const auto& [key, val] : spec.constants) {
+        printPairsPretty(key, val);
+    }
 
     if (spec.variables.empty())
         std::cout << "No variables found.\n";
     else
-        for (const auto& [key, val] : spec.variables)
-            printPairsPretty(key, val);
+        std::cout << "=== Variables ===\n";
+    for (const auto& [key, val] : spec.variables) {
+        printPairsPretty(key, val);
+    }
 
     if (spec.perPlayer.empty())
         std::cout << "No per player values found.\n";
     else
-        for (const auto& [key, val] : spec.perPlayer)
-            printPairsPretty(key, val);
+        std::cout << "=== Per Player Values ===\n";
+    for (const auto& [key, val] : spec.perPlayer) {
+        printPairsPretty(key, val);
+    }
 
     if (spec.perAudience.empty())
         std::cout << "No per audience values found.\n";
     else
-        for (const auto& [key, val] : spec.perAudience)
-            printPairsPretty(key, val);
+        std::cout << "=== Per Audience Values ===\n";
+    for (const auto& [key, val] : spec.perAudience) {
+        printPairsPretty(key, val);
+    }
 
     if (spec.rules.empty())
         std::cout << "No rules found.\n";
@@ -192,4 +200,4 @@ void printAllParse(const sg::GameSpec& spec) {
         printRules(spec.rules);
 }
 
-} // namespace printers
+}  // namespace printers

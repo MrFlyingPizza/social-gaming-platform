@@ -1,11 +1,11 @@
 #pragma once
 
-#include "Spec.h"
-#include "Value.h"
-
 #include <iostream>
 #include <string>
 #include <vector>
+
+#include "Spec.h"
+#include "Value.h"
 
 namespace printers {
 
@@ -17,4 +17,4 @@ void printRules(const std::vector<sg::Rule>& rules);
 void printConfig(const sg::Config& c);
 void printAllParse(const sg::GameSpec& spec);
 
-} // namespace printers
+}  // namespace printers

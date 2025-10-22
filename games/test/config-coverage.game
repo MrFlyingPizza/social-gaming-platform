@@ -4,14 +4,14 @@ configuration {
   audience: true
 
   setup: {
-    // BOOLEAN — with default
+    // BOOLEAN - with default
     allow_powerups {
       kind: boolean
       prompt: "Enable power-ups?"
       default: true
     }
 
-    // INTEGER — with range + default
+    // INTEGER - with range + default
     max_rounds {
       kind: integer
       prompt: "Maximum number of rounds"
@@ -19,27 +19,27 @@ configuration {
       default: 10
     }
 
-    // INTEGER — with range only (no default)
+    // INTEGER - with range only (no default)
     min_players_needed {
       kind: integer
       prompt: "Minimum players required to start"
       range: (1, 16)
     }
 
-    // STRING — with default
+    // STRING - with default
     welcome_message {
       kind: string
       prompt: "Welcome message to display"
       default: "Welcome to the arena!"
     }
 
-    // STRING — no default
+    // STRING - no default
     team_name_prefix {
       kind: string
       prompt: "Prefix for team names"
     }
 
-    // ENUM — choices + default
+    // ENUM - choices + default
     game_mode {
       kind: enum
       prompt: "Select a game mode"
@@ -51,7 +51,7 @@ configuration {
       default: standard
     }
 
-    // MULTIPLE-CHOICE — choices + list default
+    // MULTIPLE-CHOICE - choices + list default
     map_rotation {
       kind: multiple-choice
       prompt: "Choose which maps to include"
@@ -65,14 +65,14 @@ configuration {
       default: [forest, tundra]
     }
 
-    // QUESTION-ANSWER — with a string default (acts as a prefill/example)
+    // QUESTION-ANSWER - with a string default (acts as a prefill/example)
     security_question {
       kind: question-answer
       prompt: "Set a security question for tiebreakers"
       default: "What is your favorite co-op move?"
     }
 
-    // JSON — default as an object-shaped value_map (identifier keys only)
+    // JSON - default as an object-shaped value_map (identifier keys only)
     advanced_settings {
       kind: json
       prompt: "Advanced JSON-like settings"

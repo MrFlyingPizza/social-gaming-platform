@@ -15,34 +15,27 @@ using Map = std::unordered_map<std::string, Value>;
 
 struct Value {
     // monostate represents null/empty
-    using Var = std::variant<std::monostate, bool, int64_t, double, std::string, List, Map, std::pair<int64_t, int64_t>>;
+    using Var = std::variant<std::monostate, bool, int64_t, double, std::string, List, Map,
+                             std::pair<int64_t, int64_t>>;
     Var v;
     std::string getType() const {
-        if (isNull()){
+        if (isNull()) {
             return "NULL";
-        }
-        else if (isBool()){
+        } else if (isBool()) {
             return "BOOLEAN";
-        }
-        else if (isInt()){
+        } else if (isInt()) {
             return "INTEGER";
-        }
-        else if (isDouble()){
+        } else if (isDouble()) {
             return "DOUBLE";
-        }
-        else if (isString()){
+        } else if (isString()) {
             return "STRING";
-        }
-        else if (isList()){
+        } else if (isList()) {
             return "LIST";
-        }
-        else if (isMap()){
+        } else if (isMap()) {
             return "MAP";
-        }
-        else if (isPair()){
+        } else if (isPair()) {
             return "PAIR";
-        }
-        else{
+        } else {
             return "ERROR. TYPE NOT FOUND";
         }
     }
@@ -74,7 +67,7 @@ struct Value {
     }
 
     const std::string& asString() const {
-        return std::get<std::string>(v);    
+        return std::get<std::string>(v);
     }
     const List& asList() const {
         return std::get<List>(v);
@@ -94,7 +87,7 @@ struct Value {
         return std::get<std::pair<int64_t, int64_t>>(v);
     }
 
-    int64_t asInt(){
+    int64_t asInt() {
         return std::get<int64_t>(v);
     }
     std::string& asString() {

@@ -6,7 +6,7 @@
 #include <sstream>
 #include <string>
 
-#include "Parse.h" 
+#include "Parse.h"
 #include "PrintHelper.h"
 
 static std::string slurp(const std::string& path) {
@@ -87,7 +87,7 @@ int main(int argc, char** argv) {
     // --- Default behaviour: run parsed expression pipeline ---
     sg::GameSpec spec;
     sg::Parser(src, spec).parse();
-    
+
     printers::printAllParse(spec);
     // printers::printConfig(spec.config);
 }
