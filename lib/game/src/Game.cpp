@@ -58,21 +58,22 @@ void Game::startGame(){
         rule::AllRules currentRule = rule::TranslateRules(rule);
         rules.push(std::move(currentRule));
     }
+}
+
+void Game::step(){
     //run game
-    while(!rules.empty()){
-        rule::AllRules currentRule = std::move(rules.top());
-        std::visit([this](auto& rulePtr) { 
-            if (rulePtr) { // ensure unique_ptr is not null
-                auto maybeNewRules = rulePtr->run();
-                if (maybeNewRules) { // only if run() returned rules
-                    for (auto& r : *maybeNewRules) {
-                        rules.push(std::move(r)); // move each new rule onto the stack
-                    }
+    rule::AllRules currentRule = std::move(rules.top());
+    std::visit([this](auto& rulePtr) { 
+        if (rulePtr) { // ensure unique_ptr is not null
+            auto maybeNewRules = rulePtr->run();
+            if (maybeNewRules) { // only if run() returned rules
+                for (auto& r : *maybeNewRules) {
+                    rules.push(std::move(r)); // move each new rule onto the stack
                 }
             }
-        }, currentRule);
-        rules.pop();
-    }
+        }
+    }, currentRule);
+    rules.pop();
 }
 
 }  // namespace game

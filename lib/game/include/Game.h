@@ -17,6 +17,7 @@ namespace game
             void removePlayer(const std::string& name);
             void endGame();
             void startGame();
+            void step();
         private:
             std::unordered_map<std::string, player::Player> listOfPlayers;
             //store host name in case its useful in the future (maybe when game is abandoned, so we know to exit game?).
