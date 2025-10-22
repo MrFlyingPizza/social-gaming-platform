@@ -31,6 +31,12 @@ rules { ... }
 - **Numbers**: Can be integers or decimals
     - Example: `3`, `10.5`
 - **Comments**: `// Single-line comment` supported anywhere
+
+### Common Pitfalls
+- If the parser shows unexpected values or does not show every value expected
+    - inspect the `.game` file that is being parsed, ensure formatting is correct
+    - **common issue** was not using commas `,` between attributes within a top-level token
+
 <!-- ======================================================================== -->
 ## Section Specifics 
 - [Configuration](#1-configuration)
@@ -240,12 +246,12 @@ input choice to player {
 
 #### Collectinos & Helpers
 - Common helpers you may see:
-    - `collection.size()` — number of elements
-    - `collection.elements` — iterate or transform participants
-    - `collection.elements.<field>` — project a field
-    - .`contains(x)` — membership
-    - `.collect(item, predicate)` — filter & collect to a new set
-    - `upfrom(n)` — numeric sequence starting at n
+    - `collection.size()` - number of elements
+    - `collection.elements` - iterate or transform participants
+    - `collection.elements.<field>` - project a field
+    - .`contains(x)` - membership
+    - `.collect(item, predicate)` - filter & collect to a new set
+    - `upfrom(n)` - numeric sequence starting at n
 ```
 winners.size()
 players.elements.weapon.contains("Rock")

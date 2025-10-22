@@ -2,7 +2,7 @@
 // 1) Configuration
 // ============================
 configuration {
-  name: "Rock, Paper, Scissors — Full Example"
+  name: "Rock, Paper, Scissors - Full Example"
   player range: (2, 8)
   audience: true
 
@@ -74,24 +74,26 @@ constants {
   weapons: [
     { name: "Rock",     beats: "Scissors" },
     { name: "Paper",    beats: "Rock" },
-    { name: "Scissors", beats: "Paper" }
-  ]
+    { name: "Scissors", beats: "Paper" },
+  ],
+  colors: ["red", "blue", "green"]
 }
 
 // ============================
 // 3) Variables (global)
 // ============================
 variables {
-  winners: []     // dynamic set/collection
-  round: 1
+  round: 1,
+  maxRounds: 10,
+  gameOver: false
 }
 
 // ============================
 // 4) Per-player defaults
 // ============================
 per-player {
-  name: ""
-  weapon: ""
+  name: "",
+  weapon: "",
   wins: 0
 }
 
@@ -99,7 +101,8 @@ per-player {
 // 5) Per-audience defaults
 // ============================
 per-audience {
-  vote: ""
+  vote: "",
+  confidence: 0.0
 }
 
 // ============================

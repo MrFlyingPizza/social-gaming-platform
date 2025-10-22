@@ -162,42 +162,47 @@ void printConfig(const sg::Config& config) {
 void printAllParse(const sg::GameSpec& spec) {
     printConfig(spec.config);  // config always present
 
-    if (spec.constants.empty())
-        std::cout << "No constants found.\n";
-    else
+    if (spec.constants.empty()){
+         std::cout << "No constants found.\n";
+    } else {
         std::cout << "=== Constants ===\n";
-    for (const auto& [key, val] : spec.constants) {
-        printPairsPretty(key, val);
+        for (const auto& [key, val] : spec.constants) {
+            printPairsPretty(key, val);
+        }
     }
 
-    if (spec.variables.empty())
+    if (spec.variables.empty()) {
         std::cout << "No variables found.\n";
-    else
+    } else {
         std::cout << "=== Variables ===\n";
-    for (const auto& [key, val] : spec.variables) {
-        printPairsPretty(key, val);
+        for (const auto& [key, val] : spec.variables) {
+            printPairsPretty(key, val);
+        }
     }
 
-    if (spec.perPlayer.empty())
+    if (spec.perPlayer.empty()) {
         std::cout << "No per player values found.\n";
-    else
+    } else {
         std::cout << "=== Per Player Values ===\n";
-    for (const auto& [key, val] : spec.perPlayer) {
-        printPairsPretty(key, val);
+        for (const auto& [key, val] : spec.perPlayer) {
+            printPairsPretty(key, val);
+        }
     }
 
-    if (spec.perAudience.empty())
+    if (spec.perAudience.empty()) {
         std::cout << "No per audience values found.\n";
-    else
+    } else {
         std::cout << "=== Per Audience Values ===\n";
-    for (const auto& [key, val] : spec.perAudience) {
-        printPairsPretty(key, val);
+        for (const auto& [key, val] : spec.perAudience) {
+            printPairsPretty(key, val);
+        }
     }
 
-    if (spec.rules.empty())
+    if (spec.rules.empty()) {
         std::cout << "No rules found.\n";
-    else
+    } else {
         printRules(spec.rules);
+    }
 }
 
 }  // namespace printers

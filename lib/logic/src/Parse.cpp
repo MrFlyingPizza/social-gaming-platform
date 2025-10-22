@@ -123,45 +123,6 @@ Map Parser::parseValueMap(const ts::Node& n) const {
     return out;
 }
 
-// Map Parser::parseValueMap(const ts::Node& n) const {
-//     Map out;
-
-//     for (uint32_t i = 0; i < n.getNumNamedChildren(); ++i) {
-//         auto entry = n.getNamedChild(i);
-//         if (entry.getType() != "map_entry") continue;
-
-//         std::string key;
-//         std::optional<Value> value;
-
-//         // Walk all named children of the map_entry
-//         for (uint32_t k = 0; k < entry.getNumNamedChildren(); ++k) {
-//             auto part = entry.getNamedChild(k);
-//             const std::string_view t(part.getType());
-
-//             // First key form: identifier
-//             if (t == "identifier" && key.empty()) {
-//                 key = slice(part);
-//                 continue;
-//             }
-//             // Second key form: quoted key (grammar may allow it in some maps)
-//             if (t == "quoted_string" && key.empty()) {
-//                 key = unquote(slice(part));
-//                 continue;
-//             }
-//             // Anything else that is named and not the key should be the VALUE.
-//             // Also covers the case where the grammar wraps it as "expression".
-//             value = parseExpression(part);
-//         }
-
-//         if (!key.empty()) {
-//             // If value was missing (malformed map), default to empty string to be safe
-//             out.emplace(std::move(key), value.has_value() ? std::move(*value) : Value{""});
-//         }
-//     }
-
-//     return out;
-// }
-
 void Parser::parseChildren(const ts::Node& type) {
     for (uint32_t j = 0; j < type.getNumNamedChildren(); ++j) {
         ts::Node nm = type.getNamedChild(j);
