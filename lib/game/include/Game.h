@@ -3,6 +3,9 @@
 #include <cassert>
 #include "Player.h"
 #include <queue>
+#include <stack>
+#include "Rules.h"
+#include "Spec.h"
 
 namespace game
 {
@@ -13,11 +16,14 @@ namespace game
             void addPlayer(const sg::Value& playerName);
             void removePlayer(const std::string& name);
             void endGame();
+            void startGame();
         private:
-            std::unordered_map<std::string, sg::Map> listOfPlayers;
+            std::unordered_map<std::string, player::Player> listOfPlayers;
             //store host name in case its useful in the future (maybe when game is abandoned, so we know to exit game?).
             std::string hostName;
             size_t gameID;
             std::queue<std::string> inbound, outbound;
+            sg::GameSpec gameSpec;
+            std::stack<rule::AllRules> rules;
     };
 }

@@ -6,9 +6,9 @@
 #include <iostream>
 #include <sstream>
 #include <string>
-
 #include "Parse.h"
 #include "Spec.h"
+#include "TranslateRules.h"
 
 static std::string slurp(const std::string& path) {
     std::ifstream in(path, std::ios::binary);
@@ -25,17 +25,16 @@ Game::Game(const size_t& ID, const sg::Value& name) : hostName(name.asString()),
     sg::Map playerMap;
     assert(name.isString());
     player::Player host(name, std::move(playerMap));
-    listOfPlayers.insert({name.asString(), playerMap});
+    listOfPlayers.insert({name.asString(), host});
     const std::string src = slurp("../games/rock-paper-scissors.game");
-    sg::GameSpec spec;
-    sg::Parser(src, spec).parse();
+    sg::Parser(src, gameSpec).parse();
 }
 // player joins
 void Game::addPlayer(const sg::Value& playerName) {
     sg::Map playerMap;
     assert(playerName.isString());
-    player::Player p = player::Player(playerName, std::move(playerMap));
-    listOfPlayers.insert({playerName.asString(), playerMap});
+    player::Player newPlayer = player::Player(playerName, std::move(playerMap));
+    listOfPlayers.insert({playerName.asString(), newPlayer});
 }
 // player leaves
 void Game::removePlayer(const std::string& name) {
@@ -46,4 +45,34 @@ void Game::removePlayer(const std::string& name) {
 void Game::endGame() {
     // somehow notify server to close the lobby
 }
+
+void Game::startGame(){
+    //assign per player variables
+    for(auto& [playerName, player]: listOfPlayers){
+        for(auto& [key, val]: gameSpec.perPlayer){
+            player.addPlayerValue(key,val);
+        }
+    }
+    //load rules
+    for (auto &rule : gameSpec.rules){
+        rule::AllRules currentRule = rule::TranslateRules(rule);
+        rules.push(std::move(currentRule));
+    }
+    //run game
+    while(!rules.empty()){
+        rule::AllRules currentRule = std::move(rules.top());
+        std::visit([this](auto& rulePtr) { 
+            if (rulePtr) { // ensure unique_ptr is not null
+                auto maybeNewRules = rulePtr->run();
+                if (maybeNewRules) { // only if run() returned rules
+                    for (auto& r : *maybeNewRules) {
+                        rules.push(std::move(r)); // move each new rule onto the stack
+                    }
+                }
+            }
+        }, currentRule);
+        rules.pop();
+    }
+}
+
 }  // namespace game
