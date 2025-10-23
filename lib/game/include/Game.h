@@ -1,3 +1,4 @@
+#pragma once
 #include "Value.h"
 #include <cstdint>
 #include <cassert>
@@ -19,7 +20,7 @@ namespace game
             void startGame();
             void step();
         private:
-            std::unordered_map<std::string, player::Player> listOfPlayers;
+            std::unordered_map<std::string, player::Player> players;
             //store host name in case its useful in the future (maybe when game is abandoned, so we know to exit game?).
             std::string hostName;
             size_t gameID;

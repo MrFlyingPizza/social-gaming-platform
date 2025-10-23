@@ -25,7 +25,7 @@ Game::Game(const size_t& ID, const sg::Value& name) : hostName(name.asString()),
     sg::Map playerMap;
     assert(name.isString());
     player::Player host(name, std::move(playerMap));
-    listOfPlayers.insert({name.asString(), host});
+    players.insert({name.asString(), host});
     const std::string src = slurp("../games/rock-paper-scissors.game");
     sg::Parser(src, gameSpec).parse();
 }
@@ -34,11 +34,11 @@ void Game::addPlayer(const sg::Value& playerName) {
     sg::Map playerMap;
     assert(playerName.isString());
     player::Player newPlayer = player::Player(playerName, std::move(playerMap));
-    listOfPlayers.insert({playerName.asString(), newPlayer});
+    players.insert({playerName.asString(), newPlayer});
 }
 // player leaves
 void Game::removePlayer(const std::string& name) {
-    size_t removed = listOfPlayers.erase(name);
+    size_t removed = players.erase(name);
     assert(removed != 0);
 }
 // TODO - Will be called when all statements have been ran OR host leaves
@@ -48,7 +48,7 @@ void Game::endGame() {
 
 void Game::startGame(){
     //assign per player variables
-    for(auto& [playerName, player]: listOfPlayers){
+    for(auto& [playerName, player]: players){
         for(auto& [key, val]: gameSpec.perPlayer){
             player.addPlayerValue(key,val);
         }
@@ -63,16 +63,7 @@ void Game::startGame(){
 void Game::step(){
     //run game
     rule::AllRules currentRule = std::move(rules.top());
-    std::visit([this](auto& rulePtr) { 
-        if (rulePtr) { // ensure unique_ptr is not null
-            auto maybeNewRules = rulePtr->run();
-            if (maybeNewRules) { // only if run() returned rules
-                for (auto& r : *maybeNewRules) {
-                    rules.push(std::move(r)); // move each new rule onto the stack
-                }
-            }
-        }
-    }, currentRule);
+    std::visit([this](auto& rulePtr) { rulePtr.run();}, currentRule);
     rules.pop();
 }
 
