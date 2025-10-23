@@ -5,7 +5,7 @@ add_executable(echoserver
 set_target_properties(echoserver
   PROPERTIES
     LINKER_LANGUAGE CXX
-    CXX_STANDARD 17
+    CXX_STANDARD 20
     PREFIX ""
 )
 

@@ -180,6 +180,53 @@
             border: none;
             border-top: 1px solid #ddd;
         }
+
+        /* Join Game Panel Styles */
+        #joinGamePanel {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #2196F3;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+
+        #joinGamePanel h3 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .game-id-wrapper {
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .game-id-wrapper label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        #gameIdInput {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 200px;
+            text-align: center;
+        }
+
+        #joinGameBtn {
+            background-color: #2196F3;
+            color: white;
+            padding: 12px 24px;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+
+        #joinGameBtn:hover {
+            background-color: #0b7dda;
+        }
     </style>
 </head>
 <body>
@@ -201,6 +248,25 @@
             <div id="fileInfo" class="file-info" style="display: none;"></div>
             <button id="createGameBtn" disabled>Create</button>
             <div class="status-message" id="createGameStatus"></div>
+        </div>
+
+        <hr>
+
+        <!-- Join Game Panel -->
+        <div id="joinGamePanel">
+            <h3>Join Game</h3>
+            <div class="game-id-wrapper">
+                <label for="gameIdInput">Enter Game ID:</label>
+                <input
+                    type="number"
+                    id="gameIdInput"
+                    placeholder="Game ID"
+                    min="0"
+                    aria-label="Game ID input"
+                />
+            </div>
+            <button id="joinGameBtn">Join</button>
+            <div class="status-message" id="joinGameStatus"></div>
         </div>
 
         <hr>
@@ -246,6 +312,15 @@
         const createGameBtn = document.getElementById('createGameBtn');
         const createGameStatus = document.getElementById('createGameStatus');
         const fileInfo = document.getElementById('fileInfo');
+
+        // Join Game elements
+        const gameIdInput = document.getElementById('gameIdInput');
+        const joinGameBtn = document.getElementById('joinGameBtn');
+        const joinGameStatus = document.getElementById('joinGameStatus');
+
+        // State variables
+        let isJoinConnection = false;
+        let expectedJoinResponse = '';
 
         // ========== CREATE GAME FUNCTIONALITY ==========
 
@@ -364,6 +439,116 @@
                 console.error('Error creating WebSocket:', error);
                 createGameStatus.textContent = 'Connection Failed';
                 createGameStatus.className = 'status-message error';
+            }
+        });
+
+        // ========== JOIN GAME FUNCTIONALITY ==========
+
+        // Join Game button handler
+        joinGameBtn.addEventListener('click', () => {
+            const gameId = gameIdInput.value.trim();
+
+            if (!gameId) {
+                joinGameStatus.textContent = 'Please enter a game ID';
+                joinGameStatus.className = 'status-message error';
+                return;
+            }
+
+            joinGameStatus.textContent = 'Connecting to server...';
+            joinGameStatus.className = 'status-message';
+
+            // Set join connection state
+            isJoinConnection = true;
+            expectedJoinResponse = `JOIN ${gameId}`;
+
+            try {
+                // Create WebSocket connection
+                ws = new WebSocket(wsUrl);
+
+                // Connection opened successfully
+                ws.onopen = (event) => {
+                    console.log('WebSocket connection established for joining game');
+                    joinGameStatus.textContent = 'Joining game...';
+
+                    // Send JOIN message
+                    const joinMessage = `JOIN ${gameId}`;
+                    ws.send(joinMessage);
+                    console.log(`Sent: ${joinMessage}`);
+                };
+
+                // Connection failed
+                ws.onerror = (error) => {
+                    console.error('WebSocket error:', error);
+                    joinGameStatus.textContent = 'Connection Failed';
+                    joinGameStatus.className = 'status-message error';
+                    isJoinConnection = false;
+                };
+
+                // Connection closed
+                ws.onclose = (event) => {
+                    console.log('WebSocket connection closed');
+                    console.log('Close code:', event.code, 'Reason:', event.reason);
+
+                    if (event.reason === 'Invalid Game ID') {
+                        alert('Invalid Game ID: Game ID must be at least 4 characters');
+                        joinGameStatus.textContent = 'Invalid Game ID';
+                        joinGameStatus.className = 'status-message error';
+                    } else if (event.reason === 'Unexpected Server Message') {
+                        alert('Unexpected Server Message: Connection closed');
+                        joinGameStatus.textContent = 'Unexpected server response';
+                        joinGameStatus.className = 'status-message error';
+                    } else if (isJoinConnection && !joinGameStatus.textContent.includes('successfully')) {
+                        joinGameStatus.textContent = 'Connection closed';
+                        joinGameStatus.className = 'status-message error';
+                    }
+
+                    isJoinConnection = false;
+                    ws = null;
+                };
+
+                // Handle server responses
+                ws.onmessage = (event) => {
+                    console.log('Server response:', event.data);
+
+                    if (isJoinConnection) {
+                        // Expecting JOIN response
+                        if (event.data === expectedJoinResponse) {
+                            console.log('Received expected JOIN response');
+                            joinGameStatus.textContent = 'Joined game successfully!';
+                            joinGameStatus.className = 'status-message success';
+
+                            // Transition to active connection UI
+                            joinGamePanel.style.display = 'none';
+                            createGamePanel.style.display = 'none';
+                            initialView.style.display = 'none';
+                            connectionControls.style.display = 'block';
+                            messagesContainer.style.display = 'block';
+                            messagesContainer.innerHTML = ''; // Clear previous messages
+
+                            displayMessage(`Joined game: ${gameId}`);
+
+                            // Focus on input field
+                            messageInput.value = '';
+                            messageInput.focus();
+
+                            // No longer a join connection, now regular connection
+                            isJoinConnection = false;
+                        } else {
+                            // Unexpected message - close connection
+                            console.error('Unexpected server message:', event.data);
+                            ws.close(1000, 'Unexpected Server Message');
+                        }
+                    } else {
+                        // Regular echo message after joining
+                        displayMessage(event.data);
+                    }
+                };
+
+            } catch (error) {
+                console.error('Error creating WebSocket:', error);
+                joinGameStatus.textContent = 'Connection Failed';
+                joinGameStatus.className = 'status-message error';
+                isJoinConnection = false;
             }
         });
 

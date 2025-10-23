@@ -60,10 +60,35 @@ private:
                     return;
                 }
 
-                // Echo the message back
+                // Get the message
                 std::string message = beast::buffers_to_string(self->buffer_.data());
                 std::cout << "Message received (ID: " << self->id_ << "): " << message << "\n";
 
+                // Check if this is a JOIN command
+                if (message.rfind("JOIN ", 0) == 0) {  // starts with "JOIN "
+                    // Extract game ID (everything after "JOIN ")
+                    std::string gameId = message.substr(5);  // Skip "JOIN "
+
+                    std::cout << "JOIN command detected. Game ID: '" << gameId << "' (length: " << gameId.length() << ")\n";
+
+                    // Validate game ID length (must be at least 4 characters)
+                    if (gameId.length() < 4) {
+                        std::cout << "Invalid Game ID: too short (< 4 characters)\n";
+                        // Close connection with reason
+                        self->ws_.async_close(
+                            websocket::close_reason(websocket::close_code::normal, "Invalid Game ID"),
+                            [self](beast::error_code ec) {
+                                if (ec) {
+                                    std::cerr << "Error closing WebSocket: " << ec.message() << "\n";
+                                }
+                            });
+                        return;
+                    }
+
+                    std::cout << "Valid Game ID. Echoing JOIN message back.\n";
+                }
+
+                // Echo the message back
                 self->doWrite();
             });
     }
