@@ -1,7 +1,11 @@
 #include "GenericMessage.h"
 #include "MessageStubs.h"
+#include "MessageParser.h"
 #include <nlohmann/json.hpp>
 #include <sstream>
+
+// Include specific message classes
+#include "BroadcastMessage.h"
 
 using json = nlohmann::json;
 
@@ -53,74 +57,41 @@ MessageSender stringToMessageSender(const std::string& str) {
 
 // GenericMessage implementation
 GenericMessage GenericMessage::fromJson(std::string_view jsonStr) {
-    try {
-        // Parse the JSON string
-        json j = json::parse(jsonStr);
-        
-        // Check for required "type" field
-        if (!j.contains("type")) {
-            throw MessageParseException("Missing required 'type' field in JSON message");
-        }
+    // Parse the JSON using MessageParser
+    json j = MessageParser::validateAndParse(jsonStr);
 
-        // Check for required "sender" field
-        if (!j.contains("sender")) {
-            throw MessageParseException("Missing required 'sender' field in JSON message");
-        }
-        
-        // Get the type field (can be string or integer)
-        MessageType type = MessageType::UNKNOWN;
-        
-        if (j["type"].is_string()) {
-            std::string typeStr = j["type"].get<std::string>();
-            type = stringToMessageType(typeStr);
-        } else if (j["type"].is_number_integer()) {
-            int typeInt = j["type"].get<int>();
-            // Cast integer to MessageType enum
-            if (typeInt >= 0 && typeInt < static_cast<int>(MessageType::UNKNOWN)) {
-                type = static_cast<MessageType>(typeInt);
-            }
-        } else {
-            throw MessageParseException("`type` field must be a string or integer");
-        }
-        
-        if (type == MessageType::UNKNOWN) {
-            throw MessageParseException("Unknown or invalid message type");
-        }
-        
-        // Get the sender field (can be string or integer)
-        MessageSender sender = MessageSender::UNKNOWN;
-        
-        if (j["sender"].is_string()) {
-            std::string senderStr = j["sender"].get<std::string>();
-            sender = stringToMessageSender(senderStr);
-        } else if (j["sender"].is_number_integer()) {
-            int senderInt = j["sender"].get<int>();
-            // Cast integer to MessageSender enum
-            if (senderInt >= 0 && senderInt < static_cast<int>(MessageSender::UNKNOWN)) {
-                sender = static_cast<MessageSender>(senderInt);
-            }
-        } else {
-            throw MessageParseException("`sender` field must be a string or integer");
-        }
-        
-        if (sender == MessageSender::UNKNOWN) {
-            throw MessageParseException("Unknown or invalid message sender");
-        }
 
-        // Store the original JSON string
-        std::string rawJson(jsonStr);
-        
-        return GenericMessage(type, sender, std::move(rawJson));
-        
-    } catch (const json::parse_error& e) {
-        std::ostringstream oss;
-        oss << "JSON parse error: " << e.what();
-        throw MessageParseException(oss.str());
-    } catch (const json::type_error& e) {
-        std::ostringstream oss;
-        oss << "JSON type error: " << e.what();
-        throw MessageParseException(oss.str());
+    // Check for required "type" field
+    MessageType type = MessageType::UNKNOWN;
+
+    if (!j.contains("type")) {
+        throw MessageParseException("Missing required 'type' field in JSON message");
     }
+
+    if (j["type"].is_string()) {
+        std::string typeStr = j["type"].get<std::string>();
+        type = stringToMessageType(typeStr);
+    } else if (j["type"].is_number_integer()) {
+        int typeInt = j["type"].get<int>();
+        // Cast integer to MessageType enum
+        if (typeInt >= 0 && typeInt < static_cast<int>(MessageType::UNKNOWN)) {
+            type = static_cast<MessageType>(typeInt);
+        }
+    } else {
+        throw MessageParseException("`type` field must be a string or integer");
+    }
+    
+    if (type == MessageType::UNKNOWN) {
+        throw MessageParseException("Unknown or invalid message type");
+    }
+    
+    // Check for required "sender" field, using the MessageParser helper
+    MessageSender sender = MessageParser::parseSender(j);
+
+    // Store the original JSON string
+    std::string rawJson(jsonStr);
+    
+    return GenericMessage(type, sender, std::move(rawJson));
 }
 
 // Macro for type checking
@@ -138,9 +109,7 @@ GenericMessage GenericMessage::fromJson(std::string_view jsonStr) {
 
 BroadcastMessage GenericMessage::toBroadcastMessage() const {
     CHECK_MESSAGE_TYPE(BROADCAST, toBroadcastMessage);
-    // Implement later when BroadcastMessage class exists
-    // return BroadcastMessage::fromJson(rawJson_);
-    throw std::runtime_error("BroadcastMessage not yet implemented");
+    return BroadcastMessage::fromJson(rawJson_);
 }
 
 ScoreMessage GenericMessage::toScoreMessage() const {
