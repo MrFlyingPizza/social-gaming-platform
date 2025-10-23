@@ -1,18 +1,23 @@
-#include <boost/beast/core.hpp>
-#include <boost/beast/websocket.hpp>
+#include <memory>
+#include <string_view>
 
-namespace net = boost::asio;
-namespace ip = net::ip;
-namespace beast = boost::beast;
-namespace websocket = beast::websocket;
+#include "Listener.h"
 
 namespace networking {
-const auto LOCAL_HOST = ip::make_address("0.0.0.0");
-const auto PORT = 8080;
 class Server {
-    net::io_context& ioc;
-    ip::tcp::acceptor acceptor;
-    Server(net::io_context& ioc, ip::tcp::endpoint endpoint);
-    void handleConnection(beast::error_code ec, ip::tcp::socket socket);
+    const unsigned int thread_count;
+    net::io_context ioc;
+    std::shared_ptr<Listener> listener;
+
+  public:
+    /**
+     * Creates a server with the given address and port and thread count.
+     */
+    Server(std::string_view, unsigned short, unsigned short);
+
+    /**
+     * Start the server
+     */
+    void start();
 };
 }  // namespace networking

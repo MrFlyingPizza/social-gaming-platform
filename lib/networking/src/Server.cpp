@@ -1,13 +1,26 @@
 #include "Server.h"
 
-#include <iostream>
+#include <thread>
+#include <vector>
 
 namespace networking {
-void Server::handleConnection(beast::error_code ec, ip::tcp::socket socket) {
-    std::cout << "Handled connection: " << ec << std::endl;
+
+Server::Server(std::string_view address, unsigned short port, unsigned short thread_count)
+    : thread_count(thread_count),
+      ioc{thread_count},
+      listener(
+          std::make_shared<Listener>(ioc, ip::tcp::endpoint{ip::make_address(address), port})) {}
+
+void Server::start() {
+    std::vector<std::thread> threads;
+
+    listener->start();
+
+    threads.reserve(thread_count - 1);
+    for (auto i = thread_count - 1; i > 0; --i) {
+        threads.emplace_back([this] { ioc.run(); });
+    }
+    ioc.run();
 }
 
-Server::Server(net::io_context& ioc, ip::tcp::endpoint endpoint) : ioc(ioc), acceptor(ioc) {
-    acceptor.async_accept(ioc, handleConnection);
-}
 }  // namespace networking

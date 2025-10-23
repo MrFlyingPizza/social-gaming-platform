@@ -1,5 +1,7 @@
 
 add_library(networking
+  src/Session.cpp
+  src/Listener.cpp
   src/Server.cpp
   src/Client.cpp
   src/Lobby.cpp
@@ -9,8 +11,6 @@ target_include_directories(networking
   PUBLIC
     $<INSTALL_INTERFACE:include>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
 
@@ -28,44 +28,36 @@ target_include_directories(networking
 set_target_properties(networking
                       PROPERTIES
                       LINKER_LANGUAGE CXX
-                      CXX_STANDARD 17
+                      CXX_STANDARD 23
 )
 
 install(TARGETS networking
   ARCHIVE DESTINATION lib
 )
 
-if(BUILD_TESTING)
-  add_executable(lobby_test
-    test/LobbyTest.cpp
-  )
+add_executable(lobby_test
+  test/LobbyTest.cpp
+)
 
-  target_link_libraries(lobby_test
-    PRIVATE
-      networking
-      gtest_main
-  )
+target_link_libraries(lobby_test
+  PRIVATE
+    networking
+    gtest_main
+)
 
-  add_test(NAME LobbyTest COMMAND lobby_test)
+add_executable(echo_server_test
+  test/EchoServerTest.cpp
+)
 
-  # Echo server test (requires Boost)
-  if(NOT NETWORKING_EMSCRIPTEN_BUILD)
-    add_executable(echo_server_test
-      test/EchoServerTest.cpp
-    )
+target_link_libraries(echo_server_test
+  PRIVATE
+    ${Boost_LIBRARIES}
+    gtest_main
+)
 
-    target_link_libraries(echo_server_test
-      PRIVATE
-        ${Boost_LIBRARIES}
-        gtest_main
-    )
+target_include_directories(echo_server_test
+  PRIVATE
+    ${Boost_INCLUDE_DIR}
+)
 
-    target_include_directories(echo_server_test
-      PRIVATE
-        ${Boost_INCLUDE_DIR}
-    )
-
-    add_test(NAME EchoServerTest COMMAND echo_server_test)
-  endif()
-endif()
-
+add_test(NAME EchoServerTest COMMAND echo_server_test)
