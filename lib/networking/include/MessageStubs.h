@@ -9,42 +9,42 @@ namespace networking {
 // These will be replaced with full implementations in separate files
 
 class BroadcastMessage {
-public:
+  public:
     BroadcastMessage() = default;
 };
 
 class ScoreMessage {
-public:
+  public:
     ScoreMessage() = default;
 };
 
 class ChoicePrompt {
-public:
+  public:
     ChoicePrompt() = default;
 };
 
 class ChoiceInput {
-public:
+  public:
     ChoiceInput() = default;
 };
 
 class TextPrompt {
-public:
+  public:
     TextPrompt() = default;
 };
 
 class TextInput {
-public:
+  public:
     TextInput() = default;
 };
 
 class RangePrompt {
-public:
+  public:
     RangePrompt() = default;
 };
 
 class RangeInput {
-public:
+  public:
     RangeInput() = default;
 };
 

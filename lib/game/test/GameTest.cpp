@@ -1,9 +1,10 @@
 #include <gtest/gtest.h>
+
 #include "Game.h"
 #include "Spec.h"
 
 class GameTest : public ::testing::Test {
-protected:
+  protected:
     size_t gameID = 1;
     sg::Value hostName = sg::Value("HostPlayer");
     std::unique_ptr<game::Game> game;

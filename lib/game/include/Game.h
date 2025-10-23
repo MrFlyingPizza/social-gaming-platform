@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <cassert>
 #include "Player.h"
+#include <cstdint>
 #include <queue>
 #include <stack>
 #include "Rules.h"

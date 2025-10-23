@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cctype>
 #include <iostream>
+#include <optional>
 #include <sstream>
 
 namespace sg {
@@ -12,8 +13,7 @@ namespace sg {
 std::string unquote(const std::string& s) {
     if (s.size() >= 2) {
         const char a = s.front(), b = s.back();
-        if ((a == '"'  && b == '"') ||
-            (a == '\'' && b == '\'')) {
+        if ((a == '"' && b == '"') || (a == '\'' && b == '\'')) {
             return s.substr(1, s.size() - 2);
         }
     }
@@ -116,7 +116,8 @@ Map Parser::parseValueMap(const ts::Node& n) const {
                     value = parseExpression(part);
                 }
             }
-            if (!key.empty()) out.emplace(std::move(key), std::move(value));
+            if (!key.empty())
+                out.emplace(std::move(key), std::move(value));
         }
     }
     return out;
