@@ -13,6 +13,8 @@ add_library(networking
   src/Client.cpp
   src/Lobby.cpp
   src/GenericMessage.cpp
+  src/MessageParser.cpp
+  src/BroadcastMessage.cpp
 )
 
 target_include_directories(networking
@@ -79,6 +81,32 @@ if(BUILD_TESTING)
   )
 
   add_test(NAME GenericMessageTest COMMAND generic_message_test)
+
+  # Unit Test for BroadcastMessage.cpp
+  add_executable(broadcast_message_test
+    test/BroadcastMessageTest.cpp
+  )
+
+  target_link_libraries(broadcast_message_test
+    PRIVATE
+      networking
+      gtest_main
+  )
+
+  add_test(NAME BroadcastMessageTest COMMAND broadcast_message_test)
+
+  # Unit Test for MessageParser.cpp
+  add_executable(message_parser_test
+    test/MessageParserTest.cpp
+  )
+
+  target_link_libraries(message_parser_test
+    PRIVATE
+      networking
+      gtest_main
+  )
+
+  add_test(NAME MessageParserTest COMMAND message_parser_test)
 
   # Echo server test (requires Boost)
   if(NOT NETWORKING_EMSCRIPTEN_BUILD)
