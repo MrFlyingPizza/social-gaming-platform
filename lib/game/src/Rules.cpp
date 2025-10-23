@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <memory>
 #include <execution>
+#include "Game.h"
 
 namespace rule {
     /*
@@ -11,34 +12,29 @@ namespace rule {
     Add newly created variable name to list of known game variables / constants / etc.
     Return rules
     */
-    ForRule::ForRule(std::string& variableName, std::string& listName, std::vector<Rule<ForRule>> rules){
+    ForRule::ForRule(std::string& variableName, std::string& listName, std::vector<rule::AllRules> rules){
         freshVariable = std::move(variableName);
         statementList = std::move(rules);
         list = std::move(listName);
     };
-    void ForRule::operator()() {
-        std::vector<rule::AllRules> result;
-        result.reserve(statementList.size());
-
-        for (auto& stmt : statementList) {
-            result.emplace_back(std::move(stmt)); // wrap into variant
-        }
+    void ForRule::operator()(game::Game& gameState) {
+        gameState.addRules(statementList); // wrap into variant
         statementList.clear();
     };
-    ParallelForRule::ParallelForRule(std::string& variableName, std::string& listName, std::vector<Rule<ForRule>> rules){
+    ParallelForRule::ParallelForRule(std::string& variableName, std::string& listName, std::vector<Rule<AllRules>> rules){
         freshVariable = std::move(variableName);
         statementList = std::move(rules);
         list = std::move(listName);
     };
-    void ParallelForRule::operator()() {
+    void ParallelForRule::operator()(game::Game& gameState) {
         //perform parallellForRule
     };
-    WhileRule::WhileRule(std::string& expression, std::string& listName, std::vector<Rule<ForRule>> rules){
+    WhileRule::WhileRule(std::string& expression, std::string& listName, std::vector<Rule<AllRules>> rules){
         expr = std::move(expression);
         statementList = std::move(rules);
         list = std::move(listName);
     };
-    void WhileRule::operator()() {
+    void WhileRule::operator()(game::Game& gameState) {
        //perform whilerRule
     };
 }

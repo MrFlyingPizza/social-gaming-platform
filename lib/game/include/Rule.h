@@ -4,19 +4,16 @@
 #include <optional>
 #include <vector>
 
-namespace rule {
+namespace game { class Game; } //forward declaration to break circular dependency
 
+namespace rule {
     struct AllRules;
 
     template<typename Step>
     struct Rule {
         Step step;
-        void run();
+        void run(game::Game& gameState) {
+            step(gameState);
+        }
     };
-
-    template<typename Step>
-    void Rule<Step>::run() {
-        step();
-    }
-
 }

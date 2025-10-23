@@ -20,6 +20,7 @@ namespace game
             void endGame();
             void startGame();
             void step();
+            void addRules(std::vector<rule::AllRules>& newRules);
         private:
             std::unordered_map<std::string, player::Player> players;
             //store host name in case its useful in the future (maybe when game is abandoned, so we know to exit game?).

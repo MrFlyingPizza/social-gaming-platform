@@ -1,7 +1,7 @@
 #include "Game.h"
 
 #include <cpp-tree-sitter.h>
-
+#include "Rules.h"
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -62,9 +62,19 @@ void Game::startGame(){
 
 void Game::step(){
     //run game
-    rule::AllRules currentRule = std::move(rules.top());
-    std::visit([this](auto& rulePtr) { rulePtr.run();}, currentRule);
-    rules.pop();
+    if (!rules.empty()){
+        rule::AllRules currentRule = std::move(rules.top());
+        std::visit([this](auto& rulePtr) { rulePtr.run(*this);}, currentRule);
+        rules.pop();
+    }
+    else{
+        endGame();
+    }
 }
 
+void Game::addRules(std::vector<rule::AllRules>& newRules){
+    for (auto& rule: newRules){
+        rules.push(std::move(rule));
+    }
+}
 }  // namespace game
