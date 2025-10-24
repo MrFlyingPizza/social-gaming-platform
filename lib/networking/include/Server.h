@@ -4,20 +4,25 @@
 #include "Listener.h"
 
 namespace networking {
+
+/**
+ * Asynchronous server that only updates on demand.
+ */
 class Server {
-    const unsigned int thread_count;
     net::io_context ioc;
     std::shared_ptr<Listener> listener;
 
   public:
     /**
-     * Creates a server with the given address and port and thread count.
+     * Creates a server with the given address and port.
+     * Starts listening as soon as it is constructed.
      */
-    Server(std::string_view, unsigned short, unsigned short);
+    Server(std::string_view, unsigned short);
 
     /**
-     * Start the server
+     * Handle ready connections and messages
      */
-    void start();
+    void update();
 };
+
 }  // namespace networking

@@ -5,22 +5,15 @@
 
 namespace networking {
 
-Server::Server(std::string_view address, unsigned short port, unsigned short thread_count)
-    : thread_count(thread_count),
-      ioc{thread_count},
+Server::Server(std::string_view address, unsigned short port)
+    : ioc{},
       listener(
-          std::make_shared<Listener>(ioc, ip::tcp::endpoint{ip::make_address(address), port})) {}
-
-void Server::start() {
-    std::vector<std::thread> threads;
-
+          std::make_shared<Listener>(ioc, ip::tcp::endpoint{ip::make_address(address), port})) {
     listener->start();
+}
 
-    threads.reserve(thread_count - 1);
-    for (auto i = thread_count - 1; i > 0; --i) {
-        threads.emplace_back([this] { ioc.run(); });
-    }
-    ioc.run();
+void Server::update() {
+    ioc.poll();
 }
 
 }  // namespace networking
