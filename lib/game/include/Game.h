@@ -14,13 +14,15 @@ namespace game
     class Game
     {
         public:
-            Game(const size_t& ID, const sg::Value& name);
+            Game(const size_t& ID, const sg::Value& name, const std::string gameFile);
             void addPlayer(const sg::Value& playerName);
             void removePlayer(const std::string& name);
             void endGame();
             void startGame();
             void step();
-            void addRules(std::vector<rule::AllRules>& newRules);
+            void addRules(std::vector<sg::Rule>& newRules);
+            void addMessage(std::string msg);
+            bool running;
         private:
             std::unordered_map<std::string, player::Player> players;
             //store host name in case its useful in the future (maybe when game is abandoned, so we know to exit game?).
@@ -29,5 +31,6 @@ namespace game
             std::queue<std::string> inbound, outbound;
             sg::GameSpec gameSpec;
             std::stack<rule::AllRules> rules;
+            std::string gameFile;
     };
 }

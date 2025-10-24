@@ -12,6 +12,7 @@ namespace rule {
     template<typename Step>
     struct Rule {
         Step step;
+        Rule(Step s) : step(std::move(s)) {}
         void run(game::Game& gameState) {
             step(gameState);
         }

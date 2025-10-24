@@ -1,5 +1,10 @@
 # Use the library in a demo program.
-add_library(game src/Game.cpp)
+add_library(game 
+  src/Game.cpp
+  src/Player.cpp
+  src/Rules.cpp
+  src/TranslateRules.cpp
+)
 target_sources(game
   PRIVATE
     src/Game.cpp
@@ -15,4 +20,19 @@ target_include_directories(game
 target_link_libraries(game
   PUBLIC
     sg_parser
+)
+
+add_executable(game_test
+  src/GameDemo.cpp
+)
+
+target_include_directories(game_test
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+
+target_link_libraries(game_test
+  PRIVATE
+   game  
 )
