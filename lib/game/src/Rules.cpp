@@ -17,6 +17,7 @@ namespace rule {
         Still needs to be implemented properly
     */
     void ForRule::operator()(game::Game& gameState) {
+        // std::cout << "for rule operator called" << std::endl;
         //just for proof of concept, will be changed later once TranslateRules is more completed
         int maxRounds = 1;
         if (list == "configuration.rounds.upfrom(1)"){
@@ -47,6 +48,7 @@ namespace rule {
     //will need to change once we figure out how we want to store recipient name
     Scores::Scores(std::vector<std::string> keys) : keys(std::move(keys)){}
     void Scores::operator()(game::Game& gameState) {
+        // std::cout << "scores operator called" << std::endl;
         //queues message based on keys and displays to all players
         for (auto& key : keys){
             gameState.addMessage(key);
