@@ -16,11 +16,13 @@ target_link_libraries(echoserver
   PRIVATE
     ${Boost_LIBRARIES}
     ${CMAKE_THREAD_LIBS_INIT}
+    sgparser
 )
 
 target_include_directories(echoserver
   PRIVATE
     ${Boost_INCLUDE_DIR}
+    ${CMAKE_SOURCE_DIR}/lib/logic/include
 )
 
 install(TARGETS echoserver

@@ -320,6 +320,7 @@
 
         // State variables
         let isJoinConnection = false;
+        let isCreateConnection = false;
         let expectedJoinResponse = '';
 
         // ========== CREATE GAME FUNCTIONALITY ==========
@@ -370,6 +371,9 @@
             createGameStatus.textContent = 'Connecting to server...';
             createGameStatus.className = 'status-message';
 
+            // Set create connection state
+            isCreateConnection = true;
+
             try {
                 // Create WebSocket connection
                 ws = new WebSocket(wsUrl);
@@ -394,9 +398,6 @@
                         ws.send(arrayBuffer);
                         console.log(`Sent game file: ${selectedGameFile.name} (${arrayBuffer.byteLength} bytes)`);
 
-                        createGameStatus.textContent = 'Game file uploaded successfully!';
-                        createGameStatus.className = 'status-message success';
-
                     } catch (error) {
                         console.error('Error uploading file:', error);
                         createGameStatus.textContent = 'Failed to upload game file';
@@ -409,29 +410,64 @@
                     console.error('WebSocket error:', error);
                     createGameStatus.textContent = 'Connection Failed';
                     createGameStatus.className = 'status-message error';
+                    isCreateConnection = false;
                 };
 
                 // Connection closed
                 ws.onclose = (event) => {
                     console.log('WebSocket connection closed');
-                    if (createGameStatus.textContent.includes('successfully')) {
-                        // Keep success message
-                    } else if (!createGameStatus.textContent) {
-                        createGameStatus.textContent = 'Connection closed';
-                        createGameStatus.className = 'status-message error';
+                    console.log('Close code:', event.code, 'Reason:', event.reason);
+
+                    // Show dialog with close reason
+                    let message = 'Connection closed';
+                    if (event.reason) {
+                        message += `: ${event.reason}`;
                     }
+
+                    if (!createGameStatus.textContent.includes('successfully')) {
+                        alert(message);
+                    }
+
+                    // Reset to initial state
+                    resetToInitialState();
+                    isCreateConnection = false;
                     ws = null;
                 };
 
                 // Handle server responses
                 ws.onmessage = (event) => {
                     console.log('Server response:', event.data);
-                    displayMessage('Server: ' + event.data);
 
-                    // If game created successfully, could parse response here
-                    if (event.data.includes('Game created') || event.data.includes('SUCCESS')) {
-                        createGameStatus.textContent = 'Game created successfully!';
-                        createGameStatus.className = 'status-message success';
+                    if (isCreateConnection) {
+                        // Expecting CREATE response
+                        if (event.data === 'CREATE') {
+                            console.log('Received expected CREATE response');
+                            createGameStatus.textContent = 'Game created successfully!';
+                            createGameStatus.className = 'status-message success';
+
+                            // Transition to active connection UI
+                            createGamePanel.style.display = 'none';
+                            joinGamePanel.style.display = 'none';
+                            initialView.style.display = 'none';
+                            connectionControls.style.display = 'block';
+                            messagesContainer.style.display = 'block';
+                            messagesContainer.innerHTML = '';
+
+                            displayMessage('Game created successfully');
+
+                            messageInput.value = '';
+                            messageInput.focus();
+
+                            // No longer a create connection
+                            isCreateConnection = false;
+                        } else {
+                            // Unexpected message - close connection
+                            console.error('Unexpected server message:', event.data);
+                            ws.close(1000, 'Unexpected Server Message');
+                        }
+                    } else {
+                        // Regular echo message after creating
+                        displayMessage(event.data);
                     }
                 };
 
@@ -439,6 +475,7 @@
                 console.error('Error creating WebSocket:', error);
                 createGameStatus.textContent = 'Connection Failed';
                 createGameStatus.className = 'status-message error';
+                isCreateConnection = false;
             }
         });
 
@@ -489,19 +526,18 @@
                     console.log('WebSocket connection closed');
                     console.log('Close code:', event.code, 'Reason:', event.reason);
 
-                    if (event.reason === 'Invalid Game ID') {
-                        alert('Invalid Game ID: Game ID must be at least 4 characters');
-                        joinGameStatus.textContent = 'Invalid Game ID';
-                        joinGameStatus.className = 'status-message error';
-                    } else if (event.reason === 'Unexpected Server Message') {
-                        alert('Unexpected Server Message: Connection closed');
-                        joinGameStatus.textContent = 'Unexpected server response';
-                        joinGameStatus.className = 'status-message error';
-                    } else if (isJoinConnection && !joinGameStatus.textContent.includes('successfully')) {
-                        joinGameStatus.textContent = 'Connection closed';
-                        joinGameStatus.className = 'status-message error';
+                    // Show dialog with close reason
+                    let message = 'Connection closed';
+                    if (event.reason) {
+                        message += `: ${event.reason}`;
                     }
 
+                    if (!joinGameStatus.textContent.includes('successfully')) {
+                        alert(message);
+                    }
+
+                    // Reset to initial state
+                    resetToInitialState();
                     isJoinConnection = false;
                     ws = null;
                 };
@@ -588,7 +624,17 @@
                 // Connection closed
                 ws.onclose = (event) => {
                     console.log('WebSocket connection closed');
-                    resetToInitialState('Connection Closed.');
+                    console.log('Close code:', event.code, 'Reason:', event.reason);
+
+                    // Show dialog with close reason
+                    let message = 'Connection closed';
+                    if (event.reason) {
+                        message += `: ${event.reason}`;
+                    }
+                    alert(message);
+
+                    // Reset to initial state
+                    resetToInitialState();
                     ws = null;
                 };
 
@@ -665,20 +711,32 @@
         }
 
         // Function to reset to initial state
-        function resetToInitialState(statusText = '') {
+        function resetToInitialState() {
+            // Show panels
+            createGamePanel.style.display = 'block';
+            joinGamePanel.style.display = 'block';
             initialView.style.display = 'block';
+
+            // Hide active connection UI
             connectionControls.style.display = 'none';
+            messagesContainer.style.display = 'none';
 
-            if (statusText) {
-                connectStatus.textContent = statusText;
-                connectStatus.className = 'status-message error';
-            } else {
-                connectStatus.textContent = '';
-                connectStatus.className = 'status-message';
-            }
-
+            // Clear status messages
+            connectStatus.textContent = '';
+            connectStatus.className = 'status-message';
             sendStatus.textContent = '';
+            joinGameStatus.textContent = '';
+            createGameStatus.textContent = '';
+
+            // Clear input
             messageInput.value = '';
+            gameIdInput.value = '';
+
+            // Reset file input
+            gameFileInput.value = '';
+            selectedGameFile = null;
+            createGameBtn.disabled = true;
+            fileInfo.style.display = 'none';
         }
     </script>
 </body>
