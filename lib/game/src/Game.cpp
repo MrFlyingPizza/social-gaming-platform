@@ -1,14 +1,14 @@
 #include "Game.h"
 
 #include <cpp-tree-sitter.h>
-
+#include "Rules.h"
 #include <fstream>
 #include <iostream>
 #include <sstream>
 #include <string>
-
 #include "Parse.h"
 #include "Spec.h"
+#include "TranslateRules.h"
 
 static std::string slurp(const std::string& path) {
     std::ifstream in(path, std::ios::binary);
@@ -21,29 +21,86 @@ namespace game {
 // Game calls on parseSpec to do all the parsing and initializes the host. In the future I think we
 // will need to pass the queue to parsespec so it can communicate with game to do things like add
 // variables to each player or audience member, end game, etc.
-Game::Game(const size_t& ID, const sg::Value& name) : hostName(name.asString()), gameID(ID) {
+Game::Game(const size_t& ID, const sg::Value& name, const std::string gameFile) : hostName(name.asString()), gameID(ID), gameFile(gameFile){
     sg::Map playerMap;
     assert(name.isString());
     player::Player host(name, std::move(playerMap));
-    listOfPlayers.insert({name.asString(), playerMap});
-    const std::string src = slurp("../games/rock-paper-scissors.game");
-    sg::GameSpec spec;
-    sg::Parser(src, spec).parse();
+    players.insert({name.asString(), host});
+    const std::string src = slurp(gameFile);
+    sg::Parser(src, gameSpec).parse();
 }
 // player joins
 void Game::addPlayer(const sg::Value& playerName) {
     sg::Map playerMap;
     assert(playerName.isString());
-    player::Player p = player::Player(playerName, std::move(playerMap));
-    listOfPlayers.insert({playerName.asString(), playerMap});
+    player::Player newPlayer = player::Player(playerName, std::move(playerMap));
+    players.insert({playerName.asString(), newPlayer});
 }
 // player leaves
 void Game::removePlayer(const std::string& name) {
-    size_t removed = listOfPlayers.erase(name);
+    size_t removed = players.erase(name);
     assert(removed != 0);
+    //host has left, game must close
+    if (name == hostName){
+        endGame();
+    }
 }
 // TODO - Will be called when all statements have been ran OR host leaves
 void Game::endGame() {
     // somehow notify server to close the lobby
+    running = false;
+    std::cout<< "Game has been notified to end!" <<std::endl;
+}
+
+void Game::startGame(){
+    //assign per player variables
+    for(auto& [playerName, player]: players){
+        for(auto& [key, val]: gameSpec.perPlayer){
+            player.addPlayerValue(key,val);
+        }
+    }
+    //we load the first set of rules from reverse because we only want to print the score at the end
+    for (auto it = gameSpec.rules.rbegin(); it != gameSpec.rules.rend(); ++it) {
+        rule::AllRules currentRule = rule::TranslateRules(*it);
+        rules.push(std::move(currentRule));
+    }
+    std::cout<< "Game "<< gameID << " has started!\n";
+    running = true;
+}
+
+void Game::step(){
+    //run game
+    if (!rules.empty()){
+        rule::AllRules currentRule = std::move(rules.top());
+        std::visit([this](auto& rulePtr) { 
+            using T = std::decay_t<decltype(rulePtr)>;
+            if constexpr (std::is_same_v<T, std::monostate>) {
+                std::cerr << "Stepping over invalid rule!\n";
+            } else {
+                rulePtr.run(*this);
+            }
+        }, currentRule);
+        rules.pop();
+    }
+    else{
+        endGame();
+    }
+}
+
+void Game::addRules(std::vector<sg::Rule>& newRules){
+    for (auto& rule: newRules){
+        rule::AllRules currentRule = rule::TranslateRules(rule);
+        if (std::holds_alternative<std::monostate>(currentRule)) {
+            std::cout << "Kind: "<< rule.kind << "\n Raw: " << rule.raw<<"\nRule not added since translation for it does not exist! \n";
+        }
+        else{
+            std::cout << "Kind: "<< rule.kind << "\n Raw: " << rule.raw<<"\nRule was added! \n";
+            rules.push(std::move(currentRule));
+        }
+    }
+}
+//simple function for now, functionality will need to change. recipient will need to be specified or all.
+void Game::addMessage(std::string msg){
+    outbound.push(msg);
 }
 }  // namespace game
