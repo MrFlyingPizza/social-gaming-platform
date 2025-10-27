@@ -1,7 +1,11 @@
 #include "GenericMessage.h"
 #include "MessageStubs.h"
+#include "MessageParser.h"
 #include <nlohmann/json.hpp>
 #include <sstream>
+
+// Include specific message classes
+#include "BroadcastMessage.h"
 
 using json = nlohmann::json;
 
@@ -10,96 +14,120 @@ namespace networking {
 // Helper function implementations for MessageType conversion
 std::string messageTypeToString(MessageType type) {
     switch (type) {
-        case MessageType::BROADCAST:     return "BROADCAST";
-        case MessageType::SCORE:         return "SCORE";
-        case MessageType::CHOICE_PROMPT: return "CHOICE_PROMPT";
-        case MessageType::TEXT_PROMPT:   return "TEXT_PROMPT";
-        case MessageType::RANGE_PROMPT:  return "RANGE_PROMPT";
-        case MessageType::CHOICE_INPUT:  return "CHOICE_INPUT";
-        case MessageType::TEXT_INPUT:    return "TEXT_INPUT";
-        case MessageType::RANGE_INPUT:   return "RANGE_INPUT";
-        case MessageType::UNKNOWN:       return "UNKNOWN";
-        default:                         return "UNKNOWN";
+        case MessageType::BROADCAST:
+            return "BROADCAST";
+        case MessageType::SCORE:
+            return "SCORE";
+        case MessageType::CHOICE_PROMPT:
+            return "CHOICE_PROMPT";
+        case MessageType::TEXT_PROMPT:
+            return "TEXT_PROMPT";
+        case MessageType::RANGE_PROMPT:
+            return "RANGE_PROMPT";
+        case MessageType::CHOICE_INPUT:
+            return "CHOICE_INPUT";
+        case MessageType::TEXT_INPUT:
+            return "TEXT_INPUT";
+        case MessageType::RANGE_INPUT:
+            return "RANGE_INPUT";
+        case MessageType::UNKNOWN:
+            return "UNKNOWN";
+        default:
+            return "UNKNOWN";
     }
 }
 
 MessageType stringToMessageType(const std::string& str) {
-    if (str == "BROADCAST")     return MessageType::BROADCAST;
-    if (str == "SCORE")         return MessageType::SCORE;
-    if (str == "CHOICE_PROMPT") return MessageType::CHOICE_PROMPT;
-    if (str == "TEXT_PROMPT")   return MessageType::TEXT_PROMPT;
-    if (str == "RANGE_PROMPT")  return MessageType::RANGE_PROMPT;
-    if (str == "CHOICE_INPUT")  return MessageType::CHOICE_INPUT;
-    if (str == "TEXT_INPUT")    return MessageType::TEXT_INPUT;
-    if (str == "RANGE_INPUT")   return MessageType::RANGE_INPUT;
+    if (str == "BROADCAST")
+        return MessageType::BROADCAST;
+    if (str == "SCORE")
+        return MessageType::SCORE;
+    if (str == "CHOICE_PROMPT")
+        return MessageType::CHOICE_PROMPT;
+    if (str == "TEXT_PROMPT")
+        return MessageType::TEXT_PROMPT;
+    if (str == "RANGE_PROMPT")
+        return MessageType::RANGE_PROMPT;
+    if (str == "CHOICE_INPUT")
+        return MessageType::CHOICE_INPUT;
+    if (str == "TEXT_INPUT")
+        return MessageType::TEXT_INPUT;
+    if (str == "RANGE_INPUT")
+        return MessageType::RANGE_INPUT;
     return MessageType::UNKNOWN;
+}
+
+// Helper function implementations for MessageSender conversion
+std::string messageSenderToString(MessageSender sender) {
+    switch (sender) {
+        case MessageSender::CLIENT:  return "CLIENT";
+        case MessageSender::SERVER:  return "SERVER";
+        case MessageSender::UNKNOWN: return "UNKNOWN";
+        default:                     return "UNKNOWN";
+    }
+}
+
+MessageSender stringToMessageSender(const std::string& str) {
+    if (str == "CLIENT") return MessageSender::CLIENT;
+    if (str == "SERVER") return MessageSender::SERVER;
+    return MessageSender::UNKNOWN;
 }
 
 // GenericMessage implementation
 GenericMessage GenericMessage::fromJson(std::string_view jsonStr) {
-    try {
-        // Parse the JSON string
-        json j = json::parse(jsonStr);
-        
-        // Check for required "type" field
-        if (!j.contains("type")) {
-            throw MessageParseException("Missing required 'type' field in JSON message");
-        }
-        
-        // Get the type field (can be string or integer)
-        MessageType type = MessageType::UNKNOWN;
-        
-        if (j["type"].is_string()) {
-            std::string typeStr = j["type"].get<std::string>();
-            type = stringToMessageType(typeStr);
-        } else if (j["type"].is_number_integer()) {
-            int typeInt = j["type"].get<int>();
-            // Cast integer to MessageType enum
-            if (typeInt >= 0 && typeInt < static_cast<int>(MessageType::UNKNOWN)) {
-                type = static_cast<MessageType>(typeInt);
-            }
-        } else {
-            throw MessageParseException("`type` field must be a string or integer");
-        }
-        
-        if (type == MessageType::UNKNOWN) {
-            throw MessageParseException("Unknown or invalid message type");
-        }
-        
-        // Store the original JSON string
-        std::string rawJson(jsonStr);
-        
-        return GenericMessage(type, std::move(rawJson));
-        
-    } catch (const json::parse_error& e) {
-        std::ostringstream oss;
-        oss << "JSON parse error: " << e.what();
-        throw MessageParseException(oss.str());
-    } catch (const json::type_error& e) {
-        std::ostringstream oss;
-        oss << "JSON type error: " << e.what();
-        throw MessageParseException(oss.str());
+    // Parse the JSON using MessageParser
+    json j = MessageParser::validateAndParse(jsonStr);
+
+    // Check for required "type" field
+    MessageType type = MessageType::UNKNOWN;
+
+    if (!j.contains("type")) {
+        throw MessageParseException("Missing required 'type' field in JSON message");
     }
+
+    if (j["type"].is_string()) {
+        std::string typeStr = j["type"].get<std::string>();
+        type = stringToMessageType(typeStr);
+    } else if (j["type"].is_number_integer()) {
+        int typeInt = j["type"].get<int>();
+        // Cast integer to MessageType enum
+        if (typeInt >= 0 && typeInt < static_cast<int>(MessageType::UNKNOWN)) {
+            type = static_cast<MessageType>(typeInt);
+        }
+    } else {
+        throw MessageParseException("`type` field must be a string or integer");
+    }
+    
+    if (type == MessageType::UNKNOWN) {
+        throw MessageParseException("Unknown or invalid message type");
+    }
+    
+    // Check for required "sender" field, using the MessageParser helper
+    MessageSender sender = MessageParser::parseSender(j);
+
+    // Store the original JSON string
+    std::string rawJson(jsonStr);
+    
+    return GenericMessage(type, sender, std::move(rawJson));
 }
 
 // Macro for type checking
-#define CHECK_MESSAGE_TYPE(expectedType, methodName) \
-    if (type_ != MessageType::expectedType) { \
-        std::ostringstream oss; \
+#define CHECK_MESSAGE_TYPE(expectedType, methodName)                           \
+    if (type_ != MessageType::expectedType) {                                  \
+        std::ostringstream oss;                                                \
         oss << "Cannot convert message of type " << messageTypeToString(type_) \
-            << " to " #expectedType " using " #methodName "()"; \
-        throw MessageTypeException(oss.str()); \
+            << " to " #expectedType " using " #methodName "()";                \
+        throw MessageTypeException(oss.str());                                 \
     }
 
 // Conversion methods
 // These will be fully implemented once I have figured out the specific message classes
-// For now, they perform type checking and will be completed when we implement the specific message types
+// For now, they perform type checking and will be completed when we implement the specific message
+// types
 
 BroadcastMessage GenericMessage::toBroadcastMessage() const {
     CHECK_MESSAGE_TYPE(BROADCAST, toBroadcastMessage);
-    // Implement later when BroadcastMessage class exists
-    // return BroadcastMessage::fromJson(rawJson_);
-    throw std::runtime_error("BroadcastMessage not yet implemented");
+    return BroadcastMessage::fromJson(rawJson_);
 }
 
 ScoreMessage GenericMessage::toScoreMessage() const {

@@ -2,7 +2,7 @@
 
 namespace player {
     // Pre condition: Game has already verified that the name is unique!
-    Player::Player(const sg::Value& playerName, sg::Map&& map) : name(playerName), playerMap(map){
+    Player::Player(const sg::Value& playerName, sg::Map map) : name(playerName), playerMap(std::move(map)){
         assert(playerName.isString());
         //player always has their chosen player name mapped to "name"
         auto result = playerMap.insert({"name",playerName});
@@ -12,7 +12,6 @@ namespace player {
         size_t removed = playerMap.erase({name});
         assert(removed != 0);
     }
-    //in the future this will be indirectly called by perPlayer being parsed
     void Player::addPlayerValue (const std::string& valName, const sg::Value& val){
         auto added = playerMap.insert({valName, val});
         assert(added.second);

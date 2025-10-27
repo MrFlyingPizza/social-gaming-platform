@@ -42,23 +42,20 @@ public:
 
     // Accept the websocket handshake
     void run(http::request<http::string_body> req) {
-        ws_.async_accept(
-            req,
-            [self = shared_from_this()](beast::error_code ec) {
-                if (ec) {
-                    std::cerr << "WebSocket accept error: " << ec.message() << "\n";
-                    return;
-                }
-                std::cout << "WebSocket connection opened (ID: " << self->id_ << ")\n";
-                self->doRead();
-            });
+        ws_.async_accept(req, [self = shared_from_this()](beast::error_code ec) {
+            if (ec) {
+                std::cerr << "WebSocket accept error: " << ec.message() << "\n";
+                return;
+            }
+            std::cout << "WebSocket connection opened (ID: " << self->id_ << ")\n";
+            self->doRead();
+        });
     }
 
-private:
+  private:
     void doRead() {
         ws_.async_read(
-            buffer_,
-            [self = shared_from_this()](beast::error_code ec, std::size_t bytes) {
+            buffer_, [self = shared_from_this()](beast::error_code ec, std::size_t bytes) {
                 if (ec) {
                     if (ec != websocket::error::closed) {
                         std::cerr << "WebSocket read error: " << ec.message() << "\n";
@@ -155,18 +152,17 @@ private:
 
     void doWrite() {
         ws_.text(ws_.got_text());
-        ws_.async_write(
-            buffer_.data(),
-            [self = shared_from_this()](beast::error_code ec, std::size_t bytes) {
-                if (ec) {
-                    std::cerr << "WebSocket write error: " << ec.message() << "\n";
-                    return;
-                }
+        ws_.async_write(buffer_.data(),
+                        [self = shared_from_this()](beast::error_code ec, std::size_t bytes) {
+                            if (ec) {
+                                std::cerr << "WebSocket write error: " << ec.message() << "\n";
+                                return;
+                            }
 
-                // Clear buffer and continue reading
-                self->buffer_.consume(self->buffer_.size());
-                self->doRead();
-            });
+                            // Clear buffer and continue reading
+                            self->buffer_.consume(self->buffer_.size());
+                            self->doRead();
+                        });
     }
 
     websocket::stream<tcp::socket> ws_;
@@ -181,32 +177,27 @@ size_t WebSocketSession::nextId_ = 1;
 
 // HTTP session - handles initial HTTP request and upgrades to WebSocket
 class HttpSession : public std::enable_shared_from_this<HttpSession> {
-public:
+  public:
     HttpSession(tcp::socket socket, const std::string& htmlContent)
-        : socket_(std::move(socket))
-        , htmlContent_(htmlContent) {
-    }
+        : socket_(std::move(socket)), htmlContent_(htmlContent) {}
 
     void run() {
         doRead();
     }
 
-private:
+  private:
     void doRead() {
         req_ = {};
-        http::async_read(
-            socket_,
-            buffer_,
-            req_,
-            [self = shared_from_this()](beast::error_code ec, std::size_t bytes) {
-                if (ec) {
-                    if (ec != http::error::end_of_stream) {
-                        std::cerr << "HTTP read error: " << ec.message() << "\n";
-                    }
-                    return;
-                }
-                self->handleRequest();
-            });
+        http::async_read(socket_, buffer_, req_,
+                         [self = shared_from_this()](beast::error_code ec, std::size_t bytes) {
+                             if (ec) {
+                                 if (ec != http::error::end_of_stream) {
+                                     std::cerr << "HTTP read error: " << ec.message() << "\n";
+                                 }
+                                 return;
+                             }
+                             self->handleRequest();
+                         });
     }
 
     void handleRequest() {
@@ -226,15 +217,13 @@ private:
         res.prepare_payload();
 
         // Send the response
-        http::async_write(
-            socket_,
-            res,
-            [self = shared_from_this()](beast::error_code ec, std::size_t bytes) {
-                if (ec) {
-                    std::cerr << "HTTP write error: " << ec.message() << "\n";
-                }
-                self->socket_.shutdown(tcp::socket::shutdown_send, ec);
-            });
+        http::async_write(socket_, res,
+                          [self = shared_from_this()](beast::error_code ec, std::size_t bytes) {
+                              if (ec) {
+                                  std::cerr << "HTTP write error: " << ec.message() << "\n";
+                              }
+                              self->socket_.shutdown(tcp::socket::shutdown_send, ec);
+                          });
     }
 
     tcp::socket socket_;
@@ -245,11 +234,9 @@ private:
 
 // Listener - accepts incoming connections
 class Listener : public std::enable_shared_from_this<Listener> {
-public:
+  public:
     Listener(net::io_context& ioc, tcp::endpoint endpoint, const std::string& htmlContent)
-        : ioc_(ioc)
-        , acceptor_(ioc)
-        , htmlContent_(htmlContent) {
+        : ioc_(ioc), acceptor_(ioc), htmlContent_(htmlContent) {
         beast::error_code ec;
 
         // Open the acceptor
@@ -287,7 +274,7 @@ public:
         doAccept();
     }
 
-private:
+  private:
     void doAccept() {
         acceptor_.async_accept(
             [self = shared_from_this()](beast::error_code ec, tcp::socket socket) {
@@ -343,11 +330,8 @@ int main(int argc, char* argv[]) {
         net::io_context ioc{1};
 
         // Create and launch the listener
-        auto listener = std::make_shared<Listener>(
-            ioc,
-            tcp::endpoint{tcp::v4(), port},
-            htmlContent
-        );
+        auto listener =
+            std::make_shared<Listener>(ioc, tcp::endpoint{tcp::v4(), port}, htmlContent);
         listener->run();
 
         // Run the I/O service

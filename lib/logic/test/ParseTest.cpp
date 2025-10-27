@@ -1,14 +1,16 @@
 #include <gtest/gtest.h>
+
 #include <fstream>
 #include <sstream>
 #include <string>
+
 #include "Parse.h"  // for sg::parseSpec
 #include "Spec.h"   // for sg::GameSpec
 
 namespace sg {
 
 class ParseTest : public ::testing::Test {
-protected:
+  protected:
     std::string gameSource;
     GameSpec spec;
 
@@ -93,4 +95,4 @@ TEST_F(ParseTest, VariablesTypeCheck) {
 
 // Maybe invalid data checks can be added?
 
-} // namespace sg
+}  // namespace sg

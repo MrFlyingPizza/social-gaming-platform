@@ -4,6 +4,7 @@
 #include <cpp-tree-sitter.h>
 
 #include <string>
+#include <string_view>
 
 #include "Spec.h"
 
@@ -13,6 +14,11 @@ namespace sg {
 
 // Removes '"' from front and back of a string
 std::string unquote(const std::string&);
+
+// Small helper to get a node's type as a std::string_view. Used across Parse*.cpp
+inline std::string_view nodeType(const ts::Node& n) {
+    return std::string_view(n.getType());
+}
 
 // Parse a .game source string into a GameSpec (currently fills constants; extend as needed)
 class Parser {

@@ -43,16 +43,16 @@ Visual Studio Code should do this automatically. See [instructions for setting u
 
 ### Build
 ```bash
-# Run commands in root
+# 1) Run commands in root
 rm -rf build 
 
-# create an out-of-source build dir and configure
+# 2) create an out-of-source build dir and configure
 cmake -S . -B build -G "Unix Makefiles" 
 
-# build the parser demo only
-cmake --build build --target sg_demo -j
+# 3) build the parser demo only
+cmake --build build --target sg_parser_demo -j
 
-# or to build all:
+# 3) or to build all:
 cmake --build build -j
 ```
 
@@ -63,7 +63,7 @@ cd build
 
 make # if rebuild required
 
-./bin/sg_demo ../games/rock-paper-scissors.game
+./bin/sg_parser_demo ../games/rock-paper-scissors.game
 ```
 
 ### Testing (ParseTest.cpp)

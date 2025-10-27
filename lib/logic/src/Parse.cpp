@@ -4,13 +4,18 @@
 #include <algorithm>
 #include <cctype>
 #include <iostream>
+#include <optional>
 #include <sstream>
 
 namespace sg {
 
+// handle both single and double quotes
 std::string unquote(const std::string& s) {
-    if (s.size() >= 2 && s.front() == '"' && s.back() == '"') {
-        return s.substr(1, s.size() - 2);
+    if (s.size() >= 2) {
+        const char a = s.front(), b = s.back();
+        if ((a == '"' && b == '"') || (a == '\'' && b == '\'')) {
+            return s.substr(1, s.size() - 2);
+        }
     }
     return s;
 }
@@ -92,6 +97,7 @@ List Parser::parseList(const ts::Node& n) const {
     return out;
 }
 
+// Handled named & unnamed string keys
 Map Parser::parseValueMap(const ts::Node& n) const {
     Map out;
     for (uint32_t i = 0; i < n.getNumNamedChildren(); ++i) {
@@ -101,9 +107,12 @@ Map Parser::parseValueMap(const ts::Node& n) const {
             Value value;
             for (uint32_t k = 0; k < ch.getNumNamedChildren(); ++k) {
                 auto part = ch.getNamedChild(k);
-                if (part.getType() == "identifier") {
+                const std::string_view t(part.getType());
+                if (t == "identifier") {
                     key = slice(part);
-                } else if (part.getType() == "expression") {
+                } else if (t == "quoted_string") {
+                    key = unquote(slice(part));
+                } else if (t == "expression") {
                     value = parseExpression(part);
                 }
             }
