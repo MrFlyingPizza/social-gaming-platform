@@ -274,12 +274,6 @@
         <!-- Messages Display Area (hidden initially) -->
         <div id="messagesContainer"></div>
 
-        <!-- Initial Connection Button -->
-        <div id="initialView">
-            <button id="connectBtn">Make Connection</button>
-            <div class="status-message" id="connectStatus"></div>
-        </div>
-
         <!-- Connection Controls (hidden initially) -->
         <div id="connectionControls">
             <div class="controls-row">
@@ -294,17 +288,15 @@
     <script>
         let ws = null;
         let selectedGameFile = null;
-        const wsUrl = 'ws://localhost:8080';
+        // Connect to the origin that served the HTML page
+        const wsUrl = `ws://${window.location.host}`;
 
         // DOM elements
-        const connectBtn = document.getElementById('connectBtn');
         const sendBtn = document.getElementById('sendBtn');
         const closeBtn = document.getElementById('closeBtn');
         const messageInput = document.getElementById('messageInput');
-        const connectStatus = document.getElementById('connectStatus');
         const sendStatus = document.getElementById('sendStatus');
         const messagesContainer = document.getElementById('messagesContainer');
-        const initialView = document.getElementById('initialView');
         const connectionControls = document.getElementById('connectionControls');
 
         // Create Game elements
@@ -317,6 +309,10 @@
         const gameIdInput = document.getElementById('gameIdInput');
         const joinGameBtn = document.getElementById('joinGameBtn');
         const joinGameStatus = document.getElementById('joinGameStatus');
+
+        // Panel elements
+        const createGamePanel = document.getElementById('createGamePanel');
+        const joinGamePanel = document.getElementById('joinGamePanel');
 
         // State variables
         let isJoinConnection = false;
@@ -423,10 +419,7 @@
                     if (event.reason) {
                         message += `: ${event.reason}`;
                     }
-
-                    if (!createGameStatus.textContent.includes('successfully')) {
-                        alert(message);
-                    }
+                    alert(message);
 
                     // Reset to initial state
                     resetToInitialState();
@@ -448,7 +441,6 @@
                             // Transition to active connection UI
                             createGamePanel.style.display = 'none';
                             joinGamePanel.style.display = 'none';
-                            initialView.style.display = 'none';
                             connectionControls.style.display = 'block';
                             messagesContainer.style.display = 'block';
                             messagesContainer.innerHTML = '';
@@ -460,6 +452,23 @@
 
                             // No longer a create connection
                             isCreateConnection = false;
+
+                            // Update onclose handler for active connection
+                            ws.onclose = (event) => {
+                                console.log('WebSocket connection closed');
+                                console.log('Close code:', event.code, 'Reason:', event.reason);
+
+                                // Show dialog with close reason
+                                let message = 'Connection closed';
+                                if (event.reason) {
+                                    message += `: ${event.reason}`;
+                                }
+                                alert(message);
+
+                                // Reset to initial state
+                                resetToInitialState();
+                                ws = null;
+                            };
                         } else {
                             // Unexpected message - close connection
                             console.error('Unexpected server message:', event.data);
@@ -531,10 +540,7 @@
                     if (event.reason) {
                         message += `: ${event.reason}`;
                     }
-
-                    if (!joinGameStatus.textContent.includes('successfully')) {
-                        alert(message);
-                    }
+                    alert(message);
 
                     // Reset to initial state
                     resetToInitialState();
@@ -556,7 +562,6 @@
                             // Transition to active connection UI
                             joinGamePanel.style.display = 'none';
                             createGamePanel.style.display = 'none';
-                            initialView.style.display = 'none';
                             connectionControls.style.display = 'block';
                             messagesContainer.style.display = 'block';
                             messagesContainer.innerHTML = ''; // Clear previous messages
@@ -569,6 +574,23 @@
 
                             // No longer a join connection, now regular connection
                             isJoinConnection = false;
+
+                            // Update onclose handler for active connection
+                            ws.onclose = (event) => {
+                                console.log('WebSocket connection closed');
+                                console.log('Close code:', event.code, 'Reason:', event.reason);
+
+                                // Show dialog with close reason
+                                let message = 'Connection closed';
+                                if (event.reason) {
+                                    message += `: ${event.reason}`;
+                                }
+                                alert(message);
+
+                                // Reset to initial state
+                                resetToInitialState();
+                                ws = null;
+                            };
                         } else {
                             // Unexpected message - close connection
                             console.error('Unexpected server message:', event.data);
@@ -589,67 +611,6 @@
         });
 
         // ========== REGULAR CHAT FUNCTIONALITY ==========
-
-        // Connect button handler
-        connectBtn.addEventListener('click', () => {
-            connectStatus.textContent = 'Connecting...';
-            connectStatus.className = 'status-message';
-
-            try {
-                ws = new WebSocket(wsUrl);
-
-                // Connection opened successfully
-                ws.onopen = (event) => {
-                    console.log('WebSocket connection established');
-                    connectStatus.textContent = '';
-
-                    // Show connection controls and messages area
-                    initialView.style.display = 'none';
-                    connectionControls.style.display = 'block';
-                    messagesContainer.style.display = 'block';
-                    messagesContainer.innerHTML = ''; // Clear previous messages
-
-                    // Focus on input field
-                    messageInput.value = '';
-                    messageInput.focus();
-                };
-
-                // Connection failed
-                ws.onerror = (error) => {
-                    console.error('WebSocket error:', error);
-                    connectStatus.textContent = 'Connection Failed';
-                    connectStatus.className = 'status-message error';
-                };
-
-                // Connection closed
-                ws.onclose = (event) => {
-                    console.log('WebSocket connection closed');
-                    console.log('Close code:', event.code, 'Reason:', event.reason);
-
-                    // Show dialog with close reason
-                    let message = 'Connection closed';
-                    if (event.reason) {
-                        message += `: ${event.reason}`;
-                    }
-                    alert(message);
-
-                    // Reset to initial state
-                    resetToInitialState();
-                    ws = null;
-                };
-
-                // Message received from server
-                ws.onmessage = (event) => {
-                    console.log('Message received:', event.data);
-                    displayMessage(event.data);
-                };
-
-            } catch (error) {
-                console.error('Error creating WebSocket:', error);
-                connectStatus.textContent = 'Connection Failed';
-                connectStatus.className = 'status-message error';
-            }
-        });
 
         // Send button handler
         sendBtn.addEventListener('click', () => {
@@ -715,15 +676,12 @@
             // Show panels
             createGamePanel.style.display = 'block';
             joinGamePanel.style.display = 'block';
-            initialView.style.display = 'block';
 
             // Hide active connection UI
             connectionControls.style.display = 'none';
             messagesContainer.style.display = 'none';
 
             // Clear status messages
-            connectStatus.textContent = '';
-            connectStatus.className = 'status-message';
             sendStatus.textContent = '';
             joinGameStatus.textContent = '';
             createGameStatus.textContent = '';
