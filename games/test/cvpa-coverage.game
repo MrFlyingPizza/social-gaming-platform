@@ -1,0 +1,37 @@
+// constants, variables, per-player, per-audience coverage
+
+// minimal required
+configuration {
+  name: "test_name"
+  player range: (0, 0)
+  audience: false
+  setup: {}
+}
+
+constants {
+  weapons: [
+    { name: "Rock",     beats: "Scissors" },
+    { name: "Paper",    beats: "Rock" },
+    { name: "Scissors", beats: "Paper" }
+  ]
+}
+
+variables {
+  round: 1,
+  maxRounds: 10,
+  gameOver: false
+}
+
+per-player {
+  name: "player 1",
+  weapon: "Rock",
+  wins: 0
+}
+
+per-audience {
+  vote: "",
+  confidence: 0.0
+}
+
+// minimal required
+rules {}

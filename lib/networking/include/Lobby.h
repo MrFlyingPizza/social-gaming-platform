@@ -1,6 +1,7 @@
 #ifndef NETWORKING_LOBBY_H
 #define NETWORKING_LOBBY_H
 
+#include <algorithm>
 #include <string>
 #include <vector>
 

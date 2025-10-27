@@ -1,6 +1,5 @@
 #include "Lobby.h"
 
-#include <algorithm>
 #include <sstream>
 
 namespace networking {
