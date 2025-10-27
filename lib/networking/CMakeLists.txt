@@ -13,6 +13,9 @@ target_include_directories(networking
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 )
 
+if(POLICY CMP0167)
+  cmake_policy(SET CMP0167 NEW)
+endif()
 
 find_package(Boost 1.72 COMPONENTS system REQUIRED)
 target_link_libraries(networking
