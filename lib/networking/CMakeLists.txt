@@ -12,7 +12,6 @@ add_library(networking
   src/Session.cpp
   src/Listener.cpp
   src/Server.cpp
-  src/Client.cpp
   src/Lobby.cpp
   src/GenericMessage.cpp
   src/MessageParser.cpp
@@ -25,29 +24,12 @@ target_include_directories(networking
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 )
 
-
 find_package(Boost 1.72 COMPONENTS system REQUIRED)
 target_link_libraries(networking
   PRIVATE
     ${Boost_LIBRARIES}
   PUBLIC
     nlohmann_json::nlohmann_json
-)
-target_include_directories(networking
-  PRIVATE
-    ${Boost_INCLUDE_DIR}
-)
-
-
-find_package(Boost 1.72 COMPONENTS system REQUIRED)
-target_link_libraries(networking
-  PRIVATE
-    ${Boost_LIBRARIES}
-)
-
-target_include_directories(networking
-  PRIVATE
-    ${Boost_INCLUDE_DIR}
 )
 
 set_target_properties(networking
@@ -60,6 +42,10 @@ install(TARGETS networking
   ARCHIVE DESTINATION lib
 )
 
+#
+# LOBBY
+#
+
 add_executable(lobby_test
   test/LobbyTest.cpp
 )
@@ -69,6 +55,11 @@ target_link_libraries(lobby_test
     networking
     gtest_main
 )
+
+#
+# MESSAGES
+#
+
 
 # Unit Test for GenericMessage.cpp
 add_executable(generic_message_test
@@ -108,6 +99,11 @@ target_link_libraries(message_parser_test
 )
 
 add_test(NAME MessageParserTest COMMAND message_parser_test)
+
+
+#
+# ECHO SERVER
+#
 
 add_executable(echo_server_test
   test/EchoServerTest.cpp
