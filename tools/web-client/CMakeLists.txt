@@ -29,9 +29,20 @@ install(TARGETS echoserver
   RUNTIME DESTINATION bin
 )
 
-# Copy the HTML file to the build directory for convenience
+# Copy the HTML file and JavaScript modules to the build directory
 configure_file(
   ${CMAKE_CURRENT_SOURCE_DIR}/index.html
   ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/index.html
   COPYONLY
 )
+
+# Copy all JavaScript modules
+file(GLOB JS_FILES "${CMAKE_CURRENT_SOURCE_DIR}/js/*.js")
+foreach(JS_FILE ${JS_FILES})
+  get_filename_component(JS_FILENAME ${JS_FILE} NAME)
+  configure_file(
+    ${JS_FILE}
+    ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/js/${JS_FILENAME}
+    COPYONLY
+  )
+endforeach()
