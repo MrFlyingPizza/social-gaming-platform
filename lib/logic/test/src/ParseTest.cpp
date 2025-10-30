@@ -6,36 +6,23 @@
 
 #include "Parse.h"  // for sg::parseSpec
 #include "Spec.h"   // for sg::GameSpec
+#include "TestHelpers.h"
+
 
 namespace sg {
 
-class ParseTest : public ::testing::Test {
+class ParseConfigTest : public BaseParseTest  {
   protected:
-    std::string gameSource;
-    GameSpec spec;
-
-    // Just read in the file contents
-    static std::string slurp(const std::string& path) {
-        std::ifstream in(path, std::ios::binary);
-        std::ostringstream ss;
-        ss << in.rdbuf();
-        return ss.str();
-    }
 
     void SetUp() override {
-        gameSource = slurp("/workspaces/373-25-okroshka/games/rock-paper-scissors.game");
-
-        spec = parseSpec(gameSource);
+        // `spec` loaded from BaseParseTest
+        loadAndParseGameFile("/workspaces/373-25-okroshka/games/rock-paper-scissors.game");
     }
+    
 };
 
-// Test basic configuration parsing
-TEST_F(ParseTest, ConfigurationParsed) {
-    // Nothing for now
-}
-
 // Test constants section
-TEST_F(ParseTest, WeaponsParsed) {
+TEST_F(ParseConfigTest, WeaponsParsed) {
     sg::List weapons = spec.constants.at("weapons").asList();
     EXPECT_EQ(weapons.size(), 3);
 
@@ -53,27 +40,22 @@ TEST_F(ParseTest, WeaponsParsed) {
 }
 
 // Test winner variables section
-TEST_F(ParseTest, WinnersVariableParsed) {
+TEST_F(ParseConfigTest, WinnersVariableParsed) {
     EXPECT_TRUE(spec.variables.contains("winners"));
     EXPECT_TRUE(spec.variables.at("winners").asList().empty());
 }
 
 // Test per-player section
-TEST_F(ParseTest, PerPlayerParsed) {
+TEST_F(ParseConfigTest, PerPlayerParsed) {
     ASSERT_TRUE(spec.perPlayer.contains("wins"));
 }
 
 // Test per-audience section
-TEST_F(ParseTest, PerAudienceParsed) {
+TEST_F(ParseConfigTest, PerAudienceParsed) {
     EXPECT_TRUE(spec.perAudience.empty());
 }
 
-// Test rules section
-TEST_F(ParseTest, RulesParsed) {
-    // Nothing for now
-}
-
-TEST_F(ParseTest, ConstantsAndVariables) {
+TEST_F(ParseConfigTest, ConstantsAndVariables) {
     ASSERT_TRUE(spec.constants.contains("weapons"));
     EXPECT_TRUE(!spec.constants["weapons"].asList().empty());
 
@@ -83,14 +65,19 @@ TEST_F(ParseTest, ConstantsAndVariables) {
 
 // Type Checks
 
-TEST_F(ParseTest, PerPlayerTypeCheck) {
+TEST_F(ParseConfigTest, PerPlayerTypeCheck) {
     auto wins = spec.perPlayer.at("wins");
     EXPECT_TRUE(wins.isInt());
 }
 
-TEST_F(ParseTest, VariablesTypeCheck) {
+TEST_F(ParseConfigTest, VariablesTypeCheck) {
     auto winners = spec.variables.at("winners");
     EXPECT_TRUE(winners.isList());
+}
+
+// TODO: Test rules section
+TEST_F(ParseConfigTest, RulesParsed) {
+    // Nothing for now
 }
 
 // Maybe invalid data checks can be added?
