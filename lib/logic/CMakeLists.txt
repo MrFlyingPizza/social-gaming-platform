@@ -63,27 +63,3 @@ if(BUILD_TESTING)
   add_test(NAME ParseConfigTest COMMAND parse_config_test)
 
 endif()
-
-
-# if(BUILD_TESTING)
-#   add_executable(parse_test
-#     test/ParseTest.cpp
-#   )
-
-#   # Pull include dirs from sg_parser
-#   target_include_directories(parse_test PRIVATE
-#       ${CMAKE_CURRENT_SOURCE_DIR}/include
-#   )
-#   target_link_libraries(parse_test PRIVATE
-#       sg_parser    # <- link the actual library
-#       gtest_main
-#   )
-
-#   add_test(NAME ParseTest COMMAND parse_test)
-
-#   # Specific test for config parsing
-#   add_executable(parse_config_test
-#     test/ParseConfigTest.cpp
-#   )
-
-# endif()

@@ -95,10 +95,6 @@ class ParseConfigTest : public BaseParseTest {
     }
 };
 
-//
-// ─── TEST CASES ──────────────────────────────────────────────────────────────
-//
-
 // === Top-Level Configuration ===
 TEST_F(ParseConfigTest, TopLevelConfigurationParsedCorrectly) {
     EXPECT_EQ(spec.config.name, "Config Coverage: All Setup Kinds");

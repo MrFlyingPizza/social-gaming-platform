@@ -11,18 +11,18 @@
 
 namespace sg {
 
-class ParseConfigTest : public BaseParseTest  {
+class ParseTest : public BaseParseTest  {
   protected:
 
     void SetUp() override {
         // `spec` loaded from BaseParseTest
         loadAndParseGameFile("/workspaces/373-25-okroshka/games/rock-paper-scissors.game");
     }
-    
+
 };
 
 // Test constants section
-TEST_F(ParseConfigTest, WeaponsParsed) {
+TEST_F(ParseTest, WeaponsParsed) {
     sg::List weapons = spec.constants.at("weapons").asList();
     EXPECT_EQ(weapons.size(), 3);
 
@@ -40,22 +40,22 @@ TEST_F(ParseConfigTest, WeaponsParsed) {
 }
 
 // Test winner variables section
-TEST_F(ParseConfigTest, WinnersVariableParsed) {
+TEST_F(ParseTest, WinnersVariableParsed) {
     EXPECT_TRUE(spec.variables.contains("winners"));
     EXPECT_TRUE(spec.variables.at("winners").asList().empty());
 }
 
 // Test per-player section
-TEST_F(ParseConfigTest, PerPlayerParsed) {
+TEST_F(ParseTest, PerPlayerParsed) {
     ASSERT_TRUE(spec.perPlayer.contains("wins"));
 }
 
 // Test per-audience section
-TEST_F(ParseConfigTest, PerAudienceParsed) {
+TEST_F(ParseTest, PerAudienceParsed) {
     EXPECT_TRUE(spec.perAudience.empty());
 }
 
-TEST_F(ParseConfigTest, ConstantsAndVariables) {
+TEST_F(ParseTest, ConstantsAndVariables) {
     ASSERT_TRUE(spec.constants.contains("weapons"));
     EXPECT_TRUE(!spec.constants["weapons"].asList().empty());
 
@@ -65,18 +65,18 @@ TEST_F(ParseConfigTest, ConstantsAndVariables) {
 
 // Type Checks
 
-TEST_F(ParseConfigTest, PerPlayerTypeCheck) {
+TEST_F(ParseTest, PerPlayerTypeCheck) {
     auto wins = spec.perPlayer.at("wins");
     EXPECT_TRUE(wins.isInt());
 }
 
-TEST_F(ParseConfigTest, VariablesTypeCheck) {
+TEST_F(ParseTest, VariablesTypeCheck) {
     auto winners = spec.variables.at("winners");
     EXPECT_TRUE(winners.isList());
 }
 
 // TODO: Test rules section
-TEST_F(ParseConfigTest, RulesParsed) {
+TEST_F(ParseTest, RulesParsed) {
     // Nothing for now
 }
 
