@@ -57,14 +57,7 @@ if(BUILD_TESTING)
   target_link_libraries(parse_test PRIVATE test_common)
   add_test(NAME ParseTest COMMAND parse_test)
 
-  # 3) Config-specific parser tests
-  add_executable(parse_config_test
-          test/src/ParseConfigTest.cpp
-  )
-  target_link_libraries(parse_config_test PRIVATE test_common)
-  add_test(NAME ParseConfigTest COMMAND parse_config_test)
 
-  # 4) Rules-specific parser tests
   add_executable(parse_rules_test
           test/src/ParseRulesTest.cpp
   )

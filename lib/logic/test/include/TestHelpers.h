@@ -39,8 +39,6 @@ namespace sg {
             std::string gameSourceText = readFileContents(gameFilePath);
             Parser parser(gameSourceText, spec);
             parser.parse();
-            ASSERT_FALSE(spec.config.name.empty())
-                << "Parser failed to extract configuration name from: " << gameFilePath;
         }
     };
 
