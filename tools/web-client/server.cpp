@@ -119,7 +119,8 @@ public:
 
                     try {
                         // Parse the game file
-                        sg::GameSpec spec = sg::parseSpec(gameFileData);
+                        sg::GameSpec spec;
+                        sg::Parser(gameFileData, spec).parse();
                         std::cout << "Successfully parsed game specification\n";
                         std::cout << "Constants: " << spec.constants.size() << " entries\n";
                     } catch (const std::exception& e) {

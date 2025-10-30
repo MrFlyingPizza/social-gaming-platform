@@ -5,7 +5,7 @@ add_executable(echoserver
 set_target_properties(echoserver
   PROPERTIES
     LINKER_LANGUAGE CXX
-    CXX_STANDARD 20
+    CXX_STANDARD 23
     PREFIX ""
 )
 
@@ -16,7 +16,7 @@ target_link_libraries(echoserver
   PRIVATE
     ${Boost_LIBRARIES}
     ${CMAKE_THREAD_LIBS_INIT}
-    sgparser
+    sg_parser
 )
 
 target_include_directories(echoserver
