@@ -31,7 +31,7 @@ namespace game
             size_t gameID;
             std::queue<std::string> inbound, outbound;
             sg::GameSpec gameSpec;
-            rule::ruleStack rules;
+            rule::RuleStack rules;
             std::string gameFile;
     };
 }

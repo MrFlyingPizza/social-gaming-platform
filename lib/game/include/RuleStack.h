@@ -4,7 +4,7 @@
 
 namespace rule{
     //custom stack implementation so that our rulestack cannot be misused
-    class ruleStack{
+    class RuleStack{
         public:
         void push_back(AllRules newRule);
         AllRules pop();
