@@ -6,7 +6,7 @@ namespace rule{
     //custom stack implementation so that our rulestack cannot be misused
     class RuleStack{
         public:
-        void push_back(AllRules newRule);
+        void pushBack(AllRules newRule);
         AllRules pop();
         void pushList(std::vector<AllRules> statementList);
         bool empty();

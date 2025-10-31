@@ -61,7 +61,7 @@ void Game::startGame(){
     }
     for (auto it = gameSpec.rules.begin(); it != gameSpec.rules.end(); ++it) {
         rule::AllRules currentRule = rule::TranslateRules(*it);
-        rules.push_back(std::move(currentRule));
+        rules.pushBack(std::move(currentRule));
     }
     std::cout<< "Game "<< gameID << " has started!\n";
     running = true;
