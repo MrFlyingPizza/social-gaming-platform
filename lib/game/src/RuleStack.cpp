@@ -2,7 +2,7 @@
 
 namespace rule{
     //only push to back
-    void ruleStack::push(AllRules newRule){
+    void ruleStack::push_back(AllRules newRule){
         stack.push_back(newRule);
     };
     //used for adding the body of for loops correctly in order onto the ruleStack
