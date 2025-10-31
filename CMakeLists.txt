@@ -20,20 +20,6 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/lib")
 include(cmake/CPM.cmake)
 include(FetchContent)
 
-if (CMAKE_SYSTEM_NAME STREQUAL Emscripten)
-  set(NETWORKING_EMSCRIPTEN_BUILD ON)
-  set(CMAKE_CXX_FLAGS_DEBUG
-      "-O0 -g -fno-omit-frame-pointer"
-  )
-else()
-  set(NETWORKING_EMSCRIPTEN_BUILD OFF)
-  set(CMAKE_CXX_FLAGS_DEBUG
-      "-O0 -g -fsanitize=address,undefined -fno-omit-frame-pointer"
-  )
-endif()
-
-option(ENABLE_FTXUI_CLIENT   "Build the FTXUI client" ON)
-
 FetchContent_Declare(
   googletest
   URL https://github.com/google/googletest/archive/03597a01ee50ed33e9dfd640b249b4be3799d395.zip

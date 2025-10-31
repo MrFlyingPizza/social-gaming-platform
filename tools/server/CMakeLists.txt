@@ -1,23 +1,27 @@
-
-add_executable(chatserver
-  chatserver.cpp
+add_executable(gameserver)
+target_sources(gameserver
+    PRIVATE
+        gameserver.cpp
 )
 
-set_target_properties(chatserver
-                      PROPERTIES
-                      LINKER_LANGUAGE CXX
-                      CXX_STANDARD 17
-                      PREFIX ""
+target_link_libraries(gameserver
+    PRIVATE
+        networking
 )
 
-find_package(Threads REQUIRED)
-
-target_link_libraries(chatserver
-  networking
-  ${CMAKE_THREAD_LIBS_INIT}
+add_executable(testclient)
+target_sources(testclient
+    PRIVATE 
+        testclient.cpp
 )
 
-install(TARGETS chatserver
-  RUNTIME DESTINATION bin
+target_include_directories(testclient
+    PRIVATE
+        ${Boost_INCLUDE_DIR}
 )
 
+target_link_libraries(testclient
+    PRIVATE
+        ${Boost_LIBRARIES}
+        ${CMAKE_THREAD_LIBS_INIT}
+)

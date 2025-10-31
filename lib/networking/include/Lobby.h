@@ -8,7 +8,7 @@
 #include "Server.h"
 
 namespace networking {
-
+using Connection = size_t;
 struct Lobby {
     size_t id = 0;
     std::string name;
