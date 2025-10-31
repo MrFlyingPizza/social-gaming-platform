@@ -6,6 +6,7 @@
 
 #include "Parse.h"  // for sg::parseSpec
 #include "Spec.h"   // for sg::GameSpec
+
 #include "TestHelpers.h"
 
 
@@ -55,6 +56,7 @@ TEST_F(ParseTest, PerAudienceParsed) {
     EXPECT_TRUE(spec.perAudience.empty());
 }
 
+
 TEST_F(ParseTest, ConstantsAndVariables) {
     ASSERT_TRUE(spec.constants.contains("weapons"));
     EXPECT_TRUE(!spec.constants["weapons"].asList().empty());
@@ -73,11 +75,6 @@ TEST_F(ParseTest, PerPlayerTypeCheck) {
 TEST_F(ParseTest, VariablesTypeCheck) {
     auto winners = spec.variables.at("winners");
     EXPECT_TRUE(winners.isList());
-}
-
-// TODO: Test rules section
-TEST_F(ParseTest, RulesParsed) {
-    // Nothing for now
 }
 
 // Maybe invalid data checks can be added?
