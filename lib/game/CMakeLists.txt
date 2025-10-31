@@ -4,6 +4,7 @@ add_library(game
   src/Player.cpp
   src/Rules.cpp
   src/TranslateRules.cpp
+  src/RuleStack.cpp
 )
 target_sources(game
   PRIVATE

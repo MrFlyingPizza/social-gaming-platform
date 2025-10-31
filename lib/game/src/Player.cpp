@@ -5,7 +5,7 @@ namespace player {
     Player::Player(const sg::Value& playerName, sg::Map map) : name(playerName), playerMap(std::move(map)){
         assert(playerName.isString());
         //player always has their chosen player name mapped to "name"
-        auto result = playerMap.insert({"name",playerName});
+        playerMap.insert({"name",playerName});
     }
     //if for whatever reason we no longer need that value
     void Player::removePlayerValue(const std::string& name){

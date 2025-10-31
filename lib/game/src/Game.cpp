@@ -59,10 +59,9 @@ void Game::startGame(){
             player.addPlayerValue(key,val);
         }
     }
-    //we load the first set of rules from reverse because we only want to print the score at the end
-    for (auto it = gameSpec.rules.rbegin(); it != gameSpec.rules.rend(); ++it) {
+    for (auto it = gameSpec.rules.begin(); it != gameSpec.rules.end(); ++it) {
         rule::AllRules currentRule = rule::TranslateRules(*it);
-        rules.push(std::move(currentRule));
+        rules.pushBack(std::move(currentRule));
     }
     std::cout<< "Game "<< gameID << " has started!\n";
     running = true;
@@ -71,7 +70,7 @@ void Game::startGame(){
 void Game::step(){
     //run game
     if (!rules.empty()){
-        rule::AllRules currentRule = std::move(rules.top());
+        rule::AllRules currentRule = rules.pop();
         std::visit([this](auto& rulePtr) { 
             using T = std::decay_t<decltype(rulePtr)>;
             if constexpr (std::is_same_v<T, std::monostate>) {
@@ -80,24 +79,26 @@ void Game::step(){
                 rulePtr.run(*this);
             }
         }, currentRule);
-        rules.pop();
     }
     else{
         endGame();
+        return;
     }
 }
 
 void Game::addRules(std::vector<sg::Rule>& newRules){
+    std::vector<rule::AllRules> translatedRules;
+    translatedRules.reserve(newRules.size());
     for (auto& rule: newRules){
         rule::AllRules currentRule = rule::TranslateRules(rule);
         if (std::holds_alternative<std::monostate>(currentRule)) {
             std::cout << "Kind: "<< rule.kind << "\n Raw: " << rule.raw<<"\nRule not added since translation for it does not exist! \n";
         }
         else{
-            std::cout << "Kind: "<< rule.kind << "\n Raw: " << rule.raw<<"\nRule was added! \n";
-            rules.push(std::move(currentRule));
+            translatedRules.push_back(currentRule);
         }
     }
+    rules.pushList(translatedRules);
 }
 //simple function for now, functionality will need to change. recipient will need to be specified or all.
 void Game::addMessage(std::string msg){

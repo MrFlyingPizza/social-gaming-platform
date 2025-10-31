@@ -17,16 +17,13 @@ namespace rule {
         Still needs to be implemented properly
     */
     void ForRule::operator()(game::Game& gameState) {
-        // std::cout << "for rule operator called" << std::endl;
         //just for proof of concept, will be changed later once TranslateRules is more completed
-        int maxRounds = 1;
+        int maxRounds = 2;
+        gameState.addRules(statementList);
         if (list == "configuration.rounds.upfrom(1)"){
-            for (int i = 0; i < maxRounds; i++){
+            for (int i = 1; i < maxRounds; i++){
                 gameState.addRules(statementList);
             }
-        }
-        else{
-            gameState.addRules(statementList);
         }
     };
     ParallelForRule::ParallelForRule(std::string variableName, std::string listName, std::vector<sg::Rule> rules){
@@ -48,7 +45,6 @@ namespace rule {
     //will need to change once we figure out how we want to store recipient name
     Scores::Scores(std::vector<std::string> keys) : keys(std::move(keys)){}
     void Scores::operator()(game::Game& gameState) {
-        // std::cout << "scores operator called" << std::endl;
         //queues message based on keys and displays to all players
         for (auto& key : keys){
             gameState.addMessage(key);

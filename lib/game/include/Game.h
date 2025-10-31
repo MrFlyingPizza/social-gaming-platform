@@ -8,6 +8,7 @@
 #include <stack>
 #include "Rules.h"
 #include "Spec.h"
+#include "RuleStack.h"
 
 namespace game
 {
@@ -30,7 +31,7 @@ namespace game
             size_t gameID;
             std::queue<std::string> inbound, outbound;
             sg::GameSpec gameSpec;
-            std::stack<rule::AllRules> rules;
+            rule::RuleStack rules;
             std::string gameFile;
     };
 }
