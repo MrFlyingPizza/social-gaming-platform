@@ -8,6 +8,7 @@
 #include <stack>
 #include "Rules.h"
 #include "Spec.h"
+#include "RuleStack.h"
 
 namespace game
 {
@@ -20,7 +21,7 @@ namespace game
             void endGame();
             void startGame();
             void step();
-            void addRules(std::vector<sg::Rule>& newRules, bool delayed);
+            void addRules(std::vector<sg::Rule>& newRules);
             void addMessage(std::string msg);
             bool running;
         private:
@@ -30,9 +31,7 @@ namespace game
             size_t gameID;
             std::queue<std::string> inbound, outbound;
             sg::GameSpec gameSpec;
-            std::stack<rule::AllRules> rules;
-            std::stack<rule::AllRules> otherTopLevelRules;
-            std::stack<rule::AllRules> deferredRules;
+            rule::ruleStack rules;
             std::string gameFile;
     };
 }
