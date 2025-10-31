@@ -7,32 +7,20 @@
 #include "Parse.h"  // for sg::parseSpec
 #include "Spec.h"   // for sg::GameSpec
 
+#include "TestHelpers.h"
+
+
 namespace sg {
 
-class ParseTest : public ::testing::Test {
+class ParseTest : public BaseParseTest  {
   protected:
-    std::string gameSource;
-    GameSpec spec;
-
-    // Just read in the file contents
-    static std::string slurp(const std::string& path) {
-        std::ifstream in(path, std::ios::binary);
-        std::ostringstream ss;
-        ss << in.rdbuf();
-        return ss.str();
-    }
 
     void SetUp() override {
-        gameSource = slurp("/workspaces/373-25-okroshka/games/rock-paper-scissors.game");
-
-        spec = parseSpec(gameSource);
+        // `spec` loaded from BaseParseTest
+        loadAndParseGameFile("/workspaces/373-25-okroshka/games/rock-paper-scissors.game");
     }
-};
 
-// Test basic configuration parsing
-TEST_F(ParseTest, ConfigurationParsed) {
-    // Nothing for now
-}
+};
 
 // Test constants section
 TEST_F(ParseTest, WeaponsParsed) {
@@ -68,10 +56,6 @@ TEST_F(ParseTest, PerAudienceParsed) {
     EXPECT_TRUE(spec.perAudience.empty());
 }
 
-// Test rules section
-TEST_F(ParseTest, RulesParsed) {
-    // Nothing for now
-}
 
 TEST_F(ParseTest, ConstantsAndVariables) {
     ASSERT_TRUE(spec.constants.contains("weapons"));

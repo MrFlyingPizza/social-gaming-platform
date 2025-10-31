@@ -108,16 +108,6 @@ make format
 make format-check
 ```
 
-**VS Code integration:**
-- Install the C/C++ extension
-- Add to settings.json:
-    ```json
-    {
-    "C_Cpp.clang_format_style": "file",
-    "editor.formatOnSave": true,
-    "editor.defaultFormatter": "ms-vscode.cpptools"
-    }
-    ```
 <!-- =================================================== -->
 
 ### Installing cmake CPM
