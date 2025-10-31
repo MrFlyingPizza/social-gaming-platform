@@ -11,7 +11,7 @@ namespace player{
             void modifyPlayerValue (const std::string& valName, const sg::Value& val);
         private:
         //each player has a map which contains all of their data
-            sg::Map playerMap;
             sg::Value name;
+            sg::Map playerMap;
     };
 }
