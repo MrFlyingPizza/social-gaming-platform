@@ -20,7 +20,7 @@ namespace game
             void endGame();
             void startGame();
             void step();
-            void addRules(std::vector<sg::Rule>& newRules);
+            void addRules(std::vector<sg::Rule>& newRules, bool delayed);
             void addMessage(std::string msg);
             bool running;
         private:
@@ -31,6 +31,8 @@ namespace game
             std::queue<std::string> inbound, outbound;
             sg::GameSpec gameSpec;
             std::stack<rule::AllRules> rules;
+            std::stack<rule::AllRules> otherTopLevelRules;
+            std::stack<rule::AllRules> deferredRules;
             std::string gameFile;
     };
 }
