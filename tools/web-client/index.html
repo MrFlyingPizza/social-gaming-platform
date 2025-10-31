@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WebSocket Client</title>
+    <title>Social Gaming Client</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -13,6 +13,7 @@
             min-height: 100vh;
             margin: 0;
             background-color: #f0f0f0;
+            padding: 20px;
         }
 
         .container {
@@ -20,7 +21,8 @@
             padding: 30px;
             border-radius: 8px;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            min-width: 400px;
+            min-width: 500px;
+            max-width: 700px;
             text-align: center;
         }
 
@@ -113,20 +115,164 @@
             align-items: center;
             gap: 10px;
         }
+
+        /* Create Game Panel Styles */
+        #createGamePanel {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #4CAF50;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+
+        #createGamePanel h3 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .file-input-wrapper {
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .file-input-wrapper label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        #gameFileInput {
+            display: block;
+            padding: 8px;
+            font-size: 14px;
+            max-width: 350px;
+            margin: 0 auto;
+        }
+
+        #createGameBtn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+
+        #createGameBtn:hover:not(:disabled) {
+            background-color: #45a049;
+        }
+
+        #createGameBtn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .file-info {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e8f5e9;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        hr {
+            margin: 30px 0;
+            border: none;
+            border-top: 1px solid #ddd;
+        }
+
+        /* Join Game Panel Styles */
+        #joinGamePanel {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #2196F3;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+
+        #joinGamePanel h3 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .game-id-wrapper {
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .game-id-wrapper label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        #gameIdInput {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 200px;
+            text-align: center;
+        }
+
+        #joinGameBtn {
+            background-color: #2196F3;
+            color: white;
+            padding: 12px 24px;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+
+        #joinGameBtn:hover {
+            background-color: #0b7dda;
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h2>WebSocket Client</h2>
+        <h2>Social Gaming Client</h2>
+
+        <!-- Create Game Panel -->
+        <div id="createGamePanel">
+            <h3>Create Game</h3>
+            <div class="file-input-wrapper">
+                <label for="gameFileInput">Select Game File (.game):</label>
+                <input
+                    type="file"
+                    id="gameFileInput"
+                    accept=".game"
+                    aria-label="Game file input"
+                />
+            </div>
+            <div id="fileInfo" class="file-info" style="display: none;"></div>
+            <button id="createGameBtn" disabled>Create</button>
+            <div class="status-message" id="createGameStatus"></div>
+        </div>
+
+        <hr>
+
+        <!-- Join Game Panel -->
+        <div id="joinGamePanel">
+            <h3>Join Game</h3>
+            <div class="game-id-wrapper">
+                <label for="gameIdInput">Enter Game ID:</label>
+                <input
+                    type="number"
+                    id="gameIdInput"
+                    placeholder="Game ID"
+                    min="0"
+                    aria-label="Game ID input"
+                />
+            </div>
+            <button id="joinGameBtn">Join</button>
+            <div class="status-message" id="joinGameStatus"></div>
+        </div>
+
+        <hr>
 
         <!-- Messages Display Area (hidden initially) -->
         <div id="messagesContainer"></div>
-
-        <!-- Initial Connection Button -->
-        <div id="initialView">
-            <button id="connectBtn">Make Connection</button>
-            <div class="status-message" id="connectStatus"></div>
-        </div>
 
         <!-- Connection Controls (hidden initially) -->
         <div id="connectionControls">
@@ -139,143 +285,15 @@
         </div>
     </div>
 
-    <script>
-        let ws = null;
-        const wsUrl = 'ws://localhost:8080';
-
-        // DOM elements
-        const connectBtn = document.getElementById('connectBtn');
-        const sendBtn = document.getElementById('sendBtn');
-        const closeBtn = document.getElementById('closeBtn');
-        const messageInput = document.getElementById('messageInput');
-        const connectStatus = document.getElementById('connectStatus');
-        const sendStatus = document.getElementById('sendStatus');
-        const messagesContainer = document.getElementById('messagesContainer');
-        const initialView = document.getElementById('initialView');
-        const connectionControls = document.getElementById('connectionControls');
-
-        // Connect button handler
-        connectBtn.addEventListener('click', () => {
-            connectStatus.textContent = 'Connecting...';
-            connectStatus.className = 'status-message';
-
-            try {
-                ws = new WebSocket(wsUrl);
-
-                // Connection opened successfully
-                ws.onopen = (event) => {
-                    console.log('WebSocket connection established');
-                    connectStatus.textContent = '';
-
-                    // Show connection controls and messages area
-                    initialView.style.display = 'none';
-                    connectionControls.style.display = 'block';
-                    messagesContainer.style.display = 'block';
-                    messagesContainer.innerHTML = ''; // Clear previous messages
-
-                    // Focus on input field
-                    messageInput.value = '';
-                    messageInput.focus();
-                };
-
-                // Connection failed
-                ws.onerror = (error) => {
-                    console.error('WebSocket error:', error);
-                    connectStatus.textContent = 'Connection Failed';
-                    connectStatus.className = 'status-message error';
-                };
-
-                // Connection closed
-                ws.onclose = (event) => {
-                    console.log('WebSocket connection closed');
-                    resetToInitialState('Connection Closed.');
-                    ws = null;
-                };
-
-                // Message received from server
-                ws.onmessage = (event) => {
-                    console.log('Message received:', event.data);
-                    displayMessage(event.data);
-                };
-
-            } catch (error) {
-                console.error('Error creating WebSocket:', error);
-                connectStatus.textContent = 'Connection Failed';
-                connectStatus.className = 'status-message error';
-            }
-        });
-
-        // Send button handler
-        sendBtn.addEventListener('click', () => {
-            sendMessage();
-        });
-
-        // Enter key handler for message input
-        messageInput.addEventListener('keypress', (event) => {
-            if (event.key === 'Enter') {
-                sendMessage();
-            }
-        });
-
-        // Close button handler
-        closeBtn.addEventListener('click', () => {
-            if (ws && ws.readyState === WebSocket.OPEN) {
-                ws.close();
-            }
-        });
-
-        // Function to send message
-        function sendMessage() {
-            const message = messageInput.value.trim();
-
-            if (!message) {
-                return; // Don't send empty messages
-            }
-
-            if (ws && ws.readyState === WebSocket.OPEN) {
-                try {
-                    ws.send(message);
-                    messageInput.value = ''; // Clear input after sending
-                    sendStatus.textContent = '';
-                } catch (error) {
-                    console.error('Error sending message:', error);
-                    sendStatus.textContent = 'Failed to Send';
-                    sendStatus.className = 'status-message error';
-                }
-            } else {
-                sendStatus.textContent = 'Failed to Send';
-                sendStatus.className = 'status-message error';
-            }
-        }
-
-        // Function to display received message
-        function displayMessage(messageText) {
-            const messageDiv = document.createElement('div');
-            messageDiv.className = 'message';
-            messageDiv.textContent = messageText;
-            messagesContainer.appendChild(messageDiv);
-
-            // Auto-scroll to bottom
-            messagesContainer.scrollTop = messagesContainer.scrollHeight;
-        }
-
-        // Function to reset to initial state
-        function resetToInitialState(statusText = '') {
-            initialView.style.display = 'block';
-            connectionControls.style.display = 'none';
-            messagesContainer.style.display = 'none';
-
-            if (statusText) {
-                connectStatus.textContent = statusText;
-                connectStatus.className = 'status-message error';
-            } else {
-                connectStatus.textContent = '';
-                connectStatus.className = 'status-message';
-            }
-
-            sendStatus.textContent = '';
-            messageInput.value = '';
-        }
-    </script>
+    <!--
+        All JavaScript has been modularized into separate files in js/ directory:
+        - js/constants.js: Application constants and configuration
+        - js/utils.js: Utility functions for UI and state management
+        - js/createGame.js: Game creation functionality
+        - js/joinGame.js: Join game functionality
+        - js/messaging.js: Chat messaging functionality
+        - js/app.js: Main application entry point
+    -->
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>
