@@ -2,7 +2,6 @@
 #include "Value.h"
 #include <cstdint>
 #include <cassert>
-#include "Player.h"
 #include <cstdint>
 #include <queue>
 #include <stack>
@@ -23,9 +22,13 @@ namespace game
             void step();
             void addRules(std::vector<sg::Rule>& newRules);
             void addMessage(std::string msg);
+            sg::Map getPlayerMap() const;
+            sg::Map getConfigMap() const;
+            //variable and constants flattened since they are the only maps that need to be searched for the map name
+            sg::Map getFlattenedMap() const;
             bool running;
         private:
-            std::unordered_map<std::string, player::Player> players;
+            sg::Map players;
             //store host name in case its useful in the future (maybe when game is abandoned, so we know to exit game?).
             std::string hostName;
             size_t gameID;

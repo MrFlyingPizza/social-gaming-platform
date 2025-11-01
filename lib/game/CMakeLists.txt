@@ -1,10 +1,12 @@
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Use the library in a demo program.
 add_library(game 
   src/Game.cpp
-  src/Player.cpp
   src/Rules.cpp
   src/TranslateRules.cpp
   src/RuleStack.cpp
+  src/Evaluator.cpp
 )
 target_sources(game
   PRIVATE
