@@ -1,12 +1,7 @@
+set(CMAKE_CXX_STANDARD 23)
+
 add_executable(echoserver
   server.cpp
-)
-
-set_target_properties(echoserver
-  PROPERTIES
-    LINKER_LANGUAGE CXX
-    CXX_STANDARD 23
-    PREFIX ""
 )
 
 find_package(Boost 1.72 COMPONENTS system REQUIRED)
@@ -46,3 +41,19 @@ foreach(JS_FILE ${JS_FILES})
     COPYONLY
   )
 endforeach()
+
+add_executable(echoServerTest
+  test/EchoServerTest.cpp
+)
+
+target_link_libraries(echoServerTest
+  PRIVATE
+    gtest_main
+)
+
+target_include_directories(echoServerTest
+  PRIVATE
+    ${Boost_INCLUDE_DIR}
+)
+
+add_test(EchoServerTest echoServerTest)

@@ -1,13 +1,10 @@
-add_executable(generic_message_demo
+set(CMAKE_CXX_STANDARD 23)
+
+add_executable(genericMessageDemo
   GenericMessageDemo.cpp
 )
 
-target_link_libraries(generic_message_demo
+target_link_libraries(genericMessageDemo
   PRIVATE
-    networking
-)
-
-set_target_properties(generic_message_demo
-  PROPERTIES
-    CXX_STANDARD 17
+    messages
 )

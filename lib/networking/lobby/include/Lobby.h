@@ -5,8 +5,6 @@
 #include <string>
 #include <vector>
 
-#include "Server.h"
-
 namespace networking {
 using Connection = size_t;
 struct Lobby {
