@@ -1,12 +1,12 @@
 #include "Evaluator.h"
 #include <ranges>
 #include <cassert>
-
+#include "Game.h"
 namespace rule{
-    std::vector<sg::Value> Evaluator::evaluateListExpression(const std::string& listExpression, const game::Game& game){
+    std::queue<sg::Value> Evaluator::evaluateListExpression(const std::string& listExpression, const game::Game& game){
         std::vector<std::string> parsedListExpression;
-        std::string delimeters = ".()";
-        parsedListExpression = splitExpression(listExpression, delimeters);
+        std::string delimiters = ".(";
+        parsedListExpression = splitListExpression(listExpression, delimiters);
         assert(!parsedListExpression.empty());
         //first value is always the mapName, otherwise the expression is malformed
         std::string mapName = parsedListExpression[0];
@@ -14,8 +14,35 @@ namespace rule{
         map = findMap(mapName, game);
         //use this to store the value later thats found
         sg::Value v;
-        std::vector<sg::Value> result;
+        std::queue<sg::Value> result;
         for(auto it = parsedListExpression.begin(); it != parsedListExpression.end(); ++it){
+            //left is map, right is a list within the left that you have to find using the left as a key
+            if (*it == "elements"){
+                std::string rightKey = *std::next(it);
+                //special case where we must evaluate the right side instead
+                if (rightKey == "collect"){
+                    std::string freshVariable = *std::next(it, 2);
+                    std::string booleanExpression = *std::next(it, 3);
+                    //ensure they are valid.. they should be unless this is an invalid collect expression
+                    assert(std::next(it, 2) != parsedListExpression.end() && std::next(it, 3) != parsedListExpression.end());
+                    //we need context !!
+                    bool check = evaluateBooleanExpression(booleanExpression, game);
+                    for(auto& [key, val]: map){
+                        if (rightKey == key){
+                            v = val;
+                            break;
+                        }
+                    }
+                }
+                else{
+                    for(auto& [key, val]: map){
+                        if (rightKey == key){
+                            v = val;
+                            break;
+                        }
+                    }
+                }
+            }
             //check for keywords - end of the expression
             //players.elements.collect(player, player.weapon = weapon.beats);
             if (*it == "collect"){
@@ -34,19 +61,19 @@ namespace rule{
                 }
                 //in rps this creates list of round values from 1, 2 .. rounds which rounds is the max rounds set by the host
                 for (int i = 0; i < v.asInt(); i++){
-                    result.emplace_back(i);
+                    result.push(sg::Value{i});
                 }
             }
         }
         return result;
     };
     int Evaluator::evaluateIntegerExpression(const std::string& intExpression, const game::Game& game){
-
+        return 0;
     };
     bool Evaluator::evaluateBooleanExpression(const std::string& boolExpression, const game::Game& game){
-
+        return false;
     };
-    sg::Map findMap(const std::string& mapName, const game::Game& game){
+    sg::Map Evaluator::findMap(const std::string& mapName, const game::Game& game){
         if(mapName == "players"){
             return game.getPlayerMap();
         }
@@ -64,7 +91,7 @@ namespace rule{
         }
         throw std::runtime_error("Map not found: " + mapName);
     };
-    std::vector<std::string> splitExpression(const std::string& str, const std::string& delimiters) {
+    std::vector<std::string> Evaluator::splitListExpression(const std::string& str, const std::string& delimiters) {
         std::vector<std::string> result;
         size_t start = 0;
 
@@ -74,8 +101,15 @@ namespace rule{
                 result.push_back(str.substr(start));
                 break;
             }
-            if (pos > start)
-                result.push_back(str.substr(start, pos - start));
+            if (pos > start){
+                std::string check = str.substr(start, pos - start);
+                result.push_back(check);
+                //special case so that we can have an ideal identifiable boolean expression
+                if (check == "collect"){
+                    result.push_back(str.substr(pos));
+                    break;
+                }
+            }
             start = pos + 1;
         }
         return result;

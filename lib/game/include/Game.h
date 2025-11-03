@@ -8,7 +8,6 @@
 #include "Rules.h"
 #include "Spec.h"
 #include "RuleStack.h"
-
 namespace game
 {
     class Game
@@ -20,7 +19,7 @@ namespace game
             void endGame();
             void startGame();
             void step();
-            void addRules(std::vector<sg::Rule>& newRules);
+            void addRules(std::vector<sg::Rule>& newRules, std::unordered_map<std::string, std::queue<sg::Value>> context);
             void addMessage(std::string msg);
             sg::Map getPlayerMap() const;
             sg::Map getConfigMap() const;
@@ -36,5 +35,6 @@ namespace game
             sg::GameSpec gameSpec;
             rule::RuleStack rules;
             std::string gameFile;
+            rule::Evaluator evaluator;
     };
 }

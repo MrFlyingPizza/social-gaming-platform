@@ -24,7 +24,7 @@ namespace game {
 Game::Game(const size_t& ID, const sg::Value& name, const std::string gameFile) : hostName(name.asString()), gameID(ID), gameFile(gameFile){
     sg::Map playerMap;
     assert(name.isString());
-    //store host name so game can immmediately ended if they leave
+    //store host name so game can immediately ended if they leave
     hostName = name.asString();
     players.insert({name.asString(), sg::Value(std::move(playerMap))});
     const std::string src = slurp(gameFile);
@@ -76,7 +76,7 @@ void Game::step(){
             if constexpr (std::is_same_v<T, std::monostate>) {
                 std::cerr << "Stepping over invalid rule!\n";
             } else {
-                rulePtr.run(*this);
+                rulePtr.run(*this, this->evaluator);
             }
         }, currentRule);
     }
@@ -86,7 +86,7 @@ void Game::step(){
     }
 }
 
-void Game::addRules(std::vector<sg::Rule>& newRules){
+void Game::addRules(std::vector<sg::Rule>& newRules, std::unordered_map<std::string, std::queue<sg::Value>> context){
     std::vector<rule::AllRules> translatedRules;
     translatedRules.reserve(newRules.size());
     for (auto& rule: newRules){
