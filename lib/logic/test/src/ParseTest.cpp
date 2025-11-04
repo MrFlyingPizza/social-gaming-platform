@@ -6,24 +6,21 @@
 
 #include "Parse.h"  // for sg::parseSpec
 #include "Spec.h"   // for sg::GameSpec
-
 #include "TestHelpers.h"
-
 
 namespace sg {
 
-class ParseTest : public BaseParseTest  {
+class ParseTest : public BaseParseTest {
   protected:
-
     void SetUp() override {
-        // `spec` loaded from BaseParseTest
+        // `spec` loaded from BaseParseTest 
         loadAndParseGameFile("/workspaces/373-25-okroshka/games/rock-paper-scissors.game");
     }
 
     static const Value& getRequiredValue(const Map& valueMap, const std::string& key) {
         auto it = valueMap.find(key);
         if (it == valueMap.end()) {
-            ADD_FAILURE() << "Missing key in map: " << key;
+            ADD_FAILURE() << "Missing key: " << key;
             throw std::runtime_error("Key not found: " + key);
         }
         return it->second;
@@ -44,86 +41,198 @@ class ParseTest : public BaseParseTest  {
         }
         return value.asList();
     }
-
-    static std::pair<int64_t, int64_t> parseRangePair(const Value& rangeValue) {
-        const auto& rangeList = requireList(rangeValue);
-        if (rangeList.size() != 2 || !rangeList[0].isInt() || !rangeList[1].isInt()) {
-            ADD_FAILURE() << "Range must contain exactly two integer elements.";
-            throw std::runtime_error("Invalid range format");
-        }
-        return {rangeList[0].asInt(), rangeList[1].asInt()};
-    }
-
 };
 
-// Test constants section
+// === CONSTANTS SECTION ===
 TEST_F(ParseTest, WeaponsParsed) {
-    sg::List weapons = spec.constants.at("weapons").asList();
-    EXPECT_EQ(weapons.size(), 3);
+    const List& weapons = requireList(getRequiredValue(spec.constants, "weapons"));
+    ASSERT_EQ(weapons.size(), 3u) << "Expected 3 weapons defined";
 
-    sg::Map rock = weapons[0].asMap();
-    EXPECT_EQ(rock.at("name").asString(), "Rock");
-    EXPECT_EQ(rock.at("beats").asString(), "Scissors");
+    struct ExpectedWeapon { std::string name; std::string beats; };
+    std::vector<ExpectedWeapon> expected = {
+        {"Rock", "Scissors"},
+        {"Paper", "Rock"},
+        {"Scissors", "Paper"},
+    };
 
-    sg::Map paper = weapons[1].asMap();
-    EXPECT_EQ(paper.at("name").asString(), "Paper");
-    EXPECT_EQ(paper.at("beats").asString(), "Rock");
-
-    sg::Map scissors = weapons[2].asMap();
-    EXPECT_EQ(scissors.at("name").asString(), "Scissors");
-    EXPECT_EQ(scissors.at("beats").asString(), "Paper");
+    for (size_t i = 0; i < expected.size(); ++i) {
+        const Map& weapon = requireMap(weapons[i]);
+        EXPECT_EQ(getRequiredValue(weapon, "name").asString(), expected[i].name);
+        EXPECT_EQ(getRequiredValue(weapon, "beats").asString(), expected[i].beats);
+    }
 }
 
-// Test winner variables section
-TEST_F(ParseTest, WinnersVariableParsed) {
-    EXPECT_TRUE(spec.variables.contains("winners"));
-    EXPECT_TRUE(spec.variables.at("winners").asList().empty());
-}
-
-// Test per-player section
-TEST_F(ParseTest, PerPlayerParsed) {
-    ASSERT_TRUE(spec.perPlayer.contains("wins"));
-}
-
-// Test per-audience section
-TEST_F(ParseTest, PerAudienceParsed) {
-    EXPECT_TRUE(spec.perAudience.empty());
-}
-
-
-TEST_F(ParseTest, ConstantsAndVariables) {
-    ASSERT_TRUE(spec.constants.contains("weapons"));
-    EXPECT_TRUE(!spec.constants["weapons"].asList().empty());
-
+// Verify winners variable is correctly initialized
+TEST_F(ParseTest, WinnersVariableInitialization) {
     ASSERT_TRUE(spec.variables.contains("winners"));
-    EXPECT_TRUE(spec.variables["winners"].asList().empty());
+    auto winners = spec.variables.at("winners").asList();
+
+    EXPECT_TRUE(winners.empty());
+    EXPECT_TRUE(spec.variables.at("winners").isList());
 }
 
-// Type Checks
+// Validate that all constants are properly parsed and of correct types
+TEST_F(ParseTest, ConstantsStructureValidation) {
+    ASSERT_TRUE(spec.constants.contains("weapons"));
+    auto weapons = spec.constants.at("weapons").asList();
 
-TEST_F(ParseTest, PerPlayerTypeCheck) {
+    // Ensure every weapon has required fields and types
+    for (auto &w : weapons) {
+        auto weapon = w.asMap();
+        ASSERT_TRUE(weapon.contains("name"));
+        ASSERT_TRUE(weapon.contains("beats"));
+
+        EXPECT_TRUE(weapon.at("name").isString());
+        EXPECT_TRUE(weapon.at("beats").isString());
+
+        auto name = weapon.at("name").asString();
+        auto beats = weapon.at("beats").asString();
+
+        EXPECT_FALSE(name.empty());
+        EXPECT_FALSE(beats.empty());
+    }
+}
+
+// Ensure weapon relationships are consistent (no weapon beats itself)
+TEST_F(ParseTest, WeaponsNoSelfBeat) {
+    auto weapons = spec.constants.at("weapons").asList();
+    for (auto &w : weapons) {
+        auto weapon = w.asMap();
+        auto name = weapon.at("name").asString();
+        auto beats = weapon.at("beats").asString();
+        EXPECT_NE(name, beats) << "Weapon '" << name << "' should not beat itself.";
+    }
+}
+
+// Ensure all "beats" values refer to valid weapons
+TEST_F(ParseTest, WeaponsBeatReferenceValid) {
+    auto weapons = spec.constants.at("weapons").asList();
+
+    std::set<std::string> weaponNames;
+    for (auto &w : weapons) {
+        weaponNames.insert(w.asMap().at("name").asString());
+    }
+
+    for (auto &w : weapons) {
+        auto beats = w.asMap().at("beats").asString();
+        EXPECT_TRUE(weaponNames.count(beats)) 
+            << "Weapon beats invalid target: " << beats;
+    }
+}
+
+// === VARIABLES SECTION ===
+TEST_F(ParseTest, WinnersVariableParsed) {
+    const Value& winnersValue = getRequiredValue(spec.variables, "winners");
+    const List& winners = requireList(winnersValue);
+    EXPECT_TRUE(winners.empty()) << "'winners' list should start empty";
+}
+
+// === PER-PLAYER SECTION ===
+TEST_F(ParseTest, PerPlayerParsed) {
+    ASSERT_TRUE(spec.perPlayer.contains("wins")) << "Missing per-player 'wins' variable";
+
+    const Value& winsValue = spec.perPlayer.at("wins");
+    EXPECT_TRUE(winsValue.isInt()) << "'wins' should be integer type";
+    EXPECT_EQ(winsValue.asInt(), 0) << "'wins' should initialize to 0";
+}
+
+TEST_F(ParseTest, PerPlayerWinsStartsAtZero) {
+    ASSERT_TRUE(spec.perPlayer.contains("wins"));
     auto wins = spec.perPlayer.at("wins");
     EXPECT_TRUE(wins.isInt());
+    EXPECT_EQ(wins.asInt(), 0);
+}
+
+// === PER-AUDIENCE SECTION ===
+TEST_F(ParseTest, PerAudienceParsed) {
+    EXPECT_TRUE(spec.perAudience.empty()) << "Expected empty per-audience section";
+}
+
+// Ensure per-audience is indeed empty and no unrecognized keys exist
+TEST_F(ParseTest, PerAudienceEmpty) {
+    EXPECT_TRUE(spec.perAudience.empty())
+        << "Per-audience section should start empty.";
+}
+
+// === CROSS-SECTION CONSISTENCY ===
+TEST_F(ParseTest, ConstantsAndVariables) {
+    const List& weapons = requireList(getRequiredValue(spec.constants, "weapons"));
+    EXPECT_FALSE(weapons.empty()) << "'weapons' list should not be empty";
+
+    const List& winners = requireList(getRequiredValue(spec.variables, "winners"));
+    EXPECT_TRUE(winners.empty()) << "'winners' list should start empty";
+}
+
+// === TYPE CHECKS ===
+TEST_F(ParseTest, PerPlayerTypeCheck) {
+    ASSERT_TRUE(spec.perPlayer.contains("wins"));
+    EXPECT_TRUE(spec.perPlayer.at("wins").isInt());
 }
 
 TEST_F(ParseTest, VariablesTypeCheck) {
-    auto winners = spec.variables.at("winners");
-    EXPECT_TRUE(winners.isList());
+    ASSERT_TRUE(spec.variables.contains("winners"));
+    EXPECT_TRUE(spec.variables.at("winners").isList());
 }
 
-// ============================================================================
-// Constants
-// ============================================================================
+// === ROBUSTNESS / EDGE CASES ===
+TEST_F(ParseTest, HandlesMissingKeysGracefully) {
+    EXPECT_EQ(spec.constants.count("nonexistent"), 0);
+    EXPECT_EQ(spec.variables.count("fake"), 0);
+    EXPECT_EQ(spec.perPlayer.count("ghost"), 0);
+}
 
-// ============================================================================
-// Variables
-// ============================================================================
+TEST_F(ParseTest, WeaponsDataIntegrity) {
+    const List& weapons = requireList(getRequiredValue(spec.constants, "weapons"));
+    for (const auto& w : weapons) {
+        const Map& weapon = requireMap(w);
+        EXPECT_TRUE(weapon.contains("name")) << "Weapon missing 'name' key";
+        EXPECT_TRUE(weapon.contains("beats")) << "Weapon missing 'beats' key";
 
-// ============================================================================
-// Per-Player Variables
-// ============================================================================
+        const std::string& name = getRequiredValue(weapon, "name").asString();
+        const std::string& beats = getRequiredValue(weapon, "beats").asString();
+        EXPECT_FALSE(name.empty());
+        EXPECT_FALSE(beats.empty());
+    }
+}
 
+// Ensure "spec" is internally consistent
+TEST_F(ParseTest, SpecConsistency) {
+    ASSERT_TRUE(spec.constants.contains("weapons"));
+    ASSERT_TRUE(spec.variables.contains("winners"));
+    ASSERT_TRUE(spec.perPlayer.contains("wins"));
 
-// Maybe invalid data checks can be added?
+    auto weapons = spec.constants.at("weapons").asList();
+    auto wins = spec.perPlayer.at("wins");
+
+    auto winnersValue = spec.variables.at("winners");
+   
+    EXPECT_TRUE(winnersValue.isList()); 
+                   
+    auto winnersList = winnersValue.asList();    
+        
+    EXPECT_TRUE(winnersList.empty());                  
+    EXPECT_TRUE(wins.isInt());
+    EXPECT_TRUE(!weapons.empty());
+}
+
+TEST_F(ParseTest, StructureSizes) {
+    EXPECT_EQ(spec.constants.size(), 1) << "Should have exactly one constant section.";
+    EXPECT_EQ(spec.variables.size(), 1) << "Should have exactly one variable section.";
+    EXPECT_EQ(spec.perPlayer.size(), 1) << "Should have exactly one per-player section.";
+    EXPECT_EQ(spec.perAudience.size(), 0) << "Per-audience section should be empty.";
+}
+
+TEST_F(ParseTest, SpecNoUnexpectedKeys) {
+    for (const auto& [key, _] : spec.constants) {
+        EXPECT_EQ(key, "weapons") << "Unexpected key in constants: " << key;
+    }
+    for (const auto& [key, _] : spec.variables) {
+        EXPECT_EQ(key, "winners") << "Unexpected key in variables: " << key;
+    }
+    for (const auto& [key, _] : spec.perPlayer) {
+        EXPECT_EQ(key, "wins") << "Unexpected key in per-player: " << key;
+    }
+    EXPECT_TRUE(spec.perAudience.empty()) << "Per-audience should have no keys.";
+}
 
 }  // namespace sg
