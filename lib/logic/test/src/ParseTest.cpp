@@ -20,6 +20,40 @@ class ParseTest : public BaseParseTest  {
         loadAndParseGameFile("/workspaces/373-25-okroshka/games/rock-paper-scissors.game");
     }
 
+    static const Value& getRequiredValue(const Map& valueMap, const std::string& key) {
+        auto it = valueMap.find(key);
+        if (it == valueMap.end()) {
+            ADD_FAILURE() << "Missing key in map: " << key;
+            throw std::runtime_error("Key not found: " + key);
+        }
+        return it->second;
+    }
+
+    static const Map& requireMap(const Value& value) {
+        if (!value.isMap()) {
+            ADD_FAILURE() << "Expected Map, got: " << value.getType();
+            throw std::runtime_error("Type mismatch: expected Map");
+        }
+        return value.asMap();
+    }
+
+    static const List& requireList(const Value& value) {
+        if (!value.isList()) {
+            ADD_FAILURE() << "Expected List, got: " << value.getType();
+            throw std::runtime_error("Type mismatch: expected List");
+        }
+        return value.asList();
+    }
+
+    static std::pair<int64_t, int64_t> parseRangePair(const Value& rangeValue) {
+        const auto& rangeList = requireList(rangeValue);
+        if (rangeList.size() != 2 || !rangeList[0].isInt() || !rangeList[1].isInt()) {
+            ADD_FAILURE() << "Range must contain exactly two integer elements.";
+            throw std::runtime_error("Invalid range format");
+        }
+        return {rangeList[0].asInt(), rangeList[1].asInt()};
+    }
+
 };
 
 // Test constants section
@@ -76,6 +110,19 @@ TEST_F(ParseTest, VariablesTypeCheck) {
     auto winners = spec.variables.at("winners");
     EXPECT_TRUE(winners.isList());
 }
+
+// ============================================================================
+// Constants
+// ============================================================================
+
+// ============================================================================
+// Variables
+// ============================================================================
+
+// ============================================================================
+// Per-Player Variables
+// ============================================================================
+
 
 // Maybe invalid data checks can be added?
 
