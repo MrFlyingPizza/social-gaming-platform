@@ -9,6 +9,7 @@
 #include "Rules.h"
 #include "Spec.h"
 #include "RuleStack.h"
+#include "ScopeStack.h"
 
 namespace game
 {
@@ -33,5 +34,8 @@ namespace game
             sg::GameSpec gameSpec;
             rule::RuleStack rules;
             std::string gameFile;
+
+            // New, holds upper-most scope
+            scope_stack::ScopeStack globalScope;
     };
 }

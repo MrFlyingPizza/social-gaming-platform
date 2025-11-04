@@ -21,7 +21,8 @@ namespace game {
 // Game calls on parseSpec to do all the parsing and initializes the host. In the future I think we
 // will need to pass the queue to parsespec so it can communicate with game to do things like add
 // variables to each player or audience member, end game, etc.
-Game::Game(const size_t& ID, const sg::Value& name, const std::string gameFile) : hostName(name.asString()), gameID(ID), gameFile(gameFile){
+Game::Game(const size_t& ID, const sg::Value& name, const std::string gameFile)
+     : hostName(name.asString()), gameID(ID), gameFile(gameFile), globalScope(*this) {
     sg::Map playerMap;
     assert(name.isString());
     player::Player host(name, std::move(playerMap));
