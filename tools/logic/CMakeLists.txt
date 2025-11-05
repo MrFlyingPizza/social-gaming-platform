@@ -17,7 +17,7 @@ add_executable(sg_parser_demo
 
 # Link against the sg_parser target defined in lib/logic and the print helpers
 if (TARGET sg_parser)
-  target_link_libraries(sg_parser_demo PRIVATE print_helpers sg_parser)
+  target_link_libraries(sg_parser_demo PUBLIC print_helpers sg_parser)
 else()
   message(FATAL_ERROR "sg_parser target not found. Build lib/logic first or add_subdirectory(lib/logic) so the target exists.")
 endif()
