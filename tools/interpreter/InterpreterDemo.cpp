@@ -35,22 +35,3 @@ int main(int argc, char** argv) {
     interp.run();
     return 0;
 }
-
-// int main(int argc, char** argv) {
-//     if (argc < 2) {
-//         std::cerr << "Usage: sg_interpreter_demo <path-to-.game>\n";
-//         return 1;
-//     }
-
-//     const std::string src = slurp(argv[1]);
-//     sg::GameSpec spec;
-//     sg::Parser(src, spec).parse();
-
-//     printers::printAllParse(spec);
-
-//     std::cout << "\n=== Interpreter (stub) ===\n";
-//     interpreter::Interpreter interp(spec, std::cout);
-//     interp.load();
-//     interp.run();
-//     return 0;
-// }
