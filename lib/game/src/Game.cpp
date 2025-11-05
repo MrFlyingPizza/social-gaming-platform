@@ -25,8 +25,9 @@ Game::Game(const size_t& ID, const sg::Value& name, const std::string gameFile)
      : hostName(name.asString()), gameID(ID), gameFile(gameFile), globalScope(*this) {
     sg::Map playerMap;
     assert(name.isString());
-    player::Player host(name, std::move(playerMap));
-    players.insert({name.asString(), host});
+    //store host name so game can immediately ended if they leave
+    hostName = name.asString();
+    players.insert({name.asString(), sg::Value(std::move(playerMap))});
     const std::string src = slurp(gameFile);
     sg::Parser(src, gameSpec).parse();
 }
@@ -34,8 +35,7 @@ Game::Game(const size_t& ID, const sg::Value& name, const std::string gameFile)
 void Game::addPlayer(const sg::Value& playerName) {
     sg::Map playerMap;
     assert(playerName.isString());
-    player::Player newPlayer = player::Player(playerName, std::move(playerMap));
-    players.insert({playerName.asString(), newPlayer});
+    players.insert({playerName.asString(), sg::Value(std::move(playerMap))});
 }
 // player leaves
 void Game::removePlayer(const std::string& name) {
@@ -57,7 +57,7 @@ void Game::startGame(){
     //assign per player variables
     for(auto& [playerName, player]: players){
         for(auto& [key, val]: gameSpec.perPlayer){
-            player.addPlayerValue(key,val);
+            player.asMap().insert({key,val});
         }
     }
 
@@ -82,7 +82,7 @@ void Game::step(){
             if constexpr (std::is_same_v<T, std::monostate>) {
                 std::cerr << "Stepping over invalid rule!\n";
             } else {
-                rulePtr.run(*this);
+                rulePtr.run(*this, this->evaluator);
             }
         }, currentRule);
     }
@@ -96,7 +96,7 @@ void Game::step(){
 // I moved this part into Scope class since it now holds the global scope
 // I will leave it here for now since we might want to discuss how to best structure this
 // and so we don't break anything yet.
-void Game::addRules(std::vector<sg::Rule>& newRules){
+void Game::addRules(std::vector<sg::Rule>& newRules, std::unordered_map<std::string, std::queue<sg::Value>> context){
     std::vector<rule::AllRules> translatedRules;
     translatedRules.reserve(newRules.size());
     for (auto& rule: newRules){
@@ -117,4 +117,17 @@ void Game::addMessage(std::string msg){
 
 sg::GameSpec& Game::getSpec() { return gameSpec; }
 
+sg::Map Game::getPlayerMap() const{
+    return players;
+};
+sg::Map Game::getConfigMap() const{
+    return gameSpec.config.setup;
+};
+
+sg::Map Game::getFlattenedMap() const{
+    sg::Map flattenedMap;
+    flattenedMap.insert({"variables", sg::Value(gameSpec.variables)});
+    flattenedMap.insert({"constants", sg::Value(gameSpec.constants)});
+    return flattenedMap;
+};
 }  // namespace game

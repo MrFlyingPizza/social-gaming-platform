@@ -2,7 +2,6 @@
 #include "Value.h"
 #include <cstdint>
 #include <cassert>
-#include "Player.h"
 #include <cstdint>
 #include <queue>
 #include <stack>
@@ -10,7 +9,6 @@
 #include "Spec.h"
 #include "RuleStack.h"
 #include "Scope.h"
-
 namespace game
 {
     class Game
@@ -22,12 +20,16 @@ namespace game
             void endGame();
             void startGame();
             void step();
-            void addRules(std::vector<sg::Rule>& newRules);
+            void addRules(std::vector<sg::Rule>& newRules, std::unordered_map<std::string, std::queue<sg::Value>> context);
             void addMessage(std::string msg);
+            sg::Map getPlayerMap() const;
+            sg::Map getConfigMap() const;
+            //variable and constants flattened since they are the only maps that need to be searched for the map name
+            sg::Map getFlattenedMap() const;
             sg::GameSpec& getSpec();
             bool running;
         private:
-            std::unordered_map<std::string, player::Player> players;
+            sg::Map players;
             //store host name in case its useful in the future (maybe when game is abandoned, so we know to exit game?).
             std::string hostName;
             size_t gameID;
@@ -38,5 +40,6 @@ namespace game
 
             // New, holds upper-most scope
             scope::Scope globalScope;
+            rule::Evaluator evaluator;
     };
 }
