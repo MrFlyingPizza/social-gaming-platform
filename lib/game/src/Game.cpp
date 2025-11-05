@@ -21,7 +21,8 @@ namespace game {
 // Game calls on parseSpec to do all the parsing and initializes the host. In the future I think we
 // will need to pass the queue to parsespec so it can communicate with game to do things like add
 // variables to each player or audience member, end game, etc.
-Game::Game(const size_t& ID, const sg::Value& name, const std::string gameFile) : hostName(name.asString()), gameID(ID), gameFile(gameFile){
+Game::Game(const size_t& ID, const sg::Value& name, const std::string gameFile)
+     : hostName(name.asString()), gameID(ID), gameFile(gameFile), globalScope(*this) {
     sg::Map playerMap;
     assert(name.isString());
     //store host name so game can immediately ended if they leave
@@ -59,6 +60,9 @@ void Game::startGame(){
             player.asMap().insert({key,val});
         }
     }
+
+    // Moved initialization of ruleStack within global scope to Scope class
+    globalScope.initializeGlobalScope();
     for (auto it = gameSpec.rules.begin(); it != gameSpec.rules.end(); ++it) {
         rule::AllRules currentRule = rule::TranslateRules(*it);
         rules.pushBack(std::move(currentRule));
@@ -67,6 +71,8 @@ void Game::startGame(){
     running = true;
 }
 
+
+// Also moved this into Scope class since it now holds rulesStack
 void Game::step(){
     //run game
     if (!rules.empty()){
@@ -86,6 +92,10 @@ void Game::step(){
     }
 }
 
+
+// I moved this part into Scope class since it now holds the global scope
+// I will leave it here for now since we might want to discuss how to best structure this
+// and so we don't break anything yet.
 void Game::addRules(std::vector<sg::Rule>& newRules, std::unordered_map<std::string, std::queue<sg::Value>> context){
     std::vector<rule::AllRules> translatedRules;
     translatedRules.reserve(newRules.size());
@@ -104,6 +114,9 @@ void Game::addRules(std::vector<sg::Rule>& newRules, std::unordered_map<std::str
 void Game::addMessage(std::string msg){
     outbound.push(msg);
 }
+
+sg::GameSpec& Game::getSpec() { return gameSpec; }
+
 sg::Map Game::getPlayerMap() const{
     return players;
 };

@@ -8,6 +8,7 @@
 #include "Rules.h"
 #include "Spec.h"
 #include "RuleStack.h"
+#include "Scope.h"
 namespace game
 {
     class Game
@@ -25,6 +26,7 @@ namespace game
             sg::Map getConfigMap() const;
             //variable and constants flattened since they are the only maps that need to be searched for the map name
             sg::Map getFlattenedMap() const;
+            sg::GameSpec& getSpec();
             bool running;
         private:
             sg::Map players;
@@ -35,6 +37,9 @@ namespace game
             sg::GameSpec gameSpec;
             rule::RuleStack rules;
             std::string gameFile;
+
+            // New, holds upper-most scope
+            scope::Scope globalScope;
             rule::Evaluator evaluator;
     };
 }
