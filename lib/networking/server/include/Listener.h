@@ -1,7 +1,11 @@
+#ifndef NETWORKING_LISTENER_H
+#define NETWORKING_LISTENER_H
+
 #include <boost/asio/strand.hpp>
 #include <boost/beast/core.hpp>
 #include <boost/beast/websocket.hpp>
 #include <memory>
+#include <string>
 
 namespace beast = boost::beast;
 namespace net = boost::asio;
@@ -25,12 +29,16 @@ class ListenerError : public std::runtime_error {
 class Listener : public std::enable_shared_from_this<Listener> {
     net::io_context& ioc;
     ip::tcp::acceptor acceptor;
+    const std::string& htmlContent_;
 
   public:
     /**
      * Binds and starts listening from the given endpoint in the given io context.
+     * @param ioc The I/O context to use
+     * @param endpoint The endpoint to bind to
+     * @param htmlContent Reference to HTML content to serve
      */
-    Listener(net::io_context&, ip::tcp::endpoint);
+    Listener(net::io_context& ioc, ip::tcp::endpoint endpoint, const std::string& htmlContent);
     /**
      * Start handling connections.
      */
@@ -46,3 +54,5 @@ class Listener : public std::enable_shared_from_this<Listener> {
 };
 
 }  // namespace networking
+
+#endif  // NETWORKING_LISTENER_H

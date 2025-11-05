@@ -2,6 +2,7 @@
 
 #include <iostream>
 
+#include "HttpSession.h"
 #include "Session.h"
 
 namespace networking {
@@ -10,7 +11,8 @@ ListenerError::ListenerError(const boost::system::error_code& ec, const std::str
 
 ListenerError::ListenerError(const std::string& reason) : runtime_error(reason) {}
 
-Listener::Listener(net::io_context& ioc, ip::tcp::endpoint endpoint) : ioc(ioc), acceptor(ioc) {
+Listener::Listener(net::io_context& ioc, ip::tcp::endpoint endpoint, const std::string& htmlContent)
+    : ioc(ioc), acceptor(ioc), htmlContent_(htmlContent) {
     boost::system::error_code ec;
     acceptor.open(endpoint.protocol(), ec);
     if (ec) {
@@ -50,7 +52,9 @@ void Listener::onAccept(boost::system::error_code ec, ip::tcp::socket socket) {
     if (ec) {
         throw ListenerError(ec, "on accept");
     }
-    std::make_shared<Session>(std::move(socket))->start();
+
+    // Create HttpSession which will route to WebSocket or HTML serving
+    std::make_shared<HttpSession>(std::move(socket), htmlContent_)->run();
 
     doAccept();
 }
