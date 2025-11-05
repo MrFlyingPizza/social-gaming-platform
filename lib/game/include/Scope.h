@@ -16,7 +16,7 @@ namespace scope
     {
         public:
             Scope(game::Game& game);
-            void initializeGlobalScope();
+            static Scope initializeGlobalScope(game::Game& game);
             void step();                                // execute the next rule in the current scope
             void addNestedScope(const std::string& scopeName);
             void removeNestedScope(const std::string& scopeName);

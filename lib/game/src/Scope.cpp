@@ -18,11 +18,16 @@ namespace scope {
 Scope::Scope(game::Game& game)
     : gameRef(game) {}
 
-void Scope::initializeGlobalScope() {
-    for (auto it = gameRef.getSpec().rules.begin(); it != gameRef.getSpec().rules.end(); ++it) {
-        rule::AllRules currentRule = rule::TranslateRules(*it);
-        rules.pushBack(std::move(currentRule));
+Scope Scope::initializeGlobalScope(game::Game& game) {
+    Scope globalScope(game);
+
+    auto& spec = game.getSpec();
+    for (auto& rule : spec.rules) {
+        rule::AllRules currentRule = rule::TranslateRules(rule);
+        globalScope.rules.pushBack(std::move(currentRule));
     }
+
+    return globalScope;
 }
 
 void Scope::step() {
