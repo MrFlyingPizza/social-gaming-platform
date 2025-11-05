@@ -9,6 +9,7 @@
 #include "Rules.h"
 #include "Spec.h"
 #include "RuleStack.h"
+#include "Scope.h"
 
 namespace game
 {
@@ -23,6 +24,7 @@ namespace game
             void step();
             void addRules(std::vector<sg::Rule>& newRules);
             void addMessage(std::string msg);
+            sg::GameSpec& getSpec();
             bool running;
         private:
             std::unordered_map<std::string, player::Player> players;
@@ -33,5 +35,8 @@ namespace game
             sg::GameSpec gameSpec;
             rule::RuleStack rules;
             std::string gameFile;
+
+            // New, holds upper-most scope
+            scope::Scope globalScope;
     };
 }
