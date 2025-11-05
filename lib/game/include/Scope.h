@@ -10,18 +10,20 @@
 #include "Spec.h"
 #include "RuleStack.h"
 
-namespace scope_stack
+namespace scope
 {
-    class ScopeStack
+    class Scope
     {
         public:
-            ScopeStack(const game::Game& game);
+            Scope(game::Game& game);
+            void initializeGlobalScope();
             void step();                                // execute the next rule in the current scope
-            void pushScope(const sg::Map& newScope);
-            void popScope();
+            void addNestedScope(const std::string& scopeName);
+            void removeNestedScope(const std::string& scopeName);
+            void addRules(std::vector<sg::Rule>& newRules);
         private:
             game::Game& gameRef;                                            // reference to the main game object    
             rule::RuleStack rules;                                          // stack of rules to be executed
-            std::unordered_map<std::string, ScopeStack> nestedScopes;       // map of nested scopes for parallel for
+            std::unordered_map<std::string, Scope> nestedScopes;       // map of nested scopes for parallel for
     };
 }

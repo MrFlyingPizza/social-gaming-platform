@@ -60,6 +60,9 @@ void Game::startGame(){
             player.addPlayerValue(key,val);
         }
     }
+
+    // Moved initialization of ruleStack within global scope to Scope class
+    globalScope.initializeGlobalScope();
     for (auto it = gameSpec.rules.begin(); it != gameSpec.rules.end(); ++it) {
         rule::AllRules currentRule = rule::TranslateRules(*it);
         rules.pushBack(std::move(currentRule));
@@ -68,6 +71,8 @@ void Game::startGame(){
     running = true;
 }
 
+
+// Also moved this into Scope class since it now holds rulesStack
 void Game::step(){
     //run game
     if (!rules.empty()){
@@ -87,6 +92,10 @@ void Game::step(){
     }
 }
 
+
+// I moved this part into Scope class since it now holds the global scope
+// I will leave it here for now since we might want to discuss how to best structure this
+// and so we don't break anything yet.
 void Game::addRules(std::vector<sg::Rule>& newRules){
     std::vector<rule::AllRules> translatedRules;
     translatedRules.reserve(newRules.size());
@@ -105,4 +114,7 @@ void Game::addRules(std::vector<sg::Rule>& newRules){
 void Game::addMessage(std::string msg){
     outbound.push(msg);
 }
+
+sg::GameSpec& Game::getSpec() { return gameSpec; }
+
 }  // namespace game
