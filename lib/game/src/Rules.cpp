@@ -24,10 +24,12 @@ namespace rule {
         //just for proof of concept, will be changed later once TranslateRules is more completed
         int maxRounds = 2;
         gameState.addRules(statementList, context);
-        if (list == "configuration.rounds.upfrom(1)"){
-            for (int i = 1; i < maxRounds; i++){
-                gameState.addRules(statementList, context);
-            }
+        /*
+        this part still needs to be refactored, but currently just showing roughly what the idea is. we'd be able to dynamically determine what the expression is
+        */
+        while(!result.empty()){
+            auto current = result.front();
+            result.pop();
         }
     };
     ParallelForRule::ParallelForRule(std::string variableName, std::string listName, std::vector<sg::Rule> rules, std::unordered_map<std::string, std::queue<sg::Value>> context){
