@@ -6,6 +6,10 @@
 
 // Include specific message classes
 #include "BroadcastMessage.h"
+#include "ScoreMessage.h"
+#include "ChoicePrompt.h"
+#include "TextPrompt.h"
+#include "RangePrompt.h"
 
 using json = nlohmann::json;
 
@@ -129,16 +133,12 @@ BroadcastMessage GenericMessage::toBroadcastMessage() const {
 
 ScoreMessage GenericMessage::toScoreMessage() const {
     CHECK_MESSAGE_TYPE(SCORE, toScoreMessage);
-    // Implement later when ScoreMessage class exists
-    // return ScoreMessage::fromJson(rawJson_);
-    throw std::runtime_error("ScoreMessage not yet implemented");
+    return ScoreMessage::fromJson(rawJson_);
 }
 
 ChoicePrompt GenericMessage::toChoicePrompt() const {
     CHECK_MESSAGE_TYPE(CHOICE_PROMPT, toChoicePrompt);
-    // Implement later when ChoicePrompt class exists
-    // return ChoicePrompt::fromJson(rawJson_);
-    throw std::runtime_error("ChoicePrompt not yet implemented");
+    return ChoicePrompt::fromJson(rawJson_);
 }
 
 ChoiceInput GenericMessage::toChoiceInput() const {
@@ -150,9 +150,7 @@ ChoiceInput GenericMessage::toChoiceInput() const {
 
 TextPrompt GenericMessage::toTextPrompt() const {
     CHECK_MESSAGE_TYPE(TEXT_PROMPT, toTextPrompt);
-    // Implement later when TextPrompt class exists
-    // return TextPrompt::fromJson(rawJson_);
-    throw std::runtime_error("TextPrompt not yet implemented");
+    return TextPrompt::fromJson(rawJson_);
 }
 
 TextInput GenericMessage::toTextInput() const {
@@ -164,9 +162,7 @@ TextInput GenericMessage::toTextInput() const {
 
 RangePrompt GenericMessage::toRangePrompt() const {
     CHECK_MESSAGE_TYPE(RANGE_PROMPT, toRangePrompt);
-    // Implement later when RangePrompt class exists
-    // return RangePrompt::fromJson(rawJson_);
-    throw std::runtime_error("RangePrompt not yet implemented");
+    return RangePrompt::fromJson(rawJson_);
 }
 
 RangeInput GenericMessage::toRangeInput() const {
