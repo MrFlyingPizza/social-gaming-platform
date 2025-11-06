@@ -73,11 +73,6 @@ class GenericMessage : public Message {
     }
 
     /**
-     * Get the MessageSender enum value (implements Message interface)
-     */
-    MessageSender getSender() const override { return sender_; }
-
-    /**
      * Returns the original JSON string (implements Message interface)
      */
     std::string toJson() const override {
@@ -112,11 +107,10 @@ class GenericMessage : public Message {
     /**
      * Private constructor that uses fromJson() to create instances
      */
-    GenericMessage(MessageType type, MessageSender sender, std::string rawJson)
-        : type_(type), sender_(sender), rawJson_(std::move(rawJson)) {}
-    
+    GenericMessage(MessageType type, std::string rawJson)
+        : type_(type), rawJson_(std::move(rawJson)) {}
+
     MessageType type_;
-    MessageSender sender_;
     std::string rawJson_;
 };
 

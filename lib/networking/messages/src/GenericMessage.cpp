@@ -102,13 +102,10 @@ GenericMessage GenericMessage::fromJson(std::string_view jsonStr) {
         throw MessageParseException("Unknown or invalid message type");
     }
     
-    // Check for required "sender" field, using the MessageParser helper
-    MessageSender sender = MessageParser::parseSender(j);
-
     // Store the original JSON string
     std::string rawJson(jsonStr);
     
-    return GenericMessage(type, sender, std::move(rawJson));
+    return GenericMessage(type, std::move(rawJson));
 }
 
 // Macro for type checking

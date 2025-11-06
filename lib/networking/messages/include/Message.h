@@ -52,10 +52,6 @@ class Message {
      */
     virtual MessageType getType() const = 0;
 
-    /**
-     * Gets the MessageSender of the object
-     */
-    virtual MessageSender getSender() const = 0;
 };
 
 /**
@@ -67,16 +63,6 @@ std::string messageTypeToString(MessageType type);
  * Function that takes in a string and converts it into an enum MessageType
  */
 MessageType stringToMessageType(const std::string& str);
-
-/**
- * Function that converts a MessageSender enum into its string representation
- */
-std::string messageSenderToString(MessageSender sender);
-
-/**
- * Function that takes in a string and converts it into an enum MessageSender
- */
-MessageSender stringToMessageSender(const std::string& str);
 
 }  // namespace networking
 
