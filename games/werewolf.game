@@ -207,27 +207,34 @@ rules {
               }
             }
 
-            sort players by votes;
-            reverse players;
+          sort players by votes;
+          reverse players;
 
-            topVotes <- players.elements[0].votes;
+          lynchTarget <- "";
+          topVotes <- 0;
 
-            match topVotes > 0 {
+          for player in players {
+            match lynchTarget = "" {
               true => {
-                lynchTarget <- players.elements[0].name;
-                players.elements[0].alive <- false;
+                topVotes <- player.votes;
+                lynchTarget <- player.name;
+                player.alive <- false;
+              }
+            }
+          }
 
-                for player in players {
-                  match player.name = lynchTarget {
-                    true => {
-                      message all "{lynchTarget} was eliminated! They were a {player.role}.";
-                    }
+          match topVotes > 0 {
+            true => {
+              for player in players {
+                match player.name = lynchTarget {
+                  true => {
+                    message all "{lynchTarget} was eliminated! They were a {player.role}.";
                   }
                 }
               }
-              false => {
-                message all "No consensus. No one eliminated.";
-              }
+            }
+            false => {
+              message all "No consensus. No one eliminated.";
             }
           }
         }
