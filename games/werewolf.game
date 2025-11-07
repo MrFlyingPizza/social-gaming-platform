@@ -1,0 +1,249 @@
+configuration {
+  name: "Werewolf"
+  player range: (4, 100)
+  audience: false
+  setup: {}
+}
+
+constants {
+  roles: [
+    { name: "Werewolf", team: "Werewolves" },
+    { name: "Villager", team: "Village" }
+  ]
+  dayTimeLimit: 120
+  nightTimeLimit: 45
+}
+
+variables {
+  roleDeck: []
+  dayNumber: 0
+  gameNotOver: true
+  werewolfTarget: ""
+  lynchTarget: ""
+  timeExpired: false
+  werewolfCount: 0
+  topVotes: 0
+  topVoter: ""
+}
+
+per-player {
+  role: ""
+  team: ""
+  alive: true
+  votes: 0
+  votedFor: ""
+}
+
+per-audience {}
+
+rules {
+
+// All the indices are there because x <- y[z] does not work with how the tree-sitter works
+  message all "Welcome to Werewolf!";
+  werewolfCount <- players.size() / 4;
+
+  message all "There are {werewolfCount} werewolves among us!";
+
+  for i in werewolfCount.upfrom(1) {
+    extend roleDeck with [{ name: "Werewolf", team: "Werewolves" }];
+  }
+
+  while roleDeck.size() < players.size() {
+    extend roleDeck with [{ name: "Villager", team: "Village" }];
+  }
+
+  shuffle roleDeck;
+
+  playerIndex <- 0;
+  for player in players {
+    roleIndex <- 0;
+    for roleCard in roleDeck {
+      match playerIndex = roleIndex {
+        true => {
+          player.role <- roleCard.name;
+          player.team <- roleCard.team;
+          player.alive <- true;
+        }
+      }
+      roleIndex <- roleIndex + 1;
+    }
+    playerIndex <- playerIndex + 1;
+  }
+
+  for player in players {
+    message player "Your role: {player.role}";
+
+    match player.role {
+      "Werewolf" => {
+        message player "Other werewolves: {players.elements.collect(p, p.role = 'Werewolf' && p.name != player.name).elements.name}";
+      }
+    }
+  }
+
+  message all "The game begins!";
+
+  while gameNotOver {
+
+    werewolfTarget <- "";
+    timeExpired <- false;
+
+    for player in players {
+      player.votes <- 0;
+      player.votedFor <- "";
+    }
+
+    time for constants.nightTimeLimit at most in timeExpired {
+      message all "Werewolves, wake up and vote...";
+
+      parallel for player in players {
+        match player.alive && player.role = "Werewolf" {
+          true => {
+            input vote to player {
+              prompt: "Vote to kill:"
+              choices: players.elements.collect(p, p.alive && p.team = "Village").elements.name
+              target: player.votedFor
+              timeout: constants.nightTimeLimit
+            }
+          }
+        }
+      }
+    }
+
+    for player in players {
+      match player.alive && player.role = "Werewolf" && player.votedFor != "" {
+        true => {
+          for target in players {
+            match target.name = player.votedFor {
+              true => {
+                target.votes <- target.votes + 1;
+              }
+            }
+          }
+        }
+      }
+    }
+
+  sort players by votes;
+  reverse players;
+
+
+
+  for player in players {
+    match werewolfTarget = "" {
+      true => {
+        topVotes <- player.votes;
+        werewolfTarget <- player.name;
+        player.alive <- false;
+      }
+    }
+  }
+
+  match topVotes > 0 {
+    true => {
+      message all "{werewolfTarget} was killed by werewolves!";
+    }
+    false => {
+      message all "The werewolves did not reach consensus.";
+    }
+  }
+
+    dayNumber <- dayNumber + 1;
+    message all "=== DAY {dayNumber} - The village wakes up ===";
+    message all "Alive players: {players.elements.collect(p, p.alive).elements.name}";
+
+    match players.elements.collect(p, p.alive && p.team = "Werewolves").size() = 0 {
+      true => {
+        gameNotOver <- false;
+        message all "=== VILLAGE WINS! All werewolves eliminated! ===";
+      }
+      false => {
+        match players.elements.collect(p, p.alive && p.team = "Werewolves").size() >= players.elements.collect(p, p.alive && p.team = "Village").size() {
+          true => {
+            gameNotOver <- false;
+            message all "=== WEREWOLVES WIN! They control the village! ===";
+          }
+          false => {
+            message all "Discuss and vote to eliminate!";
+
+            timeExpired <- false;
+
+            time for constants.dayTimeLimit at most in timeExpired {
+              message all "Discussion time...";
+            }
+
+            message all "Time to vote!";
+
+            for player in players {
+              player.votes <- 0;
+              player.votedFor <- "";
+            }
+
+            time for 45 at most {
+              parallel for player in players {
+                match player.alive {
+                  true => {
+                    input vote to player {
+                      prompt: "Vote to eliminate:"
+                      choices: players.elements.collect(p, p.alive && p.name != player.name).elements.name
+                      target: player.votedFor
+                      timeout: 45
+                    }
+                  }
+                }
+              }
+            }
+
+            for player in players {
+              match player.alive && player.votedFor != "" {
+                true => {
+                  for target in players {
+                    match target.name = player.votedFor {
+                      true => {
+                        target.votes <- target.votes + 1;
+                      }
+                    }
+                  }
+                }
+              }
+            }
+
+          sort players by votes;
+          reverse players;
+
+          lynchTarget <- "";
+          topVotes <- 0;
+
+          for player in players {
+            match lynchTarget = "" {
+              true => {
+                topVotes <- player.votes;
+                lynchTarget <- player.name;
+                player.alive <- false;
+              }
+            }
+          }
+
+          match topVotes > 0 {
+            true => {
+              for player in players {
+                match player.name = lynchTarget {
+                  true => {
+                    message all "{lynchTarget} was eliminated! They were a {player.role}.";
+                  }
+                }
+              }
+            }
+            false => {
+              message all "No consensus. No one eliminated.";
+            }
+          }
+        }
+      }
+    }
+  }
+
+  message all "=== GAME OVER ===";
+  for player in players {
+    message all "{player.name}: {player.role} - {player.alive ? 'Survived' : 'Died'}";
+  }
+}
