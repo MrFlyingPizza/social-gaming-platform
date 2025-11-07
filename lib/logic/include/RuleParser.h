@@ -32,7 +32,6 @@ namespace sg {
 
         // List Operations
         void parseDeal();
-        void parseSort();
 
         // Assignment
         void parseAssignment();
