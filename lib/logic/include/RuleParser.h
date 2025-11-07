@@ -1,44 +1,44 @@
 #include "Parse.h"
+#include "Spec.h"
+#include <cpp-tree-sitter.h>
 
 namespace sg {
 
-class RuleParser {
-    /**
-     * The parser that owns the data and created this rule parser.
-     */
-    const Parser& parser;
-    /**
-     * Rule node
-     */
-    const ts::Node& node;
-    /**
-     * The result.
-     */
-    Rule& rule;
+    class RuleParser {
+    private:
+        const Parser& parser;
+        const ts::Node& node;
+        Rule& rule;
 
-    /**
-     * Takes the parser owns the data and generic functionality.
-     * And the node that represents the rule to parse.
-     * And the rule to parse into.
-     */
-    explicit RuleParser(const Parser&, const ts::Node&, Rule&) noexcept;
+    public:
+        RuleParser(const Parser& owner, const ts::Node& ruleNode, Rule& outRule) noexcept;
 
-    static std::vector<Rule> parseRuleBlock(const ts::Node&, const Parser& parser);
-    /**
-     * Parses the children of given node as expressions and add them to the rule.
-     */
-    void parseChildrenExpressions(const ts::Node& parent);
-    void parseFor(bool isParallel);
-    void parseInput();
-    bool parseVerb();
-    void parseMatch();
-    void parseAssignment();
+        void parse();
 
-    void parse();
+        static std::vector<Rule> parseRuleBlock(const ts::Node& blockNode, const Parser& parser);
 
-    RuleParser(RuleParser&) = delete;
+    private:
+        // Control Structures
+        void parseFor(bool isParallel);
+        void parseWhile();
+        void parseInParallel();
+        void parseMatch();
 
-    friend class Parser;
-};
+        // Timing
+        void parseTimer();
+
+        // Input
+        void parseInput();
+
+        // List Operations
+        void parseDeal();
+        void parseSort();
+
+        // Assignment
+        void parseAssignment();
+
+        bool parseVerb();
+        void parseChildrenExpressions(const ts::Node& node);
+    };
 
 }  // namespace sg

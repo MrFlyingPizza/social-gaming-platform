@@ -66,6 +66,78 @@ void RuleParser::parseFor(bool isParallel) {
         rule.body = parseRuleBlock(node.getNamedChild(node.getNumNamedChildren() - 1), parser);
 }
 
+// While loop Rule Parse
+void RuleParser::parseWhile() {
+    rule.kind = "while";
+
+    // Find condition expression (first named child should be the condition)
+    if (node.getNumNamedChildren() > 0) {
+        rule.attrs["condition"] = parser.parseExpression(node.getNamedChild(0));
+    }
+
+    // Body is the last named child
+    if (node.getNumNamedChildren() > 1) {
+        rule.body = parseRuleBlock(node.getNamedChild(node.getNumNamedChildren() - 1), parser);
+    }
+}
+
+// InParallel Rule Parse
+void RuleParser::parseInParallel() {
+    rule.kind = "in_parallel";
+
+    // Body is typically the only or last named child
+    if (node.getNumNamedChildren() > 0) {
+        rule.body = parseRuleBlock(node.getNamedChild(node.getNumNamedChildren() - 1), parser);
+    }
+}
+
+// Timer Rule Parse
+    void RuleParser::parseTimer() {
+    rule.kind = "timer";
+
+    // Look for duration expression, mode (at most/exactly), and variable
+    for (uint32_t i = 0; i < node.getNumChildren(); ++i) {
+        auto child = node.getChild(i);
+        std::string tok = parser.slice(child);
+
+        if (tok == "for" && i + 1 < node.getNumChildren()) {
+            // Skip "for", get the next named child for duration
+            for (uint32_t j = i + 1; j < node.getNumChildren(); ++j) {
+                auto next = node.getChild(j);
+                if (next.isNamed()) {
+                    rule.attrs["duration"] = parser.parseExpression(next);
+                    break;
+                }
+            }
+        } else if (tok == "at" && i + 1 < node.getNumChildren()) {
+            auto next = parser.slice(node.getChild(i + 1));
+            if (next == "most") {
+                rule.attrs["mode"] = Value{"at_most"};
+                ++i; // Skip past "most" since we've processed it
+            }
+        } else if (tok == "exactly") {
+            rule.attrs["mode"] = Value{"exactly"};
+        } else if (tok == "at most") {
+            // Handle case where "at most" is a single token
+            rule.attrs["mode"] = Value{"at_most"};
+        } else if (tok == "in" && i + 1 < node.getNumChildren()) {
+            // Skip "in", get the next named child for variable
+            for (uint32_t j = i + 1; j < node.getNumChildren(); ++j) {
+                auto next = node.getChild(j);
+                if (next.isNamed()) {
+                    rule.attrs["variable"] = parser.parseExpression(next);
+                    break;
+                }
+            }
+        }
+    }
+
+    // Body is the last named child
+    if (node.getNumNamedChildren() > 0) {
+        rule.body = parseRuleBlock(node.getNamedChild(node.getNumNamedChildren() - 1), parser);
+    }
+}
+
 // Input (choice/text/range/vote) Rule Parse
 void RuleParser::parseInput() {
     rule.kind = "input";
@@ -140,14 +212,14 @@ void RuleParser::parseChildrenExpressions(const ts::Node& node) {
 
 // Verbs (message, discard, extend, etc.) Rule Parse
 bool RuleParser::parseVerb() {
-    static const char* verbs[] = {"message", "discard", "extend",  "shuffle",
-                                  "sort",    "deal",    "reverse", "scores"};
+    static const char* verbs[] = {"message", "discard", "extend", "shuffle", "reverse", "scores"};
 
-    std::transform(rule.raw.begin(), rule.raw.end(), rule.raw.begin(),
+    std::string rawLower = rule.raw;
+    std::transform(rawLower.begin(), rawLower.end(), rawLower.begin(),
                    [](unsigned char c) { return std::tolower(c); });
 
     for (auto v : verbs) {
-        if (node.getType() == v || rule.raw.find(v) == 0) {
+        if (node.getType() == v || rawLower.find(v) == 0) {
             rule.kind = v;
             parseChildrenExpressions(node);
             return true;
@@ -162,6 +234,44 @@ bool RuleParser::parseVerb() {
         }
     }
     return false;
+}
+
+// Deal Rule Parse (special handling for structured syntax)
+void RuleParser::parseDeal() {
+    rule.kind = "deal";
+
+    // deal << integer >> to << player list >> from << list >>
+    for (uint32_t i = 0; i < node.getNumChildren(); ++i) {
+        auto child = node.getChild(i);
+        std::string tok = parser.slice(child);
+
+        if (tok == "deal" && i + 1 < node.getNumChildren()) {
+            // Amount to deal
+            rule.attrs["amount"] = parser.parseExpression(node.getChild(i + 1));
+        } else if (tok == "to" && i + 1 < node.getNumChildren()) {
+            // Player list
+            rule.attrs["players"] = parser.parseExpression(node.getChild(i + 1));
+        } else if (tok == "from" && i + 1 < node.getNumChildren()) {
+            // Source list
+            rule.attrs["source"] = parser.parseExpression(node.getChild(i + 1));
+        }
+    }
+}
+
+// Sort Rule Parse (special handling for optional "by" key)
+void RuleParser::parseSort() {
+    rule.kind = "sort";
+
+    for (uint32_t i = 0; i < node.getNumChildren(); ++i) {
+        auto child = node.getChild(i);
+        std::string tok = parser.slice(child);
+
+        if (tok == "sort" && i + 1 < node.getNumChildren()) {
+            rule.attrs["list"] = parser.parseExpression(node.getChild(i + 1));
+        } else if (tok == "by" && i + 1 < node.getNumChildren()) {
+            rule.attrs["key"] = parser.parseExpression(node.getChild(i + 1));
+        }
+    }
 }
 
 // Match / Case Rule Parse
@@ -253,31 +363,66 @@ void RuleParser::parseAssignment() {
 void RuleParser::parse() {
     rule.raw = parser.slice(node);
     std::string rawLower = rule.raw;
+    std::transform(rawLower.begin(), rawLower.end(), rawLower.begin(),
+                   [](unsigned char c) { return std::tolower(c); });
 
-    if (rawLower.find("parallel for") == 0) {
+    // Control Structures
+    if (node.getType() == "parallel_for" || rawLower.find("parallel for") == 0) {
         parseFor(true);
         return;
     }
 
-    if (rawLower.find("for ") == 0) {
+    if (node.getType() == "for" || rawLower.find("for ") == 0) {
         parseFor(false);
         return;
     }
 
-    if (rawLower.find("input ") == 0) {
-        parseInput();
+    if (node.getType() == "while" || rawLower.find("while ") == 0) {
+        parseWhile();
         return;
     }
 
-    if (parseVerb()) {
+    if (node.getType() == "in_parallel" || rawLower.find("in parallel") == 0) {
+        parseInParallel();
         return;
     }
 
-    if (rawLower.find("match ") == 0) {
+    if (node.getType() == "match" || rawLower.find("match ") == 0) {
         parseMatch();
         return;
     }
 
+    // Timing
+    if (node.getType() == "timer" || rawLower.find("time for") == 0) {
+        parseTimer();
+        return;
+    }
+
+    // Input
+    if (rawLower.find("input ") == 0 ||
+        node.getType() == "input_choice" || node.getType() == "input_text" ||
+        node.getType() == "input_vote" || node.getType() == "input_range") {
+        parseInput();
+        return;
+    }
+
+    // Special case verbs with structured syntax
+    if (node.getType() == "deal" || rawLower.find("deal ") == 0) {
+        parseDeal();
+        return;
+    }
+
+    if (node.getType() == "sort" || rawLower.find("sort ") == 0) {
+        parseSort();
+        return;
+    }
+
+    // General verbs (message, discard, extend, shuffle, reverse, scores)
+    if (parseVerb()) {
+        return;
+    }
+
+    // Assignment
     for (uint32_t i = 0; i + 1 < node.getNumChildren(); ++i) {
         std::string token = parser.slice(node.getChild(i));
         if (token == "<-" || token == "=" || token == "stores" || token == ":=") {
