@@ -1,5 +1,4 @@
-#ifndef NETWORKING_SERVER_H
-#define NETWORKING_SERVER_H
+#pragma once
 
 #include <memory>
 #include <string>
@@ -47,5 +46,3 @@ class Server {
 };
 
 }  // namespace networking
-
-#endif  // NETWORKING_SERVER_H

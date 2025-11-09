@@ -1,5 +1,4 @@
-#ifndef NETWORKING_LISTENER_H
-#define NETWORKING_LISTENER_H
+#pragma once
 
 #include <boost/asio/strand.hpp>
 #include <boost/beast/core.hpp>
@@ -54,5 +53,3 @@ class Listener : public std::enable_shared_from_this<Listener> {
 };
 
 }  // namespace networking
-
-#endif  // NETWORKING_LISTENER_H

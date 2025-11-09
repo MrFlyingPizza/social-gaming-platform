@@ -1,5 +1,4 @@
-#ifndef NETWORKING_SESSION_H
-#define NETWORKING_SESSION_H
+#pragma once
 
 #include <boost/beast/core.hpp>
 #include <boost/beast/websocket.hpp>
@@ -57,5 +56,3 @@ class Session : public std::enable_shared_from_this<Session> {
     void handleRegularMessage(const std::string& message);
 };
 }  // namespace networking
-
-#endif  // NETWORKING_SESSION_H

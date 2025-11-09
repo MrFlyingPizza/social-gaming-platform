@@ -1,5 +1,4 @@
-#ifndef NETWORKING_HTTP_SESSION_H
-#define NETWORKING_HTTP_SESSION_H
+#pragma once
 
 #include <boost/beast/core.hpp>
 #include <boost/beast/http.hpp>
@@ -53,5 +52,3 @@ class HttpSession : public std::enable_shared_from_this<HttpSession> {
 };
 
 }  // namespace networking
-
-#endif  // NETWORKING_HTTP_SESSION_H
