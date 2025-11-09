@@ -1,5 +1,4 @@
-#ifndef NETWORKING_SCORE_MESSAGE_H
-#define NETWORKING_SCORE_MESSAGE_H
+#pragma once
 
 #include "Message.h"
 #include <string>
@@ -49,4 +48,4 @@ private:
 
 }  // namespace networking
 
-#endif  // NETWORKING_SCORE_MESSAGE_H
+

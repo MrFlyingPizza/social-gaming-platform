@@ -1,5 +1,4 @@
-#ifndef NETWORKING_MESSAGE_STUBS_H
-#define NETWORKING_MESSAGE_STUBS_H
+#pragma once
 
 #include <string>
 
@@ -25,4 +24,4 @@ class RangeInput {
 
 }  // namespace networking
 
-#endif  // NETWORKING_MESSAGE_STUBS_H
+

@@ -1,5 +1,4 @@
-#ifndef NETWORKING_MESSAGE_PARSER_H
-#define NETWORKING_MESSAGE_PARSER_H
+#pragma once
 
 #include "Message.h"
 #include "GenericMessage.h"
@@ -93,4 +92,3 @@ public:
 
 }  // namespace networking
 
-#endif  // NETWORKING_MESSAGE_PARSER_H

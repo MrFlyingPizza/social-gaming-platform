@@ -1,5 +1,4 @@
-#ifndef NETWORKING_CHOICE_PROMPT_H
-#define NETWORKING_CHOICE_PROMPT_H
+#pragma once
 
 #include "Message.h"
 #include <string>
@@ -50,4 +49,4 @@ private:
 
 }  // namespace networking
 
-#endif  // NETWORKING_CHOICE_PROMPT_H
+

@@ -1,5 +1,4 @@
-#ifndef NETWORKING_MESSAGE_H
-#define NETWORKING_MESSAGE_H
+#pragma once
 
 #include <string>
 
@@ -66,4 +65,3 @@ MessageType stringToMessageType(const std::string& str);
 
 }  // namespace networking
 
-#endif  // NETWORKING_MESSAGE_H

@@ -1,5 +1,4 @@
-#ifndef NETWORKING_BROADCAST_MESSAGE_H
-#define NETWORKING_BROADCAST_MESSAGE_H
+#pragma once
 
 #include "Message.h"
 #include <string>
@@ -44,4 +43,3 @@ private:
 
 }  // namespace networking
 
-#endif  // NETWORKING_BROADCAST_MESSAGE_H

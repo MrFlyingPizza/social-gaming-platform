@@ -1,5 +1,4 @@
-#ifndef NETWORKING_GENERIC_MESSAGE_H
-#define NETWORKING_GENERIC_MESSAGE_H
+#pragma once
 
 #include <stdexcept>
 #include <string>
@@ -115,5 +114,3 @@ class GenericMessage : public Message {
 };
 
 }  // namespace networking
-
-#endif  // NETWORKING_GENERIC_MESSAGE_H

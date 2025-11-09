@@ -1,5 +1,4 @@
-#ifndef NETWORKING_RANGE_PROMPT_H
-#define NETWORKING_RANGE_PROMPT_H
+#pragma once
 
 #include "Message.h"
 #include <string>
@@ -49,5 +48,3 @@ private:
 };
 
 }  // namespace networking
-
-#endif  // NETWORKING_RANGE_PROMPT_H
