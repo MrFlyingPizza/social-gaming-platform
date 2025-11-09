@@ -22,12 +22,6 @@ public:
     static MessageType parseAndValidateType(const nlohmann::json& j, MessageType expectedType);
     
     /**
-     * Parse the "sender" field from JSON.
-     * Throws MessageParseException if field is missing or invalid.
-     */
-    static MessageSender parseSender(const nlohmann::json& j);
-    
-    /**
      * Parse an optional string field from JSON.
      * Returns default value ("") if field is missing.
      * Throws MessageParseException if field exists but is not a string.

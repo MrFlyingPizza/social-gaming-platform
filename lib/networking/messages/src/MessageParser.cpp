@@ -38,32 +38,6 @@ MessageType MessageParser::parseAndValidateType(const json& j, MessageType expec
     return type;
 }
 
-// MessageSender MessageParser::parseSender(const json& j) {
-//     if (!j.contains("sender")) {
-//         throw MessageParseException("Missing required 'sender' field");
-//     }
-//     
-//     MessageSender sender = MessageSender::UNKNOWN;
-//     
-//     if (j["sender"].is_string()) {
-//         std::string senderStr = j["sender"].get<std::string>();
-//         sender = stringToMessageSender(senderStr);
-//     } else if (j["sender"].is_number_integer()) {
-//         int senderInt = j["sender"].get<int>();
-//         if (senderInt >= 0 && senderInt < static_cast<int>(MessageSender::UNKNOWN)) {
-//             sender = static_cast<MessageSender>(senderInt);
-//         }
-//     } else {
-//         throw MessageParseException("'sender' field must be a string or integer");
-//     }
-//     
-//     if (sender == MessageSender::UNKNOWN) {
-//         throw MessageParseException("Unknown or invalid message sender");
-//     }
-//     
-//     return sender;
-// }
-
 std::string MessageParser::parseOptionalString(const json& j, 
                                               const std::string& fieldName, 
                                               const std::string& defaultValue) {

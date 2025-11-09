@@ -4,14 +4,6 @@
 
 namespace networking {
 
-/**
- * Enum to specify the sender of a message
- */
-enum class MessageSender {
-    CLIENT,    // Message sent from client to server
-    SERVER,    // Message sent from server to client
-    UNKNOWN    // For error handling
-};
 
 /**
  * This enum specifies the type of messages that will be used. It was initially specified in Issue #16.
