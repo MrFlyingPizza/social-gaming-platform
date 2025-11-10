@@ -17,14 +17,6 @@ Session::Session(ip::tcp::socket&& socket)
     std::cout << "WebSocket session #" << id << " created\n";
 }
 
-size_t Session::Id::counter = 1;
-Session::Id::Id() : value(counter++) {}
-
-std::ostream& operator<<(std::ostream& ostream, const Session::Id& id) {
-    ostream << id.value;
-    return ostream;
-}
-
 void Session::start() {
     ws.set_option(websocket::stream_base::timeout::suggested(beast::role_type::server));
     ws.set_option(websocket::stream_base::decorator([](websocket::response_type& res) {

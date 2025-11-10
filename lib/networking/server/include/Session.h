@@ -41,14 +41,18 @@ class Session : public std::enable_shared_from_this<Session> {
      * A type that guarantees uniqueness of session IDs upon construction.
      */
     class Id {
-        static size_t counter;
+        inline static size_t counter = 1;
         const size_t value;
 
       public:
-        Id();
+        Id() : value(counter++) {}
+
         auto operator<=>(const Id&) const = default;
 
-        friend std::ostream& operator<<(std::ostream& ostream, const Id& id);
+        friend std::ostream& operator<<(std::ostream& ostream, const Session::Id& id) {
+            ostream << id.value;
+            return ostream;
+        }
     };
 
     const Id id;
