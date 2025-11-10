@@ -8,6 +8,12 @@ SessionError::SessionError(const boost::system::error_code& ec, const std::strin
 
 SessionError::SessionError(const std::string& reason) : runtime_error(reason) {}
 
+size_t SessionId::id_counter = 1;
+SessionId::SessionId() : value(id_counter++) {}
+bool SessionId::operator==(const SessionId& rhs) const {
+    return value == rhs.value;
+}
+
 Session::Session(ip::tcp::socket&& socket) : ws(std::move(socket)) {}
 void Session::start() {
     ws.set_option(websocket::stream_base::timeout::suggested(beast::role_type::server));

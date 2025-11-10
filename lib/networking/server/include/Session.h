@@ -22,11 +22,25 @@ class SessionError : public std::runtime_error {
     SessionError(const std::string&);
 };
 
+/**
+ * Unique identifier for sessions that aims to abstract away the value of the ID itself.
+ */
+class SessionId {
+    static size_t id_counter;
+    const size_t value;
+
+  public:
+    SessionId();
+    bool operator==(const SessionId&) const;
+};
+
 class Session : public std::enable_shared_from_this<Session> {
     websocket::stream<beast::tcp_stream> ws;
     beast::flat_buffer buffer;
 
   public:
+    const SessionId id;
+
     explicit Session(ip::tcp::socket&&);
     /**
      * Handshake and start reading messages
