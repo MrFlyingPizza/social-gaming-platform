@@ -42,5 +42,3 @@ std::string Server::loadHtmlFile(std::string_view path) {
 }
 
 }  // namespace networking
-
-

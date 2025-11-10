@@ -12,15 +12,17 @@ SessionError::SessionError(const boost::system::error_code& ec, const std::strin
 
 SessionError::SessionError(const std::string& reason) : runtime_error(reason) {}
 
-size_t SessionId::id_counter = 1;
-SessionId::SessionId() : value(id_counter++) {}
-bool SessionId::operator==(const SessionId& rhs) const {
-    return value == rhs.value;
+Session::Session(ip::tcp::socket&& socket)
+    : ws(std::move(socket)), isInitialMessage_(true), expectingBinaryData_(false), id() {
+    std::cout << "WebSocket session #" << id << " created\n";
 }
 
-Session::Session(ip::tcp::socket&& socket)
-    : ws(std::move(socket)), id_(nextId_++), isInitialMessage_(true), expectingBinaryData_(false) {
-    std::cout << "WebSocket session #" << id_ << " created\n";
+size_t Session::Id::counter = 1;
+Session::Id::Id() : value(counter++) {}
+
+std::ostream& operator<<(std::ostream& ostream, const Session::Id& id) {
+    ostream << id.value;
+    return ostream;
 }
 
 void Session::start() {
@@ -39,21 +41,21 @@ void Session::run(http::request<http::string_body> req) {
 
     ws.async_accept(req, [self = shared_from_this()](beast::error_code ec) {
         if (ec) {
-            std::cerr << "Session #" << self->id_ << " WebSocket accept error: " << ec.message()
+            std::cerr << "Session #" << self->id << " WebSocket accept error: " << ec.message()
                       << "\n";
             return;
         }
-        std::cout << "Session #" << self->id_ << " WebSocket connected\n";
+        std::cout << "Session #" << self->id << " WebSocket connected\n";
         self->doRead();
     });
 }
 
 void Session::onAccept(beast::error_code ec) {
     if (ec) {
-        std::cerr << "Session #" << id_ << " accept error: " << ec.message() << "\n";
+        std::cerr << "Session #" << id << " accept error: " << ec.message() << "\n";
         return;
     }
-    std::cout << "Session #" << id_ << " accepted\n";
+    std::cout << "Session #" << id << " accepted\n";
     doRead();
 }
 
@@ -65,18 +67,18 @@ void Session::onRead(beast::error_code ec, std::size_t byte_count) {
     boost::ignore_unused(byte_count);
 
     if (ec == websocket::error::closed) {
-        std::cout << "Session #" << id_ << " closed\n";
+        std::cout << "Session #" << id << " closed\n";
         return;
     }
     if (ec) {
-        std::cerr << "Session #" << id_ << " read error: " << ec.message() << "\n";
+        std::cerr << "Session #" << id << " read error: " << ec.message() << "\n";
         return;
     }
 
     std::string message = beast::buffers_to_string(buffer.data());
     buffer.consume(buffer.size());
 
-    std::cout << "Session #" << id_ << " received message (" << message.length()
+    std::cout << "Session #" << id << " received message (" << message.length()
               << " bytes): " << (message.length() > 100 ? message.substr(0, 100) + "..." : message)
               << "\n";
 
@@ -94,11 +96,11 @@ void Session::handleInitialMessage(const std::string& message) {
         // JOIN command with game ID
         std::string gameId = message.length() > 5 ? message.substr(5) : "";
         if (gameId.length() < 4) {
-            std::cerr << "Session #" << id_ << ": Invalid game ID (too short)\n";
+            std::cerr << "Session #" << id << ": Invalid game ID (too short)\n";
             ws.close(websocket::close_code::policy_error);
             return;
         }
-        std::cout << "Session #" << id_ << " joined game: " << gameId << "\n";
+        std::cout << "Session #" << id << " joined game: " << gameId << "\n";
         isInitialMessage_ = false;
 
         // Echo JOIN message
@@ -108,7 +110,7 @@ void Session::handleInitialMessage(const std::string& message) {
 
     } else if (message == "CREATE") {
         // CREATE command - expect binary data next
-        std::cout << "Session #" << id_ << " creating new game, waiting for game file\n";
+        std::cout << "Session #" << id << " creating new game, waiting for game file\n";
         isInitialMessage_ = false;
         expectingBinaryData_ = true;
 
@@ -117,21 +119,21 @@ void Session::handleInitialMessage(const std::string& message) {
                        beast::bind_front_handler(&Session::onWrite, shared_from_this()));
 
     } else {
-        std::cerr << "Session #" << id_ << ": Invalid initial message (expected JOIN or CREATE)\n";
+        std::cerr << "Session #" << id << ": Invalid initial message (expected JOIN or CREATE)\n";
         ws.close(websocket::close_code::policy_error);
     }
 }
 
 void Session::handleBinaryData(const std::string& data) {
     try {
-        std::cout << "Session #" << id_ << " parsing game file...\n";
+        std::cout << "Session #" << id << " parsing game file...\n";
 
         // Parse game file using SocialGaming parser
         sg::GameSpec spec;
         sg::Parser parser(data, spec);
         parser.parse();
 
-        std::cout << "Session #" << id_ << " successfully parsed game:\n";
+        std::cout << "Session #" << id << " successfully parsed game:\n";
         std::cout << "  Constants: " << spec.constants.size() << " entries\n";
         std::cout << "  Variables: " << spec.variables.size() << " entries\n";
         std::cout << "  Per-player: " << spec.perPlayer.size() << " entries\n";
@@ -145,13 +147,13 @@ void Session::handleBinaryData(const std::string& data) {
                        beast::bind_front_handler(&Session::onWrite, shared_from_this()));
 
     } catch (const std::exception& e) {
-        std::cerr << "Session #" << id_ << " parse error: " << e.what() << "\n";
+        std::cerr << "Session #" << id << " parse error: " << e.what() << "\n";
         ws.close(websocket::close_code::internal_error);
     }
 }
 
 void Session::handleRegularMessage(const std::string& message) {
-    std::cout << "Session #" << id_ << " echoing message\n";
+    std::cout << "Session #" << id << " echoing message\n";
 
     // Echo back the message
     ws.text(ws.got_text());
@@ -163,7 +165,7 @@ void Session::onWrite(beast::error_code ec, std::size_t byte_count) {
     boost::ignore_unused(byte_count);
 
     if (ec) {
-        std::cerr << "Session #" << id_ << " write error: " << ec.message() << "\n";
+        std::cerr << "Session #" << id << " write error: " << ec.message() << "\n";
         return;
     }
 

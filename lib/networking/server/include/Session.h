@@ -3,6 +3,7 @@
 #include <boost/beast/core.hpp>
 #include <boost/beast/websocket.hpp>
 #include <memory>
+#include <ostream>
 
 namespace beast = boost::beast;
 namespace net = boost::asio;
@@ -24,31 +25,33 @@ class SessionError : public std::runtime_error {
     SessionError(const std::string&);
 };
 
-/**
- * Unique identifier for sessions that aims to abstract away the value of the ID itself.
- */
-class SessionId {
-    static size_t id_counter;
-    const size_t value;
-
-  public:
-    SessionId();
-    bool operator==(const SessionId&) const;
-};
-
 class Session : public std::enable_shared_from_this<Session> {
     websocket::stream<beast::tcp_stream> ws;
     beast::flat_buffer buffer;
 
-    // Protocol state tracking
-    size_t id_;
     bool isInitialMessage_;
     bool expectingBinaryData_;
 
-    static size_t nextId_;
+    void handleInitialMessage(const std::string& message);
+    void handleBinaryData(const std::string& data);
+    void handleRegularMessage(const std::string& message);
 
   public:
-    const SessionId id;
+    /**
+     * A type that guarantees uniqueness of session IDs upon construction.
+     */
+    class Id {
+        static size_t counter;
+        const size_t value;
+
+      public:
+        Id();
+        auto operator<=>(const Id&) const = default;
+
+        friend std::ostream& operator<<(std::ostream& ostream, const Id& id);
+    };
+
+    const Id id;
 
     explicit Session(ip::tcp::socket&&);
     /**
@@ -63,10 +66,5 @@ class Session : public std::enable_shared_from_this<Session> {
     void doRead();
     void onRead(beast::error_code, std::size_t);
     void onWrite(beast::error_code, std::size_t);
-
-  private:
-    void handleInitialMessage(const std::string& message);
-    void handleBinaryData(const std::string& data);
-    void handleRegularMessage(const std::string& message);
 };
 }  // namespace networking

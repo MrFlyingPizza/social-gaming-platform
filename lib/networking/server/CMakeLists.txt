@@ -1,5 +1,7 @@
 set(CMAKE_CXX_STANDARD 23)
 
+add_subdirectory(test)
+
 add_library(networking
   src/Session.cpp
   src/Listener.cpp
