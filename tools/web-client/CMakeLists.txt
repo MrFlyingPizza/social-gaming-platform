@@ -4,19 +4,18 @@ add_executable(echoserver
   server.cpp
 )
 
-find_package(Boost 1.72 COMPONENTS system REQUIRED)
+find_package(Boost 1.72 REQUIRED)
 find_package(Threads REQUIRED)
 
 target_link_libraries(echoserver
   PRIVATE
-    ${Boost_LIBRARIES}
+    Boost::boost
     ${CMAKE_THREAD_LIBS_INIT}
     sg_parser
 )
 
 target_include_directories(echoserver
   PRIVATE
-    ${Boost_INCLUDE_DIR}
     ${CMAKE_SOURCE_DIR}/lib/logic/include
 )
 
@@ -49,11 +48,6 @@ add_executable(echoServerTest
 target_link_libraries(echoServerTest
   PRIVATE
     gtest_main
-)
-
-target_include_directories(echoServerTest
-  PRIVATE
-    ${Boost_INCLUDE_DIR}
 )
 
 add_test(EchoServerTest echoServerTest)

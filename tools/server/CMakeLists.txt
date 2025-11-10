@@ -1,3 +1,5 @@
+find_package(Boost 1.72 REQUIRED)
+
 add_executable(gameserver)
 target_sources(gameserver
     PRIVATE
@@ -7,6 +9,7 @@ target_sources(gameserver
 target_link_libraries(gameserver
     PRIVATE
         networking
+        Boost::boost
 )
 
 add_executable(testclient)

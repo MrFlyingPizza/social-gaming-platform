@@ -36,8 +36,9 @@ public:
     explicit WebSocketSession(tcp::socket socket)
         : ws_(std::move(socket))
         , id_(nextId_++)
-        , isInitialMessage_(true)
-        , expectingBinaryData_(false) {
+        , isInitialMessage_(true) // not required for message handling
+        , expectingBinaryData_(false) // not required for message handling
+    {
     }
 
     // Accept the websocket handshake
