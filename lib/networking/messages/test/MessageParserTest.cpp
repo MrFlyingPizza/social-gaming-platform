@@ -39,45 +39,10 @@ TEST_F(MessageParserTest, ParseAndValidateTypeTypeMismatchThrows) {
 
 TEST_F(MessageParserTest, ParseAndValidateTypeMissingTypeThrows) {
     json j;
-    j["sender"] = "SERVER";
+    j["data"] = "something";
     
     EXPECT_THROW({
         MessageParser::parseAndValidateType(j, MessageType::BROADCAST);
-    }, MessageParseException);
-}
-
-// Test parseSender
-TEST_F(MessageParserTest, ParseSenderWithStringValue) {
-    json j;
-    j["sender"] = "CLIENT";
-    
-    MessageSender sender = MessageParser::parseSender(j);
-    EXPECT_EQ(sender, MessageSender::CLIENT);
-}
-
-TEST_F(MessageParserTest, ParseSenderWithIntegerValue) {
-    json j;
-    j["sender"] = static_cast<int>(MessageSender::SERVER);
-    
-    MessageSender sender = MessageParser::parseSender(j);
-    EXPECT_EQ(sender, MessageSender::SERVER);
-}
-
-TEST_F(MessageParserTest, ParseSenderMissingSenderThrows) {
-    json j;
-    j["type"] = "BROADCAST";
-    
-    EXPECT_THROW({
-        MessageParser::parseSender(j);
-    }, MessageParseException);
-}
-
-TEST_F(MessageParserTest, ParseSenderInvalidValueThrows) {
-    json j;
-    j["sender"] = "INVALID";
-    
-    EXPECT_THROW({
-        MessageParser::parseSender(j);
     }, MessageParseException);
 }
 
@@ -190,7 +155,7 @@ TEST_F(MessageParserTest, ParseRequiredArrayMissingThrows) {
 
 // Test validateAndParse
 TEST_F(MessageParserTest, ValidateAndParseValidJson) {
-    std::string jsonStr = R"({"type": "BROADCAST", "sender": "SERVER"})";
+    std::string jsonStr = R"({"type": "BROADCAST", "field": "something"})";
     
     json j = MessageParser::validateAndParse(jsonStr);
     EXPECT_TRUE(j.is_object());

@@ -1,5 +1,4 @@
-#ifndef NETWORKING_BROADCAST_MESSAGE_H
-#define NETWORKING_BROADCAST_MESSAGE_H
+#pragma once
 
 #include "Message.h"
 #include <string>
@@ -10,20 +9,15 @@ namespace networking {
 /**
  * BroadcastMessage represents a text message broadcast.
  * 
- * Can be sent:
- *   - From server to all clients (typical use case)
- *   - From client to server (requesting broadcast to all other players)
- * 
  * JSON format:
  * {
  *   "type": "BROADCAST",
- *   "sender": "SERVER" or "CLIENT",
  *   "message": "The broadcast text"
  * }
  */
 class BroadcastMessage : public Message {
 public:
-    BroadcastMessage(MessageSender sender, std::string message);
+    BroadcastMessage(std::string message);
     
     /**
      * Parse a JSON string into a BroadcastMessage
@@ -38,18 +32,14 @@ public:
     
     MessageType getType() const override { return MessageType::BROADCAST; }
     
-    MessageSender getSender() const override { return sender_; }
-    
     /**
      * Get the broadcast message text
      */
     const std::string& getMessage() const { return message_; }
 
 private:
-    MessageSender sender_;
     std::string message_;
 };
 
 }  // namespace networking
 
-#endif  // NETWORKING_BROADCAST_MESSAGE_H

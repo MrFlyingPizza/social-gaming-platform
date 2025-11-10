@@ -14,11 +14,10 @@ class GenericMessageTest : public ::testing::Test {
     void SetUp() override {}
 };
 
-// Test parsing a valid JSON message with string type and sender
+// Test parsing a valid JSON message with string type
 TEST_F(GenericMessageTest, ParseValidJsonWithStringType) {
     json j;
     j["type"] = "BROADCAST";
-    j["sender"] = "SERVER";
     j["message"] = "Hello, world!";
 
     std::string jsonStr = j.dump();
@@ -26,15 +25,13 @@ TEST_F(GenericMessageTest, ParseValidJsonWithStringType) {
     GenericMessage msg = GenericMessage::fromJson(jsonStr);
 
     EXPECT_EQ(msg.getType(), MessageType::BROADCAST);
-    EXPECT_EQ(msg.getSender(), MessageSender::SERVER);
     EXPECT_EQ(msg.getRawJson(), jsonStr);
 }
 
-// Test parsing a valid JSON message with integer type and sender
+// Test parsing a valid JSON message with integer type
 TEST_F(GenericMessageTest, ParseValidJsonWithIntegerType) {
     json j;
     j["type"] = static_cast<int>(MessageType::CHOICE_INPUT);
-    j["sender"] = static_cast<int>(MessageSender::CLIENT);
     j["choice"] = "Rock";
 
     std::string jsonStr = j.dump();
@@ -42,7 +39,6 @@ TEST_F(GenericMessageTest, ParseValidJsonWithIntegerType) {
     GenericMessage msg = GenericMessage::fromJson(jsonStr);
 
     EXPECT_EQ(msg.getType(), MessageType::CHOICE_INPUT);
-    EXPECT_EQ(msg.getSender(), MessageSender::CLIENT);
     EXPECT_EQ(msg.getRawJson(), jsonStr);
 }
 
@@ -57,7 +53,6 @@ TEST_F(GenericMessageTest, ParseAllMessageTypeStrings) {
     for (const auto& [typeStr, expectedType] : types) {
         json j;
         j["type"] = typeStr;
-        j["sender"] = "SERVER";
         std::string jsonStr = j.dump();
 
         GenericMessage msg = GenericMessage::fromJson(jsonStr);
@@ -75,7 +70,6 @@ TEST_F(GenericMessageTest, ParseAllMessageTypeIntegers) {
     for (const auto& expectedType : types) {
         json j;
         j["type"] = static_cast<int>(expectedType);
-        j["sender"] = static_cast<int>(MessageSender::SERVER);
         std::string jsonStr = j.dump();
 
         GenericMessage msg = GenericMessage::fromJson(jsonStr);
@@ -83,63 +77,15 @@ TEST_F(GenericMessageTest, ParseAllMessageTypeIntegers) {
     }
 }
 
-// Test parsing all sender types as strings
-TEST_F(GenericMessageTest, ParseAllSenderTypeStrings) {
-    std::vector<std::pair<std::string, MessageSender>> senders = {
-        {"CLIENT", MessageSender::CLIENT},
-        {"SERVER", MessageSender::SERVER}
-    };
-    
-    for (const auto& [senderStr, expectedSender] : senders) {
-        json j;
-        j["type"] = "BROADCAST";
-        j["sender"] = senderStr;
-        std::string jsonStr = j.dump();
-        
-        GenericMessage msg = GenericMessage::fromJson(jsonStr);
-        EXPECT_EQ(msg.getSender(), expectedSender) 
-            << "Failed for sender string: " << senderStr;
-    }
-}
-
-// Test parsing all sender types as integers
-TEST_F(GenericMessageTest, ParseAllSenderTypeIntegers) {
-    std::vector<MessageSender> senders = {
-        MessageSender::CLIENT,
-        MessageSender::SERVER
-    };
-    
-    for (const auto& expectedSender : senders) {
-        json j;
-        j["type"] = "BROADCAST";
-        j["sender"] = static_cast<int>(expectedSender);
-        std::string jsonStr = j.dump();
-        
-        GenericMessage msg = GenericMessage::fromJson(jsonStr);
-        EXPECT_EQ(msg.getSender(), expectedSender);
-    }
-}
-
 // Test parsing JSON without type field throws exception
 TEST_F(GenericMessageTest, ParseJsonWithoutTypeThrows) {
     json j;
-    j["sender"] = "SERVER";
     j["message"] = "Hello";
     std::string jsonStr = j.dump();
     
     EXPECT_THROW({
         GenericMessage::fromJson(jsonStr);
     }, MessageParseException);
-}
-
-// Test parsing JSON without sender field throws exception
-TEST_F(GenericMessageTest, ParseJsonWithoutSenderThrows) {
-    json j;
-    j["type"] = "BROADCAST";
-    j["message"] = "Hello";
-    std::string jsonStr = j.dump();
-
-    EXPECT_THROW({ GenericMessage::fromJson(jsonStr); }, MessageParseException);
 }
 
 // Test parsing invalid JSON throws exception
@@ -153,29 +99,17 @@ TEST_F(GenericMessageTest, ParseInvalidJsonThrows) {
 TEST_F(GenericMessageTest, ParseUnknownTypeStringThrows) {
     json j;
     j["type"] = "INVALID_TYPE";
-    j["sender"] = "SERVER";
     std::string jsonStr = j.dump();
     
     EXPECT_THROW({
         GenericMessage::fromJson(jsonStr);
     }, MessageParseException);
-}
-
-// Test parsing unknown sender string
-TEST_F(GenericMessageTest, ParseUnknownSenderStringThrows) {
-    json j;
-    j["type"] = "BROADCAST";
-    j["sender"] = "INVALID_SENDER";
-    std::string jsonStr = j.dump();
-
-    EXPECT_THROW({ GenericMessage::fromJson(jsonStr); }, MessageParseException);
 }
 
 // Test parsing type field with wrong data type throws exception
 TEST_F(GenericMessageTest, ParseTypeFieldWithWrongTypeThrows) {
     json j;
     j["type"] = true;  // boolean instead of string or int
-    j["sender"] = "SERVER";
     std::string jsonStr = j.dump();
     
     EXPECT_THROW({
@@ -183,21 +117,10 @@ TEST_F(GenericMessageTest, ParseTypeFieldWithWrongTypeThrows) {
     }, MessageParseException);
 }
 
-// Test parsing sender field with wrong data type throws exception
-TEST_F(GenericMessageTest, ParseSenderFieldWithWrongTypeThrows) {
-    json j;
-    j["type"] = "BROADCAST";
-    j["sender"] = true;  // boolean instead of string or int
-    std::string jsonStr = j.dump();
-
-    EXPECT_THROW({ GenericMessage::fromJson(jsonStr); }, MessageParseException);
-}
-
 // Test that type checking works for conversion methods
 TEST_F(GenericMessageTest, ConversionToWrongTypeThrows) {
     json j;
     j["type"] = "BROADCAST";
-    j["sender"] = "SERVER";
     std::string jsonStr = j.dump();
 
     GenericMessage msg = GenericMessage::fromJson(jsonStr);
@@ -232,25 +155,10 @@ TEST_F(GenericMessageTest, StringToMessageTypeConversion) {
     EXPECT_EQ(stringToMessageType("INVALID"), MessageType::UNKNOWN);
 }
 
-// Test messageSenderToString helper function
-TEST_F(GenericMessageTest, MessageSenderToStringConversion) {
-    EXPECT_EQ(messageSenderToString(MessageSender::CLIENT), "CLIENT");
-    EXPECT_EQ(messageSenderToString(MessageSender::SERVER), "SERVER");
-    EXPECT_EQ(messageSenderToString(MessageSender::UNKNOWN), "UNKNOWN");
-}
-
-// Test stringToMessageSender helper function
-TEST_F(GenericMessageTest, StringToMessageSenderConversion) {
-    EXPECT_EQ(stringToMessageSender("CLIENT"), MessageSender::CLIENT);
-    EXPECT_EQ(stringToMessageSender("SERVER"), MessageSender::SERVER);
-    EXPECT_EQ(stringToMessageSender("INVALID"), MessageSender::UNKNOWN);
-}
-
 // Test raw JSON attribute
 TEST_F(GenericMessageTest, RawJsonPreservation) {
     json j;
     j["type"] = "BROADCAST";
-    j["sender"] = "SERVER";
     j["message"] = "Test message";
     j["timestamp"] = 123456789;
 
@@ -264,7 +172,6 @@ TEST_F(GenericMessageTest, RawJsonPreservation) {
     // Parse the raw JSON again to verify it's valid
     json parsed = json::parse(msg.getRawJson());
     EXPECT_EQ(parsed["message"], "Test message");
-    EXPECT_EQ(parsed["sender"], "SERVER");
     EXPECT_EQ(parsed["timestamp"], 123456789);
 }
 
@@ -279,7 +186,6 @@ TEST_F(GenericMessageTest, ParseEmptyJsonThrows) {
 TEST_F(GenericMessageTest, ParseJsonWithExtraFields) {
     json j;
     j["type"] = "TEXT_INPUT";
-    j["sender"] = "CLIENT";
     j["text"] = "Hello";
     j["userId"] = 42;
     j["extraField"] = "should be ignored at this stage";

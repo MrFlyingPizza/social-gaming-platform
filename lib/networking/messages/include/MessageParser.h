@@ -1,5 +1,4 @@
-#ifndef NETWORKING_MESSAGE_PARSER_H
-#define NETWORKING_MESSAGE_PARSER_H
+#pragma once
 
 #include "Message.h"
 #include "GenericMessage.h"
@@ -21,12 +20,6 @@ public:
      * Throws MessageParseException if field is missing or invalid.
      */
     static MessageType parseAndValidateType(const nlohmann::json& j, MessageType expectedType);
-    
-    /**
-     * Parse the "sender" field from JSON.
-     * Throws MessageParseException if field is missing or invalid.
-     */
-    static MessageSender parseSender(const nlohmann::json& j);
     
     /**
      * Parse an optional string field from JSON.
@@ -93,4 +86,3 @@ public:
 
 }  // namespace networking
 
-#endif  // NETWORKING_MESSAGE_PARSER_H
