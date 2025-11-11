@@ -4,6 +4,8 @@
 
 #include "SessionMessageParser.h"
 
+using namespace networking::session;
+
 struct EmptyMessage {
     inline static const std::string PREFIX = "M1";
 };

@@ -3,7 +3,6 @@ set(CMAKE_CXX_STANDARD 23)
 add_subdirectory(test)
 
 add_library(networking
-  src/Session.cpp
   src/Listener.cpp
   src/Server.cpp
   src/HttpSession.cpp
@@ -20,6 +19,7 @@ find_package(Boost 1.72 REQUIRED)
 target_link_libraries(networking
   PRIVATE
     Boost::boost
+    session
     lobby
     messages
     sg_parser

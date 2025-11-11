@@ -3,7 +3,6 @@
 #include <iostream>
 
 #include "HttpSession.h"
-#include "Session.h"
 
 namespace networking {
 ListenerError::ListenerError(const boost::system::error_code& ec, const std::string_view reason)

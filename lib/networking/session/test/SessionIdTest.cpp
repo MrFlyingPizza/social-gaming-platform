@@ -2,7 +2,7 @@
 
 #include "Session.h"
 
-using namespace networking;
+using namespace networking::session;
 
 TEST(SessionId, ConstructUniqueness) {
     Session::Id id1, id2, id3;

@@ -18,7 +18,7 @@ namespace ip = net::ip;
 namespace http = beast::http;
 namespace websocket = beast::websocket;
 
-namespace networking {
+namespace networking::session {
 
 class SessionError : public std::runtime_error {
   public:
@@ -142,4 +142,5 @@ class Session : public std::enable_shared_from_this<Session> {
     void onRead(beast::error_code, std::size_t);
     void onWrite(beast::error_code, std::size_t);
 };
-}  // namespace networking
+
+}  // namespace networking::session

@@ -5,7 +5,7 @@
 #include "Parse.h"
 #include "Spec.h"
 
-namespace networking {
+namespace networking::session {
 
 SessionError::SessionError(const boost::system::error_code& ec, const std::string_view reason)
     : runtime_error(std::format("Session Error. What: {}, Reason: {}.", ec.what(), reason)) {}
@@ -165,4 +165,4 @@ void Session::onWrite(beast::error_code ec, std::size_t byte_count) {
     doRead();
 }
 
-}  // namespace networking
+}  // namespace networking::session

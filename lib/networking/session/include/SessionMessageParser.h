@@ -6,6 +6,8 @@
 #include <unordered_map>
 #include <variant>
 
+namespace networking::session {
+
 /**
  * A message parser exclusive to parsing session-specific messages.
  *
@@ -44,3 +46,5 @@ struct SessionMessageParser {
   private:
     const std::unordered_map<std::string, ParserFunction> parsers;
 };
+
+}  // namespace networking::session

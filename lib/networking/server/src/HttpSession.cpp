@@ -6,6 +6,8 @@
 
 namespace networking {
 
+using namespace networking::session;
+
 HttpSession::HttpSession(ip::tcp::socket socket, const std::string& htmlContent)
     : socket_(std::move(socket)), htmlContent_(htmlContent) {}
 
