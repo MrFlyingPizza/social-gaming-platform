@@ -38,7 +38,7 @@ find_program(CLANG_FORMAT_EXE NAMES clang-format)
 
 if(CLANG_FORMAT_EXE)
   # Collect all source files
-  file(GLOB_RECURSE ALL_SOURCE_FILES CONFIGURE_DEPENDS
+  file(GLOB_RECURSE ALL_SOURCE_FILES
     ${CMAKE_SOURCE_DIR}/*.cpp
     ${CMAKE_SOURCE_DIR}/*.h
   )
