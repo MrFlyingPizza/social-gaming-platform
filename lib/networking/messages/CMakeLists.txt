@@ -6,6 +6,10 @@ add_library(messages
   src/GenericMessage.cpp
   src/MessageParser.cpp
   src/BroadcastMessage.cpp
+  src/ScoreMessage.cpp
+  src/ChoicePrompt.cpp
+  src/TextPrompt.cpp
+  src/RangePrompt.cpp
 )
 
 target_link_libraries(messages
@@ -46,6 +50,19 @@ target_link_libraries(broadcastMessageTest
 
 add_test(BroadcastMessageTest broadcastMessageTest)
 
+# Unit Test for ScoreMessage.cpp
+add_executable(scoreMessageTest
+  test/ScoreMessageTest.cpp
+)
+
+target_link_libraries(scoreMessageTest
+  PRIVATE
+    messages
+    gtest_main
+)
+
+add_test(ScoreMessageTest scoreMessageTest)
+
 # Unit Test for MessageParser.cpp
 add_executable(messageParserTest
   test/MessageParserTest.cpp
@@ -58,3 +75,42 @@ target_link_libraries(messageParserTest
 )
 
 add_test(MessageParserTest messageParserTest)
+
+# Unit Test for ChoicePrompt.cpp
+add_executable(choicePromptTest
+  test/ChoicePromptTest.cpp
+)
+
+target_link_libraries(choicePromptTest
+  PRIVATE
+    messages
+    gtest_main
+)
+
+add_test(ChoicePromptTest choicePromptTest)
+
+# Unit Test for TextPrompt.cpp
+add_executable(textPromptTest
+  test/TextPromptTest.cpp
+)
+
+target_link_libraries(textPromptTest
+  PRIVATE
+    messages
+    gtest_main
+)
+
+add_test(TextPromptTest textPromptTest)
+
+# Unit Test for RangePrompt.cpp
+add_executable(rangePromptTest
+  test/RangePromptTest.cpp
+)
+
+target_link_libraries(rangePromptTest
+  PRIVATE
+    messages
+    gtest_main
+)
+
+add_test(RangePromptTest rangePromptTest)
