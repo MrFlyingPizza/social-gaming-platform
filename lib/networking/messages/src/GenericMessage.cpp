@@ -61,22 +61,6 @@ MessageType stringToMessageType(const std::string& str) {
     return MessageType::UNKNOWN;
 }
 
-// Helper function implementations for MessageSender conversion
-std::string messageSenderToString(MessageSender sender) {
-    switch (sender) {
-        case MessageSender::CLIENT:  return "CLIENT";
-        case MessageSender::SERVER:  return "SERVER";
-        case MessageSender::UNKNOWN: return "UNKNOWN";
-        default:                     return "UNKNOWN";
-    }
-}
-
-MessageSender stringToMessageSender(const std::string& str) {
-    if (str == "CLIENT") return MessageSender::CLIENT;
-    if (str == "SERVER") return MessageSender::SERVER;
-    return MessageSender::UNKNOWN;
-}
-
 // GenericMessage implementation
 GenericMessage GenericMessage::fromJson(std::string_view jsonStr) {
     // Parse the JSON using MessageParser
