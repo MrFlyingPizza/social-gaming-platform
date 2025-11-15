@@ -5,7 +5,6 @@
 #include <unordered_map>
 #include <variant>
 #include <vector>
-#include "Expression.h"
 
 namespace sg {
 
@@ -17,7 +16,7 @@ using Map = std::unordered_map<std::string, Value>;
 struct Value {
     // monostate represents null/empty
     using Var = std::variant<std::monostate, bool, int64_t, double, std::string, List, Map,
-                             std::pair<int64_t, int64_t>, Expression>;
+                             std::pair<int64_t, int64_t>>;
     Var v;
     std::string getType() const {
         if (isNull()) {
@@ -36,8 +35,6 @@ struct Value {
             return "MAP";
         } else if (isPair()) {
             return "PAIR";
-        } else if (isExpr()){
-            return "EXPRESSION";
         } else {
             return "ERROR. TYPE NOT FOUND";
         }
@@ -68,9 +65,7 @@ struct Value {
     bool isPair() const {
         return std::holds_alternative<std::pair<int64_t, int64_t>>(v);
     }
-    bool isExpr() const {
-        return std::holds_alternative<Expression>(v);
-    }
+
     const std::string& asString() const {
         return std::get<std::string>(v);
     }
@@ -106,9 +101,6 @@ struct Value {
     }
     bool asBool() const {
         return std::get<bool>(v);
-    }
-    Expression& asExpr() {
-        return std::get<Expression>(v);
     }
 };
 
