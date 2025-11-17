@@ -18,6 +18,7 @@ namespace game
             void addPlayer(const sg::Value& playerName);
             void removePlayer(const std::string& name);
             void endGame();
+            void initializeGlobalScope();
             void startGame();
             void step();
             void addRules(std::vector<sg::Rule>& newRules, std::unordered_map<std::string, std::queue<sg::Value>> context);
@@ -39,7 +40,7 @@ namespace game
             std::string gameFile;
 
             // New, holds upper-most scope
-            scope::Scope globalScope;
+            std::unique_ptr<scope::Scope> globalScope;
             rule::Evaluator evaluator;
     };
 }

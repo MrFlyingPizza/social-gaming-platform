@@ -15,51 +15,67 @@ namespace scope {
 
 // Just starting with setting the game reference only
 // Maybe we want to pass in other things?
-Scope::Scope(game::Game& game)
-    : gameRef(game) {}
+Scope::Scope(game::Game& game, Scope* parent = nullptr)
+    : gameRef(game), parentScope(parent) {}
 
-Scope Scope::initializeGlobalScope(game::Game& game) {
-    Scope globalScope(game);
-
-    auto& spec = game.getSpec();
+void Scope::initializeGlobalScopeRules() {
+    auto& spec = gameRef.getSpec();
     for (auto& rule : spec.rules) {
         rule::AllRules currentRule = rule::TranslateRules(rule);
-        globalScope.rules.pushBack(std::move(currentRule));
+        rules.pushBack(std::move(currentRule));
     }
-
-    return globalScope;
 }
 
 void Scope::step() {
-    // implementation
-    if (!rules.empty()){
-        rule::AllRules currentRule = rules.pop();
-        std::visit([this](auto& rulePtr) { 
-            using T = std::decay_t<decltype(rulePtr)>;
-            if constexpr (std::is_same_v<T, std::monostate>) {
-                std::cerr << "Stepping over invalid rule!\n";
-            } else {
-                rulePtr.run(gameRef); // Not sure if this is correct in context
-            }
-        }, currentRule);
+     // If already finished, nothing to do.
+    if (isFinished()) return;
+
+    // 1. First step all children (depth-first execution)
+    bool allChildrenFinished = true;
+    for (auto &child : childScopes) {
+        child.second->step();
+        if (!child.second->rules.empty()) {
+            allChildrenFinished = false;
+        }
     }
-    else{
-        //endGame();
-        // Would rather step out of scope here instead
-        // Will be implemented later
+
+    // If children are not done, this scope cannot continue yet.
+    if (!allChildrenFinished) return;
+
+    // 2. Children finished → execute your own rules.
+    if (!rules.empty()) {
+        auto currentRule = rules.pop();
+
+        std::visit(
+            [this](auto &rulePtr) {
+                using T = std::decay_t<decltype(rulePtr)>;
+
+                if constexpr (std::is_same_v<T, std::monostate>) {
+                    std::cerr << "Stepping over invalid rule!\n";
+                } else {
+                    // The rule gets access to *this* Scope, so it can spawn children.
+                    rulePtr.run(gameRef, evaluator);
+                }
+            },
+            currentRule
+        );
+
         return;
     }
+
+    // 3. No children + no rules → we are finished.
+    finished = true;
 }
 
 void Scope::addNestedScope(const std::string& scopeName) {
     // super minimal implementation
-    Scope newScope(gameRef);
-    nestedScopes.emplace(scopeName, newScope);
+    Scope newScope(gameRef, this);
+    childScopes.emplace(scopeName, newScope);
 }
 
 void Scope::removeNestedScope(const std::string& scopeName) {
     // super minimal implementation
-    nestedScopes.erase(scopeName);
+    childScopes.erase(scopeName);
 }
 
 void Scope::addRules(std::vector<sg::Rule>& newRules) {
@@ -75,6 +91,10 @@ void Scope::addRules(std::vector<sg::Rule>& newRules) {
         }
     }
     rules.pushList(translatedRules);
+}
+
+void Scope::addVariable(std::string varName, sg::Value value) {
+    scopeVariables.emplace(std::move(varName), std::move(value));
 }
 
 } // namespace scope_stack

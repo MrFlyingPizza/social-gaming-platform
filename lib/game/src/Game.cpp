@@ -22,7 +22,7 @@ namespace game {
 // will need to pass the queue to parsespec so it can communicate with game to do things like add
 // variables to each player or audience member, end game, etc.
 Game::Game(const size_t& ID, const sg::Value& name, const std::string gameFile)
-     : hostName(name.asString()), gameID(ID), gameFile(gameFile), globalScope(*this) {
+     : hostName(name.asString()), gameID(ID), gameFile(gameFile), globalScope() {
     sg::Map playerMap;
     assert(name.isString());
     //store host name so game can immediately ended if they leave
@@ -53,6 +53,26 @@ void Game::endGame() {
     std::cout<< "Game has been notified to end!" <<std::endl;
 }
 
+void Game::initializeGlobalScope() {
+    globalScope = std::make_unique<scope::Scope>(*this); // Parent is nullptr automatically
+
+    // Add players and per player data to global scope
+    const auto& players = getPlayerMap();
+    globalScope->addVariable("players", sg::Value{players});
+
+    // Add config variable map to global scope
+    const auto& spec = getConfigMap();
+    globalScope->addVariable("config", sg::Value{spec});
+
+    // Add copy for variables and constants flattened map
+    //NOTE THE NAME IS NOT "variables" OR "constants"
+    globalScope->addVariable("globalVars", sg::Value{getFlattenedMap()});
+
+    globalScope->initializeGlobalScopeRules();
+
+    // Need per audience??
+}
+
 void Game::startGame(){
     //assign per player variables
     for(auto& [playerName, player]: players){
@@ -61,8 +81,9 @@ void Game::startGame(){
         }
     }
 
+    initializeGlobalScope();
+
     // Moved initialization of ruleStack within global scope to Scope class
-    globalScope.initializeGlobalScope();
     for (auto it = gameSpec.rules.begin(); it != gameSpec.rules.end(); ++it) {
         rule::AllRules currentRule = rule::TranslateRules(*it);
         rules.pushBack(std::move(currentRule));
