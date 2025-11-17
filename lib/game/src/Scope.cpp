@@ -16,7 +16,14 @@ namespace scope {
 // Just starting with setting the game reference only
 // Maybe we want to pass in other things?
 Scope::Scope(game::Game& game, Scope* parent = nullptr)
-    : gameRef(game), parentScope(parent) {}
+    : gameRef(game), parentScope(parent) {
+
+    if (parent) {
+        // shallow copy of pointers using shared_ptr
+        scopeVariables = parent->scopeVariables;
+    }
+
+}
 
 void Scope::initializeGlobalScopeRules() {
     auto& spec = gameRef.getSpec();
@@ -27,10 +34,11 @@ void Scope::initializeGlobalScopeRules() {
 }
 
 void Scope::step() {
-     // If already finished, nothing to do.
+     // If already finished, nothing to do
     if (isFinished()) return;
 
-    // 1. First step all children (depth-first execution)
+    // Go over the children first, stepping all the way in
+    // Essentially a depth-first traversal
     bool allChildrenFinished = true;
     for (auto &child : childScopes) {
         child.second->step();
@@ -39,10 +47,10 @@ void Scope::step() {
         }
     }
 
-    // If children are not done, this scope cannot continue yet.
     if (!allChildrenFinished) return;
 
-    // 2. Children finished → execute your own rules.
+    // If Children are finished, then execute your own rules
+    // Took this part from the Game.cpp implementation
     if (!rules.empty()) {
         auto currentRule = rules.pop();
 
@@ -53,7 +61,7 @@ void Scope::step() {
                 if constexpr (std::is_same_v<T, std::monostate>) {
                     std::cerr << "Stepping over invalid rule!\n";
                 } else {
-                    // The rule gets access to *this* Scope, so it can spawn children.
+                    // The rule gets access to *this* Scope, so it can create new children
                     rulePtr.run(gameRef, evaluator);
                 }
             },
@@ -63,18 +71,17 @@ void Scope::step() {
         return;
     }
 
-    // 3. No children + no rules → we are finished.
+    // No children + no rules so done
     finished = true;
 }
 
 void Scope::addNestedScope(const std::string& scopeName) {
-    // super minimal implementation
-    Scope newScope(gameRef, this);
-    childScopes.emplace(scopeName, newScope);
+    auto child = std::make_unique<Scope>(gameRef, this);
+    childScopes.emplace(scopeName, std::move(child));
 }
 
 void Scope::removeNestedScope(const std::string& scopeName) {
-    // super minimal implementation
+    // Super minimal implementation
     childScopes.erase(scopeName);
 }
 
@@ -93,8 +100,23 @@ void Scope::addRules(std::vector<sg::Rule>& newRules) {
     rules.pushList(translatedRules);
 }
 
-void Scope::addVariable(std::string varName, sg::Value value) {
-    scopeVariables.emplace(std::move(varName), std::move(value));
+void Scope::addVariable(const std::string& name, const sg::Value& value) {
+    scopeVariables[name] = std::make_shared<sg::Value>(value);
 }
 
-} // namespace scope_stack
+const sg::Value Scope::getVariable(const std::string& name) const {
+    return *scopeVariables.at(name);
+}
+
+void Scope::updateVariable(const std::string& name, const sg::Value& value) {
+    if (scopeVariables.find(name) != scopeVariables.end()) {
+        *(scopeVariables[name]) = value;
+    } else if (parentScope) {
+        parentScope->updateVariable(name, value);
+    } else {
+        // Can throw... but won't for now
+        //throw std::runtime_error("Variable " + name + " not found in any scope.");
+    }
+}
+
+} // namespace scope

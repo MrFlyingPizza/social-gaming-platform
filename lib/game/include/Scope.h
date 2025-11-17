@@ -21,14 +21,16 @@ namespace scope
             void addNestedScope(const std::string& scopeName);
             void removeNestedScope(const std::string& scopeName);
             void addRules(std::vector<sg::Rule>& newRules);
-            void addVariable(std::string varName, sg::Value value);
+            void Scope::addVariable(const std::string& name, const sg::Value& value);
             bool isFinished() const { return finished; }
+            const sg::Value Scope::getVariable(const std::string& name) const;
+            void Scope::updateVariable(const std::string& name, const sg::Value& value);
         private:
             game::Game& gameRef;                                            // reference to the main game object    
             rule::RuleStack rules;                                          // stack of rules to be executed
             std::unordered_map<std::string, std::unique_ptr<Scope>> childScopes;
             rule::Evaluator evaluator;
-            std::unordered_map<std::string, sg::Value> scopeVariables;      // variables specific to this scope
+            std::unordered_map<std::string, std::shared_ptr<sg::Value>> scopeVariables;      // variables specific to this scope
             Scope* parentScope = nullptr;                                   // pointer to the parent scope (nullptr for global scope)
             bool finished = false;                                          // indicates if this scope has finished executing all its rules
     };
