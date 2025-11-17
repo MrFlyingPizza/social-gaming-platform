@@ -12,6 +12,8 @@
 namespace scope
 {
 
+    using Context = std::unordered_map<std::string, std::shared_ptr<sg::Value>>;
+
     class Scope
     {
         public:
@@ -30,7 +32,7 @@ namespace scope
             rule::RuleStack rules;                                          // stack of rules to be executed
             std::unordered_map<std::string, std::unique_ptr<Scope>> childScopes;
             rule::Evaluator evaluator;
-            std::unordered_map<std::string, std::shared_ptr<sg::Value>> scopeVariables;      // variables specific to this scope
+            Context scopeVariables;      // variables specific to this scope
             Scope* parentScope = nullptr;                                   // pointer to the parent scope (nullptr for global scope)
             bool finished = false;                                          // indicates if this scope has finished executing all its rules
     };
