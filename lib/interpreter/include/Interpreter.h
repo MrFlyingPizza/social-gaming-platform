@@ -12,7 +12,7 @@
 namespace interpreter {
 
 struct ProgItem {
-    sg::Rule rule;
+    const sg::Rule& rule;
     RuleKind kind;
 };
 
