@@ -3,7 +3,7 @@
 #include "AttributeKeys.h"
 
 // TODO: implement human input properly
-namespace interpreter::hinput {
+namespace interpreter::input {
 
 void execInput(const sg::Rule& r, Context& cx) {
     auto itKind = r.attrs.find(sg::attr::Kind);
@@ -14,4 +14,4 @@ void execInput(const sg::Rule& r, Context& cx) {
     cx.out << "  (stub) prompt, collect, validate, write to target.\n";
 }
 
-}  // namespace interpreter::hinput
+}  // namespace interpreter::input

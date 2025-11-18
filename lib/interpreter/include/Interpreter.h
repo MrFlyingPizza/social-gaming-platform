@@ -9,6 +9,7 @@
 #include "Spec.h"
 #include "Value.h"
 
+// TODO: this entire file and associated .cpp needs to be updated to reflect visitor pattern
 namespace interpreter {
 
 struct ProgItem {

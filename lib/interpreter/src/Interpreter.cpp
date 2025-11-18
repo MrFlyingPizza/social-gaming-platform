@@ -88,7 +88,7 @@ void Interpreter::dispatch(const ProgItem& item, Context& cx) {
 
         // Human input
         case RuleKind::Input:
-            hinput::execInput(r, cx);
+            input::execInput(r, cx);
             break;
 
         // Output Operations
