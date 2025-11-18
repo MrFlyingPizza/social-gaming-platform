@@ -2,6 +2,8 @@
 #include <string>
 #include <unordered_map>
 
+// This file and its contents define the RuleKind enum and related utilities.
+//TODO: It should probably be moved into some constants or utils header in the future.
 namespace interpreter {
 
 enum class RuleKind {
@@ -36,7 +38,7 @@ inline RuleKind toRuleKind(const std::string& s) {
         {"for", RuleKind::For},
         {"parallel_for", RuleKind::ParallelFor},
         {"while", RuleKind::While},
-        {"in_parallel", RuleKind::InParallel},  // TODO: confirm token name
+        {"in_parallel", RuleKind::InParallel},
         {"match", RuleKind::Match},
         {"case", RuleKind::Case},
         {"extend", RuleKind::Extend},
@@ -65,7 +67,7 @@ inline const char* toString(RuleKind k) {
         case RuleKind::While:
             return "while";
         case RuleKind::InParallel:
-            return "in_parallel";  // TODO: confirm token name
+            return "in_parallel";
         case RuleKind::Match:
             return "match";
         case RuleKind::Case:

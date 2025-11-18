@@ -1,4 +1,4 @@
-# tools/interpreter/CMakeLists.txt
+# tools/logic-v2/CMakeLists.txt
 set(CMAKE_CXX_STANDARD 23)
 
 add_executable(sg_interpreter_demo
