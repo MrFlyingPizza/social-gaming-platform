@@ -21,7 +21,7 @@ std::vector<Rule> RuleParser::parseRuleBlock(const ts::Node& blockNode, const Pa
 
         if (type == "statement_list" || type == "block" || type == "body") {
             auto nested = parseRuleBlock(child, parser);
-            out.insert(out.end(), nested.begin(), nested.end());
+            out.insert(out.end(), std::make_move_iterator(nested.begin()), std::make_move_iterator(nested.end()));
             continue;
         }
 
@@ -239,9 +239,9 @@ void RuleParser::parseChildrenExpressions(const ts::Node& node) {
 
         if (child.getType() == "player_set") {
             if (child.getNumNamedChildren() > 0)
-                rule.exprs.push_back(parser.parseExpression(child.getNamedChild(0)));
+                rule.exprs.push_back(std::move(parser.parseExpression(child.getNamedChild(0))));
             else
-                rule.exprs.push_back(Value{parser.slice(child)});
+                rule.exprs.push_back(std::move(Value{parser.slice(child)}));
             continue;
         }
 
@@ -250,7 +250,7 @@ void RuleParser::parseChildrenExpressions(const ts::Node& node) {
              child.getType() == "list_literal" || child.getType() == "identifier" ||
              child.getType() == "binary_expression" || child.getType() == "unary_expression" ||
              child.getType() == "call_expression" || child.getType() == "quoted_string")) {
-            rule.exprs.push_back(parser.parseExpression(child));
+            rule.exprs.push_back(std::move(parser.parseExpression(child)));
             continue;
         }
 
@@ -359,7 +359,7 @@ void RuleParser::parseMatch() {
             else {
                 Rule r;
                 RuleParser(parser, bodyNode, r).parse();
-                caseRule.body.push_back(r);
+                caseRule.body.push_back(std::move(r));
             }
         }
 
