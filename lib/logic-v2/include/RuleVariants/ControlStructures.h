@@ -1,27 +1,68 @@
 #pragma once
-#include "Internal.h"
+
+#include <iostream>
+#include "Interpreter/Internal.h"
 
 // Each struct is a stateless executor for its rule kind.
-namespace interpreter::ctrl {
+namespace rules::control {
 
 struct ForRule {
-    void operator()(const sg::Rule& r, Context& cx) const;
+    // Pointer to the original parsed rule node (for future use).
+    const sg::Rule* rule{nullptr};
+
+    // Default constructor – needed so ForRule can be default-constructed
+    // inside std::variant and containers.
+    ForRule() = default;
+
+    // Explicit constructor taking a pointer to the sg::Rule this
+    // ForRule instance corresponds to.
+    explicit ForRule(const sg::Rule* r) : rule(r) {}
+
+    // The "visitor" function: this is what std::visit calls when the
+    // variant currently holds a ForRule.
+    void operator()(interpreter::Context& cx) const {
+        cx.out << "[visit] ForRule\n";
+    }
 };
 
 struct ParallelForRule {
-    void operator()(const sg::Rule& r, Context& cx) const;
+    const sg::Rule* rule{nullptr};
+    ParallelForRule() = default;
+    explicit ParallelForRule(const sg::Rule* r) : rule(r) {}
+
+    void operator()(interpreter::Context& cx) const {
+        cx.out << "[visit] ParallelForRule\n";
+    }
 };
 
 struct WhileRule {
-    void operator()(const sg::Rule& r, Context& cx) const;
+    const sg::Rule* rule{nullptr};
+    WhileRule() = default;
+    explicit WhileRule(const sg::Rule* r) : rule(r) {}
+
+    void operator()(interpreter::Context& cx) const {
+        cx.out << "[visit] WhileRule\n";
+    }
 };
 
 struct InParallelRule {
-    void operator()(const sg::Rule& r, Context& cx) const;
+    const sg::Rule* rule{nullptr};
+    InParallelRule() = default;
+    explicit InParallelRule(const sg::Rule* r) : rule(r) {}
+
+    void operator()(interpreter::Context& cx) const {
+        cx.out << "[visit] InParallelRule\n";
+    }
 };
 
 struct MatchRule {
-    void operator()(const sg::Rule& r, Context& cx) const;
+    const sg::Rule* rule{nullptr};
+    MatchRule() = default;
+    explicit MatchRule(const sg::Rule* r) : rule(r) {}
+
+    void operator()(interpreter::Context& cx) const {
+        cx.out << "[visit] MatchRule\n";
+    }
 };
 
-}  // namespace interpreter::ctrl
+}  // namespace rules::control

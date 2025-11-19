@@ -5,18 +5,23 @@
 #include <unordered_map>
 #include <vector>
 
+// from parser
 #include "Spec.h"
 #include "Value.h"
 
 namespace interpreter {
 
+// TODO: update with Existing player if needed?
 // Minimal player view for interpreter
-// TODO: update with Existing player if possible?
 struct Player {
     sg::Map data;
 };
 
-// Environment shared by executors
+// Shared GameState snapshot that all rule structs can see.
+// Each rule struct gets a reference to this via Context, so 
+// later they can do things like:
+// - cx.env.variables["winners"] = ...
+// - cx.env.locals["round"] = sg::Value{3}
 struct Environment {
     sg::Map constants;
     sg::Map variables;
@@ -25,28 +30,16 @@ struct Environment {
     std::unordered_map<std::string, sg::Value> locals;  // loop vars, etc.
 };
 
+// Context is passed to each rule's operator() to allow rules
+// - read/write state via env (environment)
+// - output via out (ostream)
 struct Context {
     Environment& env;
-    std::ostream& out;
+    std::ostream& out; // used for std::cout demo
 
-    // TODO: replace with real expression evaluator
-    // Temporary, minimal resolver
-    std::optional<sg::Value> tryResolve(const std::string& name) {
-        if (auto it = env.locals.find(name); it != env.locals.end())
-            return it->second;
-        if (auto it = env.variables.find(name); it != env.variables.end())
-            return it->second;
-        if (auto it = env.constants.find(name); it != env.constants.end())
-            return it->second;
-        if (name == "players") {
-            sg::List lst;
-            lst.reserve(env.players.size());
-            for (auto& p : env.players)
-                lst.push_back(sg::Value{p.data});
-            return sg::Value{lst};
-        }
-        return std::nullopt;
-    }
+    // TODO| may need to create a tryResolve or similar method
+    // TODO| if needed to find a corresponding sg::Value. This
+    // TODO| may be responsibility of expression evaluator
 };
 
 }  // namespace interpreter

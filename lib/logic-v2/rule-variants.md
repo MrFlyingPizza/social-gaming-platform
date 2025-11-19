@@ -1,5 +1,5 @@
 # Separation of Components
-Each of the following headings have been given their own `.cpp` and `.h` files. This allows for independent development & testing of each component
+Each of the following headings have been given their own `.h` files. This allows for independent development & testing of each component
 
 **Control Structures**
 - For (each element of a list)
@@ -28,8 +28,3 @@ Each of the following headings have been given their own `.cpp` and `.h` files. 
 **Output**
 - Message
 - Scores
-
-**Variables & Expressions**
-- Assignment
-- Numerical Attributes
-- List Attributes

@@ -1,14 +1,19 @@
 #pragma once
-#include "Internal.h"
+
+#include <iostream>
+#include "Interpreter/Internal.h" 
 
 // Each struct is a stateless executor for its rule kind.
-namespace interpreter::timing {
+namespace rules::timing {
 
 struct TimerRule {
-    void operator()(const sg::Rule& r, Context& cx) const;
+    const sg::Rule* rule{nullptr};
+    TimerRule() = default;
+    explicit TimerRule(const sg::Rule* r) : rule(r) {}
+
+    void operator()(interpreter::Context& cx) const {
+        cx.out << "[visit] TimerRule\n";
+    }
 };
 
-// OLD IMPLEMENTATIONS - TO BE REPLACED WITH VISITOR PATTERN
-// void execTimer(const sg::Rule& r, Context& cx);
-
-}  // namespace interpreter::timing
+}  // namespace rules::timing

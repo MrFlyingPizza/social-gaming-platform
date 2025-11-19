@@ -1,14 +1,29 @@
 #pragma once
-#include "Internal.h"
+
+#include <iostream>
+#include "Interpreter/Internal.h"
 
 // Each struct is a stateless executor for its rule kind.
-namespace interpreter::outops {
+namespace rules::output {
 
 struct MessageRule {
-    void operator()(const sg::Rule& r, Context& cx) const;
-};
-struct ScoresRule {
-    void operator()(const sg::Rule& r, Context& cx) const;
+    const sg::Rule* rule{nullptr};
+    MessageRule() = default;
+    explicit MessageRule(const sg::Rule* r) : rule(r) {}
+
+    void operator()(interpreter::Context& cx) const {
+        cx.out << "[visit] MessageRule\n";
+    }
 };
 
-}  // namespace interpreter::outops
+struct ScoresRule {
+    const sg::Rule* rule{nullptr};
+    ScoresRule() = default;
+    explicit ScoresRule(const sg::Rule* r) : rule(r) {}
+
+    void operator()(interpreter::Context& cx) const {
+        cx.out << "[visit] ScoresRule\n";
+    }
+};
+
+}  // namespace rules::output

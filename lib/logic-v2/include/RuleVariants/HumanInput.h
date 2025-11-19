@@ -1,24 +1,22 @@
 #pragma once
-#include "Internal.h"
+
+#include <iostream>
+#include "Interpreter/Internal.h"
 
 // Each struct is a stateless executor for its rule kind.
-namespace interpreter::input {
+namespace rules::input {
 
-struct InputChoiceRule {
-    void operator()(const sg::Rule& r, Context& cx) const;
-};
-struct InputTextRule {
-    void operator()(const sg::Rule& r, Context& cx) const;
-};
-struct InputRangeRule {
-    void operator()(const sg::Rule& r, Context& cx) const;
-};
-struct InputVoteRule {
-    void operator()(const sg::Rule& r, Context& cx) const;
+// Single rule type for all human input cases.
+// Grammar-level differences can be handled later inside this one struct.
+struct InputRule {
+    const sg::Rule* rule{nullptr};
+
+    InputRule() = default;
+    explicit InputRule(const sg::Rule* r) : rule(r) {}
+
+    void operator()(interpreter::Context& cx) const {
+        cx.out << "[visit] InputRule\n";
+    }
 };
 
-// OLD IMPLEMENTATIONS - TO BE REPLACED WITH VISITOR PATTERN
-// void execInput(const sg::Rule& r, Context& cx);
-// other human input related operations that did not yet exist ...
-
-}  // namespace interpreter::input
+}  // namespace rules::input

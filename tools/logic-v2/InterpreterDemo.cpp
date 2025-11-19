@@ -3,9 +3,9 @@
 #include <sstream>
 #include <string>
 
-#include "Interpreter.h"
-#include "Parse.h"
 #include "PrintHelper.h"
+#include "Interpreter/Interpreter.h"
+#include "Parse.h"
 #include "Spec.h"
 
 static std::string slurp(const std::string& path) {
@@ -17,7 +17,7 @@ static std::string slurp(const std::string& path) {
 
 int main(int argc, char** argv) {
     if (argc < 2) {
-        std::cerr << "Usage: sg_interpreter_demo <path-to-.game> [--parse-output]\n";
+        std::cerr << "Usage: " << argv[0] << " <game-spec-file> [--parse-output]\n";
         return 1;
     }
 
@@ -29,9 +29,11 @@ int main(int argc, char** argv) {
         printers::printAllParse(spec);
     }
 
-    std::cout << "\n=== Interpreter (stub) ===\n";
+    std::cout << "=== Interpreter (visitor demo) ===\n";
     interpreter::Interpreter interp(spec, std::cout);
     interp.load();
     interp.run();
+    std::cout << "=== End of visitor demo ===\n";
+
     return 0;
 }

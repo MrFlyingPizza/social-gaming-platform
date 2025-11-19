@@ -11,8 +11,7 @@ logic-v2/
 │   └── Utils/              
 ├── src/                
 │   ├── Game/             
-│   ├── Interpreter/      
-│   └── RuleVariants/    
+│   └── Interpreter/      
 ├── CMakeLists.txt         
 └── README.md               
 ```
