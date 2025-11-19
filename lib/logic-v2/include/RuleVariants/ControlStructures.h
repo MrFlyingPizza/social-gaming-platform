@@ -65,4 +65,28 @@ struct MatchRule {
     }
 };
 
+// Case is related to MatchRule and represents individual cases within a match statement
+struct CaseRule {
+    const sg::Rule* rule{nullptr};
+
+    CaseRule() = default;
+    explicit CaseRule(const sg::Rule* r) : rule(r) {}
+
+    void operator()(interpreter::Context& cx) const {
+        cx.out << "[visit] CaseRule\n";
+    }
+};
+
+// assign is a "core" statement rule (like for, while, match), not a list op, IO, or timing rule
+struct AssignRule {
+    const sg::Rule* rule{nullptr};
+
+    AssignRule() = default;
+    explicit AssignRule(const sg::Rule* r) : rule(r) {}
+
+    void operator()(interpreter::Context& cx) const {
+        cx.out << "[visit] AssignRule\n";
+    }
+};
+
 }  // namespace rules::control

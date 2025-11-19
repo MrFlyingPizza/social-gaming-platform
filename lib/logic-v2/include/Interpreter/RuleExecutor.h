@@ -18,6 +18,8 @@ using RuleExecutor = std::variant<
     rules::control::WhileRule,
     rules::control::InParallelRule,
     rules::control::MatchRule,
+    rules::control::CaseRule,
+    rules::control::AssignRule,
     // List operations
     rules::listops::ExtendRule,
     rules::listops::ReverseRule,

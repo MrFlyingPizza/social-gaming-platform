@@ -25,6 +25,10 @@ interpreter::RuleExecutor translateRule(const sg::Rule& rule) {
             return rules::control::InParallelRule{&rule};
         case RuleKind::Match:
             return rules::control::MatchRule{&rule};
+        case RuleKind::Case:
+            return rules::control::CaseRule{&rule};
+        case RuleKind::Assign:
+            return rules::control::AssignRule{&rule};
 
         // List operations
         case RuleKind::Extend:

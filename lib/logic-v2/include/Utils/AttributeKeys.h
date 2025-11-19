@@ -1,7 +1,7 @@
 #pragma once
 
 // Define string constants for commonly used attribute keys
-namespace sg::attr {
+namespace sg::attribute_keys {
 
 //* ====== CONTROL STRUCTURES ======
 // For loop attributes
@@ -192,6 +192,7 @@ inline constexpr const char* Timer = "timer";
 inline constexpr const char* TimeFor = "time_for";
 
 // Input types
+inline constexpr const char* Input = "input";
 inline constexpr const char* InputChoice = "input_choice";
 inline constexpr const char* InputText = "input_text";
 inline constexpr const char* InputRange = "input_range";
@@ -203,5 +204,6 @@ inline constexpr const char* ScoresRule = "scores";
 
 // Assignment
 inline constexpr const char* Assignment = "assignment";
+inline constexpr const char* Assign = "assign";
 
 }  // namespace sg::attr
