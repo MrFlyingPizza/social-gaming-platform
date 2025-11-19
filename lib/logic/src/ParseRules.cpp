@@ -21,8 +21,7 @@ std::vector<Rule> RuleParser::parseRuleBlock(const ts::Node& blockNode, const Pa
 
         if (type == "statement_list" || type == "block" || type == "body") {
             auto nested = parseRuleBlock(child, parser);
-            out.insert(out.end(), std::make_move_iterator(nested.begin()), std::make_move_iterator(nested.end()));
-
+            out.insert(out.end(), nested.begin(), nested.end());
             continue;
         }
 
@@ -180,6 +179,18 @@ void RuleParser::parseInput() {
     //    target: << named variable in which to store the selection >>
     //    [timeout: << integer expression >>]
     //  }
+
+    auto nodeType = node.getType();
+    if (nodeType == "input_choice") {
+        rule.attrs["input_type"] = Value{"choice"};
+    } else if (nodeType == "input_text") {
+        rule.attrs["input_type"] = Value{"text"};
+    } else if (nodeType == "input_range") {
+        rule.attrs["input_type"] = Value{"range"};
+    } else if (nodeType == "input_vote") {
+        rule.attrs["input_type"] = Value{"vote"};
+    }
+
     for (uint32_t i = 0; i < node.getNumChildren(); ++i) {
         auto ch = node.getChild(i);
         std::string tok = parser.slice(ch);
@@ -228,9 +239,9 @@ void RuleParser::parseChildrenExpressions(const ts::Node& node) {
 
         if (child.getType() == "player_set") {
             if (child.getNumNamedChildren() > 0)
-                rule.exprs.push_back(std::move(parser.parseExpression(child.getNamedChild(0))));
+                rule.exprs.push_back(parser.parseExpression(child.getNamedChild(0)));
             else
-                rule.exprs.push_back(std::move(Value{parser.slice(child)}));
+                rule.exprs.push_back(Value{parser.slice(child)});
             continue;
         }
 
@@ -239,7 +250,7 @@ void RuleParser::parseChildrenExpressions(const ts::Node& node) {
              child.getType() == "list_literal" || child.getType() == "identifier" ||
              child.getType() == "binary_expression" || child.getType() == "unary_expression" ||
              child.getType() == "call_expression" || child.getType() == "quoted_string")) {
-            rule.exprs.push_back(std::move(parser.parseExpression(child)));
+            rule.exprs.push_back(parser.parseExpression(child));
             continue;
         }
 
@@ -248,8 +259,8 @@ void RuleParser::parseChildrenExpressions(const ts::Node& node) {
     }
 }
 
-// Verbs (message, discard, extend, etc.) Rule Parse
-bool RuleParser::parseVerb() {
+// List Operations (discard, extend, etc.) And Output (message, score) Rule Parse
+bool RuleParser::parseListOperationAndOutput() {
     // message << player list >> << string expression >>;
     // scores << list of keys >>;
     // extend << named list >> with << list expression >> ;
@@ -257,7 +268,7 @@ bool RuleParser::parseVerb() {
     // shuffle << named list >> ;
     // sort << named list >> [by << key>>];
     // discard << integer expression >> from << named list >>;
-    static const char* verbs[] = {"message", "discard", "extend", "shuffle", "reverse", "scores", "sort"};
+    static const char* verbs[] = {"message", "discard", "extend", "shuffle", "reverse", "scores", "sort", "deal"};
 
     std::string rawLower = rule.raw;
     std::transform(rawLower.begin(), rawLower.end(), rawLower.begin(),
@@ -279,28 +290,6 @@ bool RuleParser::parseVerb() {
         }
     }
     return false;
-}
-
-// Deal Rule Parse (special handling for structured syntax)
-void RuleParser::parseDeal() {
-    rule.kind = "deal";
-
-    // deal << integer >> to << player list >> from << list >>
-    for (uint32_t i = 0; i < node.getNumChildren(); ++i) {
-        auto child = node.getChild(i);
-        std::string tok = parser.slice(child);
-
-        if (tok == "deal" && i + 1 < node.getNumChildren()) {
-            // Amount to deal
-            rule.attrs["amount"] = parser.parseExpression(node.getChild(i + 1));
-        } else if (tok == "to" && i + 1 < node.getNumChildren()) {
-            // Player list
-            rule.attrs["players"] = parser.parseExpression(node.getChild(i + 1));
-        } else if (tok == "from" && i + 1 < node.getNumChildren()) {
-            // Source list
-            rule.attrs["source"] = parser.parseExpression(node.getChild(i + 1));
-        }
-    }
 }
 
 // Match / Case Rule Parse
@@ -370,7 +359,7 @@ void RuleParser::parseMatch() {
             else {
                 Rule r;
                 RuleParser(parser, bodyNode, r).parse();
-                caseRule.body.push_back(std::move(r));
+                caseRule.body.push_back(r);
             }
         }
 
@@ -440,13 +429,9 @@ void RuleParser::parse() {
         return;
     }
 
-    if (node.getType() == "deal" || rawLower.find("deal ") == 0) {
-        parseDeal();
-        return;
-    }
 
-    // General verbs (message, discard, extend, shuffle, reverse, scores)
-    if (parseVerb()) {
+    // List operations and outputs
+    if (parseListOperationAndOutput()) {
         return;
     }
 
