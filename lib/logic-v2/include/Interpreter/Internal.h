@@ -18,7 +18,7 @@ struct Player {
 };
 
 // Shared GameState snapshot that all rule structs can see.
-// Each rule struct gets a reference to this via Context, so 
+// Each rule struct gets a reference to this via Context, so
 // later they can do things like:
 // - cx.env.variables["winners"] = ...
 // - cx.env.locals["round"] = sg::Value{3}
@@ -35,7 +35,14 @@ struct Environment {
 // - output via out (ostream)
 struct Context {
     Environment& env;
-    std::ostream& out; // used for std::cout demo
+    std::ostream& out;  // used for std::cout demo
+
+    // current depth of rule execution, useful for debugging & indentation
+    int depth = 0;
+    void indent() const {
+        for (int i = 0; i < depth; ++i)
+            out << "  ";  // 2 spaces per depth level
+    }
 
     // TODO| may need to create a tryResolve or similar method
     // TODO| if needed to find a corresponding sg::Value. This

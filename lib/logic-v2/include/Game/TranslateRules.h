@@ -12,4 +12,4 @@ namespace game {
 // interpreter::RuleExecutor variant alternative.
 interpreter::RuleExecutor translateRule(const sg::Rule& rule);
 
-} // namespace game
+}  // namespace game

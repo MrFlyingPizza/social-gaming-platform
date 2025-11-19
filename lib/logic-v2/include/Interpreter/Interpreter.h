@@ -10,7 +10,7 @@
 namespace interpreter {
 
 class Interpreter {
-public:
+  public:
     // Construct an interpreter over a parsed GameSpec.
     // Note: we don't automatically load() in the constructor, to mirror
     // your existing InterpreterDemo flow.
@@ -23,13 +23,16 @@ public:
     void run();
 
     // Access to environment if needed later.
-    Environment& env() { return env_; }
+    Environment& env() {
+        return env_;
+    }
 
-private:
+  private:
     const sg::GameSpec& spec_;
     Environment env_;
     std::ostream& out_;
-    std::deque<RuleExecutor> program_;
+    // ExecNode = RuleExecutor + depth of execution
+    std::deque<ExecNode> program_;
 };
 
 }  // namespace interpreter

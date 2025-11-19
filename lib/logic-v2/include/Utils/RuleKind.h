@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <unordered_map>
+
 #include "Utils/AttributeKeys.h"
 
 // This file and its contents define the RuleKind enum and related utilities.
@@ -14,7 +15,7 @@ enum class RuleKind {
     While,
     InParallel,
     Match,
-    Case, // related to Match
+    Case,  // related to Match
     // List operations
     Extend,
     Reverse,

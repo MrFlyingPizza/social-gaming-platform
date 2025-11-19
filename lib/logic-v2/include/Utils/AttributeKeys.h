@@ -206,4 +206,4 @@ inline constexpr const char* ScoresRule = "scores";
 inline constexpr const char* Assignment = "assignment";
 inline constexpr const char* Assign = "assign";
 
-}  // namespace sg::attr
+}  // namespace sg::attribute_keys

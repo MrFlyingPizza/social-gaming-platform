@@ -10,30 +10,26 @@
 
 namespace interpreter {
 
-using RuleExecutor = std::variant<
-    std::monostate,
-    // Control structures
-    rules::control::ForRule,
-    rules::control::ParallelForRule,
-    rules::control::WhileRule,
-    rules::control::InParallelRule,
-    rules::control::MatchRule,
-    rules::control::CaseRule,
-    rules::control::AssignRule,
-    // List operations
-    rules::listops::ExtendRule,
-    rules::listops::ReverseRule,
-    rules::listops::ShuffleRule,
-    rules::listops::SortRule,
-    rules::listops::DealRule,
-    rules::listops::DiscardRule,
-    // Human input (single type)
-    rules::input::InputRule,
-    // Output
-    rules::output::MessageRule,
-    rules::output::ScoresRule,
-    // Timing
-    rules::timing::TimerRule
->;
+using RuleExecutor =
+    std::variant<std::monostate,
+                 // Control structures
+                 rules::control::ForRule, rules::control::ParallelForRule,
+                 rules::control::WhileRule, rules::control::InParallelRule,
+                 rules::control::MatchRule, rules::control::CaseRule, rules::control::AssignRule,
+                 // List operations
+                 rules::listops::ExtendRule, rules::listops::ReverseRule,
+                 rules::listops::ShuffleRule, rules::listops::SortRule, rules::listops::DealRule,
+                 rules::listops::DiscardRule,
+                 // Human input (single type)
+                 rules::input::InputRule,
+                 // Output
+                 rules::output::MessageRule, rules::output::ScoresRule,
+                 // Timing
+                 rules::timing::TimerRule>;
+
+struct ExecNode {
+    RuleExecutor rule;
+    int depth = 0;
+};
 
 }  // namespace interpreter

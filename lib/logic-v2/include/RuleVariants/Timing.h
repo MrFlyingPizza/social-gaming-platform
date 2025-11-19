@@ -1,7 +1,8 @@
 #pragma once
 
 #include <iostream>
-#include "Interpreter/Internal.h" 
+
+#include "Interpreter/Internal.h"
 
 // Each struct is a stateless executor for its rule kind.
 namespace rules::timing {

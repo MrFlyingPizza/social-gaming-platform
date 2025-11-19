@@ -1,4 +1,5 @@
 #include "Game/TranslateRules.h"
+
 #include "RuleVariants/ControlStructures.h"
 #include "RuleVariants/HumanInput.h"
 #include "RuleVariants/ListOperations.h"
@@ -65,4 +66,4 @@ interpreter::RuleExecutor translateRule(const sg::Rule& rule) {
     }
 }
 
-} // namespace game
+}  // namespace game
