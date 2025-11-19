@@ -24,8 +24,8 @@ logic-v2/
 # Run commands in /build directory
 cd build
 
-# Rebuild if needed
-make
+# Rebuild as needed
+make sg_interpreter_demo
 
 # Run interpreter demo
 ./bin/sg_interpreter_demo ../games/rock-paper-scissors.game
