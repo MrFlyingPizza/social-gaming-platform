@@ -104,6 +104,53 @@ int MessageParser::parseRequiredInt(const json& j,
     return j[fieldName].get<int>();
 }
 
+size_t MessageParser::parseOptionalSizeT(const json& j, 
+                                        const std::string& fieldName, 
+                                        size_t defaultValue) {
+    if (!j.contains(fieldName)) {
+        return defaultValue;
+    }
+    
+    if (!j[fieldName].is_number_integer()) {
+        std::ostringstream oss;
+        oss << "Field '" << fieldName << "' must be an integer";
+        throw MessageParseException(oss.str());
+    }
+    
+    int intValue = j[fieldName].get<int>();
+    if (intValue < 0) {
+        std::ostringstream oss;
+        oss << "Field '" << fieldName << "' must be a non-negative integer";
+        throw MessageParseException(oss.str());
+    }
+    
+    return static_cast<size_t>(intValue);
+}
+
+size_t MessageParser::parseRequiredSizeT(const json& j, 
+                                        const std::string& fieldName) {
+    if (!j.contains(fieldName)) {
+        std::ostringstream oss;
+        oss << "Missing required '" << fieldName << "' field";
+        throw MessageParseException(oss.str());
+    }
+    
+    if (!j[fieldName].is_number_integer()) {
+        std::ostringstream oss;
+        oss << "Field '" << fieldName << "' must be an integer";
+        throw MessageParseException(oss.str());
+    }
+    
+    int intValue = j[fieldName].get<int>();
+    if (intValue < 0) {
+        std::ostringstream oss;
+        oss << "Field '" << fieldName << "' must be a non-negative integer";
+        throw MessageParseException(oss.str());
+    }
+    
+    return static_cast<size_t>(intValue);
+}
+
 bool MessageParser::parseOptionalBool(const json& j, 
                                      const std::string& fieldName, 
                                      bool defaultValue) {

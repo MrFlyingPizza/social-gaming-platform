@@ -54,6 +54,22 @@ public:
                                const std::string& fieldName);
     
     /**
+     * Parse an optional size_t field from JSON.
+     * Returns default value if field is missing.
+     * Throws MessageParseException if field exists but is not an integer.
+     */
+    static size_t parseOptionalSizeT(const nlohmann::json& j, 
+                                    const std::string& fieldName, 
+                                    size_t defaultValue = 0);
+    
+    /**
+     * Parse a required size_t field from JSON.
+     * Throws MessageParseException if field is missing or not an integer.
+     */
+    static size_t parseRequiredSizeT(const nlohmann::json& j, 
+                                    const std::string& fieldName);
+    
+    /**
      * Parse an optional boolean field from JSON.
      * Returns default value if field is missing.
      * Throws MessageParseException if field exists but is not a boolean.

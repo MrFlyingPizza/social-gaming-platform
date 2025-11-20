@@ -125,6 +125,85 @@ TEST_F(MessageParserTest, ParseOptionalIntMissingUsesDefault) {
     EXPECT_EQ(rounds, 3);
 }
 
+// Test parseRequiredSizeT
+TEST_F(MessageParserTest, ParseRequiredSizeTSuccess) {
+    json j;
+    j["gameId"] = 42;
+    
+    size_t gameId = MessageParser::parseRequiredSizeT(j, "gameId");
+    EXPECT_EQ(gameId, 42);
+}
+
+TEST_F(MessageParserTest, ParseRequiredSizeTMissingThrows) {
+    json j;
+    j["other"] = "value";
+    
+    EXPECT_THROW({
+        MessageParser::parseRequiredSizeT(j, "gameId");
+    }, MessageParseException);
+}
+
+TEST_F(MessageParserTest, ParseRequiredSizeTWrongTypeThrows) {
+    json j;
+    j["gameId"] = "not-a-number";
+    
+    EXPECT_THROW({
+        MessageParser::parseRequiredSizeT(j, "gameId");
+    }, MessageParseException);
+}
+
+TEST_F(MessageParserTest, ParseRequiredSizeTNegativeThrows) {
+    json j;
+    j["gameId"] = -1;
+    
+    EXPECT_THROW({
+        MessageParser::parseRequiredSizeT(j, "gameId");
+    }, MessageParseException);
+}
+
+// Test parseOptionalSizeT
+TEST_F(MessageParserTest, ParseOptionalSizeTPresent) {
+    json j;
+    j["playerId"] = 100;
+    
+    size_t playerId = MessageParser::parseOptionalSizeT(j, "playerId", 0);
+    EXPECT_EQ(playerId, 100);
+}
+
+TEST_F(MessageParserTest, ParseOptionalSizeTMissingUsesDefault) {
+    json j;
+    j["other"] = "value";
+    
+    size_t playerId = MessageParser::parseOptionalSizeT(j, "playerId", 99);
+    EXPECT_EQ(playerId, 99);
+}
+
+TEST_F(MessageParserTest, ParseOptionalSizeTWrongTypeThrows) {
+    json j;
+    j["playerId"] = "invalid";
+    
+    EXPECT_THROW({
+        MessageParser::parseOptionalSizeT(j, "playerId", 0);
+    }, MessageParseException);
+}
+
+TEST_F(MessageParserTest, ParseOptionalSizeTNegativeThrows) {
+    json j;
+    j["playerId"] = -5;
+    
+    EXPECT_THROW({
+        MessageParser::parseOptionalSizeT(j, "playerId", 0);
+    }, MessageParseException);
+}
+
+TEST_F(MessageParserTest, ParseOptionalSizeTZeroIsValid) {
+    json j;
+    j["playerId"] = 0;
+    
+    size_t playerId = MessageParser::parseOptionalSizeT(j, "playerId", 99);
+    EXPECT_EQ(playerId, 0);
+}
+
 // Test parseRequiredBool
 TEST_F(MessageParserTest, ParseRequiredBoolSuccess) {
     json j;
