@@ -8,9 +8,9 @@
 namespace rules::timing {
 
 struct TimerRule {
-    const sg::Rule* rule{nullptr};
+    const parser::Rule* rule{nullptr};
     TimerRule() = default;
-    explicit TimerRule(const sg::Rule* r) : rule(r) {}
+    explicit TimerRule(const parser::Rule* r) : rule(r) {}
 
     void operator()(interpreter::Context& cx) const {
         cx.out << "[visit] TimerRule\n";

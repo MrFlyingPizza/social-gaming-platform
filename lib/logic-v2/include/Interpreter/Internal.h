@@ -6,15 +6,16 @@
 #include <vector>
 
 // from parser
-#include "Spec.h"
-#include "Value.h"
+#include "Parser/Spec.h"
+#include "Parser/Value.h"
 
 namespace interpreter {
 
-// TODO: update with Existing player if needed?
 // Minimal player view for interpreter
 struct Player {
-    sg::Map data;
+    int64_t id;
+    std::string name;
+    parser::Map perPlayer; // includes perPlayer fields
 };
 
 // Shared GameState snapshot that all rule structs can see.
@@ -23,11 +24,11 @@ struct Player {
 // - cx.env.variables["winners"] = ...
 // - cx.env.locals["round"] = sg::Value{3}
 struct Environment {
-    sg::Map constants;
-    sg::Map variables;
+    parser::Map constants;
+    parser::Map variables;
     std::vector<Player> players;
-    std::vector<sg::Map> audience;
-    std::unordered_map<std::string, sg::Value> locals;  // loop vars, etc.
+    std::vector<parser::Map> audience;
+    std::unordered_map<std::string, parser::Value> locals;  // loop vars, etc.
 };
 
 // Context is passed to each rule's operator() to allow rules

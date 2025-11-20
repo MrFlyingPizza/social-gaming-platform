@@ -1,26 +1,43 @@
-# tools/logic-v2/CMakeLists.txt
-
-# Interpreter Demo
-add_executable(sg_interpreter_demo
-  InterpreterDemo.cpp
+# ======== Print Helpers Library ========
+add_library(print_helpers
+  src/PrintHelper.cpp
 )
 
-# Link against both the interpreter and the parser
-target_link_libraries(sg_interpreter_demo PRIVATE
-  sg_interpreter
-  sg_parser
+target_include_directories(print_helpers PUBLIC
+  ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+# Link to sg_logic so helpers can access logic headers
+target_link_libraries(print_helpers PUBLIC
+  sg_logic
+)
+
+# ======== Parse Demo ========
+add_executable(sg_parse_demo
+  src/ParseDemo.cpp
+)
+
+target_link_libraries(sg_parse_demo PRIVATE
+  sg_logic
   print_helpers
 )
 
-# Game Demo
+# ======== Interpreter Demo ========
+add_executable(sg_interpreter_demo
+  src/InterpreterDemo.cpp
+)
+
+target_link_libraries(sg_interpreter_demo PRIVATE
+  sg_logic
+  print_helpers
+)
+
+# ======== Game Demo ========
 add_executable(sg_game_demo
-  GameDemo.cpp
+  src/GameDemo.cpp
 )
 
-# Link against both the interpreter and the parser
 target_link_libraries(sg_game_demo PRIVATE
-  sg_parser
-  sg_interpreter
+  sg_logic
+  print_helpers
 )
-
-# No extra include dirs needed: sg_interpreter/sg_parser export PUBLIC headers

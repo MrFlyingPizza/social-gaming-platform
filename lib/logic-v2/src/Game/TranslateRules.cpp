@@ -8,7 +8,7 @@
 
 namespace game {
 
-interpreter::RuleExecutor translateRule(const sg::Rule& rule) {
+interpreter::RuleExecutor translateRule(const parser::Rule& rule) {
     using interpreter::RuleKind;
     using interpreter::toRuleKind;
 

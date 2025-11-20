@@ -8,9 +8,9 @@
 namespace rules::listops {
 
 struct ExtendRule {
-    const sg::Rule* rule{nullptr};
+    const parser::Rule* rule{nullptr};
     ExtendRule() = default;
-    explicit ExtendRule(const sg::Rule* r) : rule(r) {}
+    explicit ExtendRule(const parser::Rule* r) : rule(r) {}
 
     void operator()(interpreter::Context& cx) const {
         cx.out << "[visit] ExtendRule\n";
@@ -18,9 +18,9 @@ struct ExtendRule {
 };
 
 struct ReverseRule {
-    const sg::Rule* rule{nullptr};
+    const parser::Rule* rule{nullptr};
     ReverseRule() = default;
-    explicit ReverseRule(const sg::Rule* r) : rule(r) {}
+    explicit ReverseRule(const parser::Rule* r) : rule(r) {}
 
     void operator()(interpreter::Context& cx) const {
         cx.out << "[visit] ReverseRule\n";
@@ -28,9 +28,9 @@ struct ReverseRule {
 };
 
 struct ShuffleRule {
-    const sg::Rule* rule{nullptr};
+    const parser::Rule* rule{nullptr};
     ShuffleRule() = default;
-    explicit ShuffleRule(const sg::Rule* r) : rule(r) {}
+    explicit ShuffleRule(const parser::Rule* r) : rule(r) {}
 
     void operator()(interpreter::Context& cx) const {
         cx.out << "[visit] ShuffleRule\n";
@@ -38,9 +38,9 @@ struct ShuffleRule {
 };
 
 struct SortRule {
-    const sg::Rule* rule{nullptr};
+    const parser::Rule* rule{nullptr};
     SortRule() = default;
-    explicit SortRule(const sg::Rule* r) : rule(r) {}
+    explicit SortRule(const parser::Rule* r) : rule(r) {}
 
     void operator()(interpreter::Context& cx) const {
         cx.out << "[visit] SortRule\n";
@@ -48,9 +48,9 @@ struct SortRule {
 };
 
 struct DealRule {
-    const sg::Rule* rule{nullptr};
+    const parser::Rule* rule{nullptr};
     DealRule() = default;
-    explicit DealRule(const sg::Rule* r) : rule(r) {}
+    explicit DealRule(const parser::Rule* r) : rule(r) {}
 
     void operator()(interpreter::Context& cx) const {
         cx.out << "[visit] DealRule\n";
@@ -58,9 +58,9 @@ struct DealRule {
 };
 
 struct DiscardRule {
-    const sg::Rule* rule{nullptr};
+    const parser::Rule* rule{nullptr};
     DiscardRule() = default;
-    explicit DiscardRule(const sg::Rule* r) : rule(r) {}
+    explicit DiscardRule(const parser::Rule* r) : rule(r) {}
 
     void operator()(interpreter::Context& cx) const {
         cx.out << "[visit] DiscardRule\n";

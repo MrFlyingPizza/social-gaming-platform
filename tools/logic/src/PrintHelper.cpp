@@ -25,11 +25,12 @@ void printValue(const sg::Value& v, int indent) {
     if (v.isNull()) {
         std::cout << pad << "null\n";
     } else if (v.isBool()) {
-        std::cout << pad << (std::get<bool>(v.v) ? "true" : "false") << "\n";
+        // std::cout << pad << (v.asBool() ? "true" : "false") << "\n";
+        std::cout << pad << v.asBool() << "\n";
     } else if (v.isInt()) {
-        std::cout << pad << std::get<int64_t>(v.v) << "\n";
+        std::cout << pad << v.asInt() << "\n";
     } else if (v.isDouble()) {
-        std::cout << pad << std::get<double>(v.v) << "\n";
+        std::cout << pad << v.asDouble() << "\n";
     } else if (v.isString()) {
         std::cout << pad << "\"" << v.asString() << "\"\n";
     } else if (v.isPair()) {

@@ -8,7 +8,7 @@
 namespace interpreter {
 
 // Helper that appends a rule and all its children to the program deque.
-void appendRuleTree(const sg::Rule& r, std::deque<ExecNode>& program, int depth) {
+void appendRuleTree(const parser::Rule& r, std::deque<ExecNode>& program, int depth) {
     // Translate this rule node into a variant alternative.
     program.push_back(ExecNode{game::translateRule(r), depth});
 
@@ -18,7 +18,7 @@ void appendRuleTree(const sg::Rule& r, std::deque<ExecNode>& program, int depth)
     }
 }
 
-Interpreter::Interpreter(const sg::GameSpec& spec, std::ostream& out)
+Interpreter::Interpreter(const parser::GameSpec& spec, std::ostream& out)
     : spec_(spec), env_{}, out_(out) {}
 /* program_ is populated by an explicit call to load() */
 

@@ -3,8 +3,8 @@
 #include <deque>
 #include <ostream>
 
-#include "Internal.h"
-#include "RuleExecutor.h"
+#include "Interpreter/Internal.h"
+#include "Interpreter/RuleExecutor.h"
 #include "Utils/RuleKind.h"
 
 namespace interpreter {
@@ -14,7 +14,7 @@ class Interpreter {
     // Construct an interpreter over a parsed GameSpec.
     // Note: we don't automatically load() in the constructor, to mirror
     // your existing InterpreterDemo flow.
-    Interpreter(const sg::GameSpec& spec, std::ostream& out);
+    Interpreter(const parser::GameSpec& spec, std::ostream& out);
 
     // Populate the program_ deque with translated rules.
     void load();
@@ -28,10 +28,18 @@ class Interpreter {
     }
 
   private:
-    const sg::GameSpec& spec_;
+    // Storage & Reference to the parsed game spec.
+    const parser::GameSpec& spec_;
+
+    // Execution environment: constants, variables, players, audience, locals.
+    // Initialized from spec_ and used during interpretation.
     Environment env_;
+
+    // Output stream for rule debug/log output.
     std::ostream& out_;
-    // ExecNode = RuleExecutor + depth of execution
+
+    // Holds the program: a deque of rules to execute.
+    // `ExecNode` = Variant of Rule Structs + depth of execution
     std::deque<ExecNode> program_;
 };
 

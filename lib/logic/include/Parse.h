@@ -5,12 +5,18 @@
 
 #include <string>
 #include <string_view>
+#include <fstream>
+#include <sstream>
+#include <iostream>
 
 #include "Spec.h"
 
 extern "C" TSLanguage* tree_sitter_socialgaming();
 
 namespace sg {
+
+// Local helper: read whole file to string.
+std::string slurp(const std::string& path);
 
 // Removes '"' from front and back of a string
 std::string unquote(const std::string&);

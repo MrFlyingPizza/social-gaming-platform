@@ -1,3 +1,4 @@
+#include <cpp-tree-sitter.h>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -5,15 +6,8 @@
 
 #include "PrintHelper.h"
 #include "Interpreter/Interpreter.h"
-#include "Parse.h"
-#include "Spec.h"
-
-static std::string slurp(const std::string& path) {
-    std::ifstream in(path, std::ios::binary);
-    std::ostringstream ss;
-    ss << in.rdbuf();
-    return ss.str();
-}
+#include "Parser/Parse.h"
+#include "Parser/Spec.h"
 
 int main(int argc, char** argv) {
     if (argc < 2) {
@@ -21,12 +15,12 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    const std::string src = slurp(argv[1]);
-    sg::GameSpec spec;
-    sg::Parser(src, spec).parse();
+    const std::string src = parser::slurp(argv[1]);
+    parser::GameSpec spec;
+    parser::Parse(src, spec).parse();
 
     if (argc > 2 && std::string(argv[2]) == "--parse-output") {
-        printers::printAllParse(spec);
+        print_helpers::printAllParse(spec);
     }
 
     std::cout << "=== Interpreter (visitor demo) ===\n";

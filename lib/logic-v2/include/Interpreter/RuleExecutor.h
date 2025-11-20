@@ -27,6 +27,7 @@ using RuleExecutor =
                  // Timing
                  rules::timing::TimerRule>;
 
+// ExecNode holds a RuleExecutor and its depth in the rule tree.
 struct ExecNode {
     RuleExecutor rule;
     int depth = 0;

@@ -3,17 +3,38 @@ Game logic interpreter and rule engine for the Social Gaming platform
 
 ## Project Structure
 ```
-logic-v2/
-├── include/                
-│   ├── Game/               
-│   ├── Interpreter/        
-│   ├── RuleVariants/       
-│   └── Utils/              
-├── src/                
-│   ├── Game/             
-│   └── Interpreter/      
-├── CMakeLists.txt         
-└── README.md               
+lib/
+└── logic-v2/
+    ├── include/
+    │   ├── Game/
+    │   │   └── <.h files here>
+    │   ├── Interpreter/
+    │   │   └── <.h files here>
+    │   ├── Parser/
+    │   │   └── <.h files here>
+    │   ├── RuleVariants/
+    │   │   └── <.h files here>
+    │   └── Utils/
+    │       └── <.h files here>
+    ├── src/
+    │   ├── Game/
+    │   │   └── <.cpp files here>
+    │   ├── Interpreter/
+    │   │   └── <.cpp files here>
+    │   └── Parser/
+    │       └── <.cpp files here>
+    ├── CMakeLists.txt
+    └── README.md
+tools/
+└── logic-v2/
+    ├── include/
+    │   └── PrintHelper.h
+    ├── src/
+    │   ├── GameDemo.cpp
+    │   ├── InterpreterDemo.cpp
+    │   ├── ParseDemo.cpp
+    │   └── PrintHelper.cpp
+    └── CMakeLists.txt            
 ```
 > Generated with [tree.nathanfriend.com](https://tree.nathanfriend.com/)
 
@@ -24,14 +45,14 @@ logic-v2/
 # Run commands in /build directory
 cd build
 
-# Rebuild as needed
+# Rebuild desired target as needed
 make sg_interpreter_demo
 
-# Run interpreter demo
-./bin/sg_interpreter_demo ../games/rock-paper-scissors.game
+# Run interpreter demo (optional parse output)
+./bin/sg_interpreter_demo ../games/rock-paper-scissors.game [--parse-output]
 
-# Run with parse output
-./bin/sg_interpreter_demo ../games/rock-paper-scissors.game --parse-output
+# Run game demo
+./bin/sg_game_demo ../games/rock-paper-scissors.game
 ```
 
 ## Implementation Info

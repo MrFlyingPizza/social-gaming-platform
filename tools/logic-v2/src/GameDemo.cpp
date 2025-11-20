@@ -1,3 +1,4 @@
+#include <cpp-tree-sitter.h>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -15,8 +16,8 @@ int main(int argc, char** argv) {
 
     const std::string path = argv[1];
 
-    // For now, host name is a simple string sg::Value.
-    sg::Value hostName = {"host-player"};
+    // For now, host name is a simple string
+    std::string hostName = "host-player";
     std::size_t gameID = 1;
 
     std::cout << "=== Game demo (interpreter + visitor) ===\n";
@@ -25,15 +26,15 @@ int main(int argc, char** argv) {
     game::Game game(gameID, hostName, path, std::cout);
 
     // Start the game: this loads the spec into the interpreter.
-    game.startGame();
+    // game.startGame();
 
-    // Simple loop: with the current implementation, this will
-    // execute exactly once, because step() marks running_ = false
-    // after interpreter.run() finishes its program.
-    while (game.running()) {
-        std::cout << "[GameDemo] Calling step()...\n";
-        game.step();
-    }
+    // // Simple loop: with the current implementation, this will
+    // // execute exactly once, because step() marks running_ = false
+    // // after interpreter.run() finishes its program.
+    // while (game.running()) {
+    //     std::cout << "[GameDemo] Calling step()...\n";
+    //     game.step();
+    // }
 
     std::cout << "=== End of game demo ===\n";
 

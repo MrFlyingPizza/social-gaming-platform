@@ -9,15 +9,15 @@ namespace rules::control {
 
 struct ForRule {
     // Pointer to the original parsed rule node (for future use).
-    const sg::Rule* rule{nullptr};
+    const parser::Rule* rule{nullptr};
 
     // Default constructor – needed so ForRule can be default-constructed
     // inside std::variant and containers.
     ForRule() = default;
 
-    // Explicit constructor taking a pointer to the sg::Rule this
+    // Explicit constructor taking a pointer to the parser::Rule this
     // ForRule instance corresponds to.
-    explicit ForRule(const sg::Rule* r) : rule(r) {}
+    explicit ForRule(const parser::Rule* r) : rule(r) {}
 
     // The "visitor" function: this is what std::visit calls when the
     // variant currently holds a ForRule.
@@ -27,9 +27,9 @@ struct ForRule {
 };
 
 struct ParallelForRule {
-    const sg::Rule* rule{nullptr};
+    const parser::Rule* rule{nullptr};
     ParallelForRule() = default;
-    explicit ParallelForRule(const sg::Rule* r) : rule(r) {}
+    explicit ParallelForRule(const parser::Rule* r) : rule(r) {}
 
     void operator()(interpreter::Context& cx) const {
         cx.out << "[visit] ParallelForRule\n";
@@ -37,9 +37,9 @@ struct ParallelForRule {
 };
 
 struct WhileRule {
-    const sg::Rule* rule{nullptr};
+    const parser::Rule* rule{nullptr};
     WhileRule() = default;
-    explicit WhileRule(const sg::Rule* r) : rule(r) {}
+    explicit WhileRule(const parser::Rule* r) : rule(r) {}
 
     void operator()(interpreter::Context& cx) const {
         cx.out << "[visit] WhileRule\n";
@@ -47,9 +47,9 @@ struct WhileRule {
 };
 
 struct InParallelRule {
-    const sg::Rule* rule{nullptr};
+    const parser::Rule* rule{nullptr};
     InParallelRule() = default;
-    explicit InParallelRule(const sg::Rule* r) : rule(r) {}
+    explicit InParallelRule(const parser::Rule* r) : rule(r) {}
 
     void operator()(interpreter::Context& cx) const {
         cx.out << "[visit] InParallelRule\n";
@@ -57,9 +57,9 @@ struct InParallelRule {
 };
 
 struct MatchRule {
-    const sg::Rule* rule{nullptr};
+    const parser::Rule* rule{nullptr};
     MatchRule() = default;
-    explicit MatchRule(const sg::Rule* r) : rule(r) {}
+    explicit MatchRule(const parser::Rule* r) : rule(r) {}
 
     void operator()(interpreter::Context& cx) const {
         cx.out << "[visit] MatchRule\n";
@@ -68,10 +68,10 @@ struct MatchRule {
 
 // Case is related to MatchRule and represents individual cases within a match statement
 struct CaseRule {
-    const sg::Rule* rule{nullptr};
+    const parser::Rule* rule{nullptr};
 
     CaseRule() = default;
-    explicit CaseRule(const sg::Rule* r) : rule(r) {}
+    explicit CaseRule(const parser::Rule* r) : rule(r) {}
 
     void operator()(interpreter::Context& cx) const {
         cx.out << "[visit] CaseRule\n";
@@ -80,10 +80,10 @@ struct CaseRule {
 
 // assign is a "core" statement rule (like for, while, match), not a list op, IO, or timing rule
 struct AssignRule {
-    const sg::Rule* rule{nullptr};
+    const parser::Rule* rule{nullptr};
 
     AssignRule() = default;
-    explicit AssignRule(const sg::Rule* r) : rule(r) {}
+    explicit AssignRule(const parser::Rule* r) : rule(r) {}
 
     void operator()(interpreter::Context& cx) const {
         cx.out << "[visit] AssignRule\n";
