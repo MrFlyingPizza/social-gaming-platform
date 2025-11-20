@@ -3,14 +3,15 @@
 
 #include <string>
 #include <vector>
+
 #include "Expression.h"
 #include "Value.h"
 
 namespace sg {
 
 struct Rule {
-    std::string kind;          // short keyword (e.g., "for", "message", "match")
-    std::string raw;           // raw source text for this statement
+    std::string kind;  // short keyword (e.g., "for", "message", "match")
+    std::string raw;   // raw source text for this statement
     Expression expr;
     Map attrs;                 // keyed attributes (values use existing Value type)
     std::vector<Value> exprs;  // Positional expressions used by many statements (e.g., exprs in

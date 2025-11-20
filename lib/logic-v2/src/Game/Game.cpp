@@ -2,6 +2,7 @@
 
 #include <cassert>
 #include <fstream>
+#include <iostream>
 #include <sstream>
 
 #include "Parse.h"
@@ -16,9 +17,7 @@ std::string Game::slurp(const std::string& path) {
     return ss.str();
 }
 
-Game::Game(std::size_t id,
-           const sg::Value& hostName,
-           const std::string& gameFile,
+Game::Game(std::size_t id, const sg::Value& hostName, const std::string& gameFile,
            std::ostream& out)
     : gameID_(id),
       hostName_{},
@@ -30,14 +29,15 @@ Game::Game(std::size_t id,
       interp_(spec_, out),
       running_{false},
       outbound_{} {
-
     // Host name must be a string for now.
     assert(hostName.isString());
     hostName_ = hostName.asString();
 
     // Initialize players_ map with host entry.
-    sg::Map hostState;  // Empty per-player state for now.
-    players_.insert({hostName_, sg::Value(std::move(hostState))});
+    // We want each player to have a per-player Map value.
+    sg::Value hostStateVal;
+    hostStateVal.v = sg::Map{};  // Value holds an empty Map
+    players_.emplace(hostName_, std::move(hostStateVal));
 
     // Parse .game file into spec_.
     const std::string src = slurp(gameFile_);
@@ -48,8 +48,9 @@ Game::Game(std::size_t id,
 void Game::addPlayer(const sg::Value& playerName) {
     assert(playerName.isString());
 
-    sg::Map playerState;  // per-player state starts empty
-    players_.insert({playerName.asString(), sg::Value(std::move(playerState))});
+    sg::Value playerStateVal;
+    playerStateVal.v = sg::Map{};  // each new player also starts with an empty Map
+    players_.emplace(playerName.asString(), std::move(playerStateVal));
 }
 
 // player leaves
@@ -64,11 +65,7 @@ void Game::removePlayer(const std::string& name) {
 }
 
 void Game::startGame() {
-    // rule execution is entirely delegated to the interpreter.
-    // For now, we simply build the interpreter program.
-    //
-    // Later, when we wire Environment to spec (constants/variables/per-player),
-    // this will also be where we seed interpreter::Environment.
+    // Build the interpreter program from the parsed spec.
     interp_.load();
 
     std::cout << "Game " << gameID_ << " has started!\n";
