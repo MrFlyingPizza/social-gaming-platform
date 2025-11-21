@@ -134,7 +134,7 @@ void RuleParser::parseInParallel() {
             for (uint32_t j = i + 1; j < node.getNumChildren(); ++j) {
                 auto next = node.getChild(j);
                 if (next.isNamed()) {
-                    rule.attrs["variable"] = parser.parseExpression(next);
+                    rule.flattenedExprList = parser.parseRuleExpression(next);
                     break;
                 }
             }
@@ -285,7 +285,7 @@ bool RuleParser::parseListOperationAndOutput() {
             auto firstNamed = node.getNamedChild(0);
             if (firstNamed.getType() == v) {
                 rule.kind = v;
-                rule.flattenedExprList = parser.parseRuleExpression(firstNamed);
+                parseChildrenExpressions(firstNamed);
                 return true;
             }
         }
@@ -331,7 +331,7 @@ void RuleParser::parseMatch() {
         for (int k = 0; k < arrowPos; ++k) {
             auto child = caseNode.getChild(k);
             if (child.isNamed()) {
-                caseRule.attrs["pattern"] = parser.parseExpression(child);
+                rule.flattenedExprList = parser.parseRuleExpression(child);
                 foundPattern = true;
                 break;
             }

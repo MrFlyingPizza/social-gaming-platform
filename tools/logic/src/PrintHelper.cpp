@@ -148,7 +148,12 @@ void printExpr(sg::Expression expr, int indent) {
             std::cout << pad << "  Variable: " << node.name << "\n";
         }
         else if constexpr (std::is_same_v<T, bool>) {
-            std::cout << pad << "  Bool literal: " << node << "\n";
+            if (node == 1){
+                std::cout << pad << "  Bool literal: true" << "\n";
+            }
+            else{
+                std::cout << pad << "  Bool literal: false"  << "\n";
+            }
         }
         else if constexpr (std::is_same_v<T, int>) {
             std::cout << pad << "  Int literal: " << node << "\n";
