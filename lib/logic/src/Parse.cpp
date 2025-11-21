@@ -180,6 +180,57 @@ void Parser::parseRoot(const ts::Node& root) {
     }
 }
 
+/*
+    Flattens the expression into separate objects
+*/
+std::vector<Expression> Parser::parseRuleExpression(const ts::Node& n) const {
+    std::vector<Expression> root;
+    //help determine which side we are on
+    for (uint32_t i = 0; i < n.getNumChildren(); ++i){
+        ts::Node ch = n.getChild(i);
+        auto childExprs = parseRuleExpression(ch);
+        root.insert(root.end(), childExprs.begin(), childExprs.end());
+    }
+    std::string text = slice(n);
+    if (n.getType() != "expression"){
+        //check if its an operator otherwise we ignore
+        if (!n.isNamed()){
+            if(auto maybeOp = stringToOperator(text)){
+                Expression e(*maybeOp);
+                root.push_back(e);
+            }
+        }//using Kind = std::variant<ActionKeyword, IdentifierKeyword, Operator, VariableName, bool, int>;
+        else{
+            if(auto maybeAct = stringToActionKeyword(text)){
+                Expression e(*maybeAct);
+                root.push_back(e);
+            }
+            else if (auto maybeIdent = stringToIdentKeyword(text)){
+                Expression e(*maybeIdent);
+                root.push_back(e);
+            }
+            else if (n.getType() == "boolean"){
+                Expression e(stob(text));
+                root.push_back(e);
+            }
+            else if (n.getType() == "number"){
+                Expression e(stoi(text));
+                root.push_back(e);
+            }//should be variable name
+            else if (n.getType() == "identifier"){
+                VariableName var;
+                var.name = text;
+                Expression e(var);
+                root.push_back(e);
+            }
+            else{
+                //otherwise we ignore
+            }
+        }
+    }
+    return root;
+}
+
 Parser::Parser(const std::string& source, GameSpec& spec) noexcept : source(source), spec(spec) {}
 
 void Parser::parse() {
