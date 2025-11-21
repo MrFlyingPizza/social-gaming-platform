@@ -30,13 +30,12 @@ namespace sg {
         // Input
         void parseInput();
 
-        // List Operations
-        void parseDeal();
-
         // Assignment
         void parseAssignment();
 
-        bool parseVerb();
+        // List Operations + Outputs
+        bool parseListOperationAndOutput();
+
         void parseChildrenExpressions(const ts::Node& node);
     };
 
