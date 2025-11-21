@@ -199,7 +199,7 @@ std::vector<Expression> Parser::parseRuleExpression(const ts::Node& n) const {
                 Expression e(*maybeOp);
                 root.push_back(e);
             }
-        }//using Kind = std::variant<ActionKeyword, IdentifierKeyword, Operator, VariableName, bool, int>;
+        }//parse remaining kinds
         else{
             if(auto maybeAct = stringToActionKeyword(text)){
                 Expression e(*maybeAct);

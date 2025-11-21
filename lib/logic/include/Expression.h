@@ -26,10 +26,9 @@ namespace sg {
     //helpers for implementation later in evaluator or in parseRules
     std::string actionKeywordToString(int keyword);
     std::string identKeywordToString(int keyword);
-    std::string operatorToString(Operator op);
+    std::string operatorToString(int op);
     std::optional<ActionKeyword> stringToActionKeyword(const std::string& s);
     std::optional<Operator> stringToOperator(std::string opType);
     std::optional<IdentifierKeyword> stringToIdentKeyword(const std::string& s);
     bool stob(std::string s);
-    void printExpr(std::vector<Expression> exprList);
 };

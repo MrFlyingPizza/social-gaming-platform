@@ -59,8 +59,9 @@ void RuleParser::parseFor(bool isParallel) {
         if (parser.slice(node.getChild(i)) == "in") {
             if (i > 0)
                 rule.attrs["var"] = parser.parseExpression(node.getChild(i - 1));
-            if (i + 1 < node.getNumChildren())
-                rule.attrs["iterable"] = parser.parseExpression(node.getChild(i + 1));
+            if (i + 1 < node.getNumChildren()){
+                rule.flattenedExprList = parser.parseRuleExpression(node.getChild(i + 1));
+            }
             break;
         }
     }
@@ -77,7 +78,7 @@ void RuleParser::parseWhile() {
     //      << statement list >>
     //   }
     if (node.getNumNamedChildren() > 0) {
-        rule.attrs["condition"] = parser.parseExpression(node.getNamedChild(0));
+        rule.flattenedExprList = parser.parseRuleExpression(node.getNamedChild(0));
     }
 
     // Body is the last named child
@@ -266,14 +267,14 @@ bool RuleParser::parseVerb() {
     for (auto v : verbs) {
         if (node.getType() == v || rawLower.find(v) == 0) {
             rule.kind = v;
-            parseChildrenExpressions(node);
+            rule.flattenedExprList = parser.parseRuleExpression(node);
             return true;
         }
         if (node.getNumNamedChildren() > 0) {
             auto firstNamed = node.getNamedChild(0);
             if (firstNamed.getType() == v) {
                 rule.kind = v;
-                parseChildrenExpressions(firstNamed);
+                rule.flattenedExprList = parser.parseRuleExpression(firstNamed);
                 return true;
             }
         }
@@ -313,7 +314,7 @@ void RuleParser::parseMatch() {
     //    ...
     //  }
     if (node.getNumNamedChildren() > 0) {
-        rule.attrs["target"] = Value{parser.slice(node.getNamedChild(0))};
+        rule.flattenedExprList = parser.parseRuleExpression(node.getNamedChild(0));
     }
 
     for (uint32_t i = 1; i < node.getNumNamedChildren(); ++i) {

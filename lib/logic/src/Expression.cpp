@@ -81,32 +81,6 @@ namespace sg {
         return std::nullopt;
     };
 
-    void printExpr(std::vector<Expression> exprList) {
-        for (const auto& expr : exprList) {  // iterate over all expressions
-            std::visit([](auto&& node) {
-                using T = std::decay_t<decltype(node)>;
-                if constexpr (std::is_same_v<T, sg::ActionKeyword>) {
-                    std::cout << "ActionKeyword: " << sg::actionKeywordToString(static_cast<int>(node)) << "\n";
-                } 
-                else if constexpr (std::is_same_v<T, sg::IdentifierKeyword>) {
-                    std::cout << "IdentifierKeyword: " << sg::identKeywordToString(static_cast<int>(node)) << "\n";
-                }
-                else if constexpr (std::is_same_v<T, sg::VariableName>) {
-                    std::cout << "Variable: " << node.name << "\n";
-                }
-                else if constexpr (std::is_same_v<T, bool>) {
-                    std::cout << "Bool literal: " << node << "\n";
-                }
-                else if constexpr (std::is_same_v<T, int>) {
-                    std::cout << "Int literal: " << node << "\n";
-                }
-                else if constexpr (std::is_same_v<T, sg::Operator>) {
-                    std::cout << "Operator: " << sg::operatorToString(static_cast<int>(node)) << "\n";
-                }
-            }, expr.node); // visit the node inside each expression
-        }
-    }
-
     bool stob(std::string s){
         if (s == "true"){
             return true;
