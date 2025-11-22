@@ -192,39 +192,47 @@ void RuleParser::parseInput() {
         rule.attrs["input_type"] = Value{"vote"};
     }
 
-    for (uint32_t i = 0; i < node.getNumChildren(); ++i) {
-        auto ch = node.getChild(i);
-        std::string tok = parser.slice(ch);
-        if (tok == "input" && i + 1 < node.getNumChildren()) {
-            auto maybe = node.getChild(i + 1);
-            if (maybe.isNamed() && maybe.getType() == "identifier")
-                rule.attrs["var"] = parser.parseExpression(maybe);
-        } else if (tok == "to" && i + 1 < node.getNumChildren()) {
+    // Parse "to" target
+    for (uint32_t i = 0; i + 1 < node.getNumChildren(); ++i) {
+        std::string tok = parser.slice(node.getChild(i));
+        if (tok == "to") {
             rule.attrs["to"] = parser.parseExpression(node.getChild(i + 1));
+            break;
         }
     }
 
-    Map labeled;
-    bool sawLabeled = false;
+    // Parse inline key:value pairs as sub-rules
     for (uint32_t i = 0; i + 1 < node.getNumChildren(); ++i) {
         auto keyNode = node.getChild(i);
         std::string keyText = parser.slice(keyNode);
-        if (!keyNode.isNamed() && keyText.size() && keyText.back() == ':') {
+        if (!keyNode.isNamed() && !keyText.empty() && keyText.back() == ':') {
             std::string key = keyText.substr(0, keyText.size() - 1);
             auto valNode = node.getChild(i + 1);
-            labeled[key] = parser.parseExpression(valNode);
-            sawLabeled = true;
+
+            // Create a sub-rule for each attribute
+            Rule attrRule;
+            attrRule.kind = key;  // "prompt", "choices", "target", "timeout", "range"
+            attrRule.raw = parser.slice(valNode);
+            attrRule.flattenedExprList = parser.parseRuleExpression(valNode);
+
+            rule.body.push_back(std::move(attrRule));
             ++i;
         }
     }
 
-    if (sawLabeled) {
-        rule.attrs["attrs"] = Value{std::move(labeled)};
-    } else {
+    // Fallback: parse value_map as sub-rules
+    if (rule.body.empty()) {
         for (uint32_t i = 0; i < node.getNumNamedChildren(); ++i) {
             auto ch = node.getNamedChild(i);
-            if (ch.getType() == "value_map" || ch.getType() == "setup" || ch.getType() == "block") {
-                rule.attrs["attrs"] = Value{parser.parseValueMap(ch)};
+            auto childType = ch.getType();
+            if (childType == "value_map" || childType == "setup" || childType == "block" || childType == "body") {
+                auto valueMap = parser.parseValueMap(ch);
+                for (const auto& [key, val] : valueMap) {
+                    Rule attrRule;
+                    attrRule.kind = key;
+                    attrRule.attrs["value"] = val;
+                    rule.body.push_back(std::move(attrRule));
+                }
                 break;
             }
         }
