@@ -180,6 +180,56 @@ void Parser::parseRoot(const ts::Node& root) {
     }
 }
 
+/*
+    Flattens the expression into separate objects
+*/
+std::vector<Expression> Parser::parseRuleExpression(const ts::Node& n) const {
+    std::vector<Expression> exprList;
+    for (uint32_t i = 0; i < n.getNumChildren(); ++i){
+        ts::Node ch = n.getChild(i);
+        auto childExprs = parseRuleExpression(ch);
+        exprList.insert(exprList.end(), childExprs.begin(), childExprs.end());
+    }
+    std::string text = slice(n);
+    if (n.getType() != "expression"){
+        //check if its an operator otherwise we ignore
+        if (!n.isNamed()){
+            if(auto maybeOp = stringToOperator(text)){
+                Expression e(*maybeOp);
+                exprList.push_back(e);
+            }
+        }//parse remaining kinds
+        else{
+            if(auto maybeAct = stringToActionKeyword(text)){
+                Expression e(*maybeAct);
+                exprList.push_back(e);
+            }
+            else if (auto maybeIdent = stringToIdentKeyword(text)){
+                Expression e(*maybeIdent);
+                exprList.push_back(e);
+            }
+            else if (n.getType() == "boolean"){
+                Expression e(stob(text));
+                exprList.push_back(e);
+            }
+            else if (n.getType() == "number"){
+                Expression e(stoi(text));
+                exprList.push_back(e);
+            }//should be variable name
+            else if (n.getType() == "identifier"){
+                VariableName var;
+                var.name = text;
+                Expression e(var);
+                exprList.push_back(e);
+            }
+            else{
+                //otherwise we ignore
+            }
+        }
+    }
+    return exprList;
+}
+
 Parser::Parser(const std::string& source, GameSpec& spec) noexcept : source(source), spec(spec) {}
 
 void Parser::parse() {
