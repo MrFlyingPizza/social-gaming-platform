@@ -122,11 +122,47 @@ void printRule(const sg::Rule& r, int indent) {
         }
     }
 
+    if (!r.flattenedExprList.empty()){
+        std::cout << pad << "  Expression:\n";
+        for (const auto& e : r.flattenedExprList)
+            printExpr(e, indent + 4);
+    }
+
     if (!r.body.empty()) {
         std::cout << pad << "  body:\n";
         for (const auto& b : r.body)
             printRule(b, indent + 4);
     }
+}
+
+void printExpr(sg::Expression expr, int indent) {
+    std::string pad(indent, ' ');
+    std::visit([pad](auto&& node) {
+        using T = std::decay_t<decltype(node)>;
+        if constexpr (std::is_same_v<T, sg::ActionKeyword>) {
+            std::cout << pad << "  ActionKeyword: " << sg::actionKeywordToString(static_cast<int>(node)) << "\n";
+        } 
+        else if constexpr (std::is_same_v<T, sg::IdentifierKeyword>) {
+            std::cout << pad << "  IdentifierKeyword: " << sg::identKeywordToString(static_cast<int>(node)) << "\n";
+        }
+        else if constexpr (std::is_same_v<T, sg::VariableName>) {
+            std::cout << pad << "  Variable: " << node.name << "\n";
+        }
+        else if constexpr (std::is_same_v<T, bool>) {
+            if (node == 1){
+                std::cout << pad << "  Bool literal: true" << "\n";
+            }
+            else{
+                std::cout << pad << "  Bool literal: false"  << "\n";
+            }
+        }
+        else if constexpr (std::is_same_v<T, int>) {
+            std::cout << pad << "  Int literal: " << node << "\n";
+        }
+        else if constexpr (std::is_same_v<T, sg::Operator>) {
+            std::cout << pad << "  Operator: " << sg::operatorToString(static_cast<int>(node)) << "\n";
+        }
+    }, expr.node); // visit the node inside each expression
 }
 
 void printRules(const std::vector<sg::Rule>& rules) {

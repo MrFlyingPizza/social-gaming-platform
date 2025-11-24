@@ -28,17 +28,16 @@ class RuleParser {
     // Timing
     void parseTimer();
 
-    // Input
-    void parseInput();
-
-    // List Operations
-    void parseDeal();
+        // Input
+        void parseInput();
 
     // Assignment
     void parseAssignment();
 
-    bool parseVerb();
-    void parseChildrenExpressions(const ts::Node& node);
-};
+        // List Operations + Outputs
+        bool parseListOperationAndOutput();
+
+        void parseChildrenExpressions(const ts::Node& node);
+    };
 
 }  // namespace sg

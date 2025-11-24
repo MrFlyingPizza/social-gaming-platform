@@ -66,6 +66,7 @@ class Parser {
      */
     Value parseExpression(const ts::Node&) const;
 
+    std::vector<Expression> parseRuleExpression(const ts::Node& n) const;
     /**
      * Parses a list from the source string located by the given node.
      * Defaults to an empty list.
