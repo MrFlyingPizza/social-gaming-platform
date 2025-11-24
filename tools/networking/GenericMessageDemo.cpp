@@ -10,7 +10,6 @@
 
 #include "GenericMessage.h"
 #include "Message.h"
-#include "MessageStubs.h"
 
 using namespace networking;
 using json = nlohmann::json;
