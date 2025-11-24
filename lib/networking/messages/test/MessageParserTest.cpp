@@ -248,3 +248,268 @@ TEST_F(MessageParserTest, ValidateAndParseInvalidJsonThrows) {
         MessageParser::validateAndParse(jsonStr);
     }, MessageParseException);
 }
+
+// Test template parseRequired<int>
+TEST_F(MessageParserTest, TemplateParseRequiredIntSuccess) {
+    json j;
+    j["count"] = 42;
+    
+    int count = MessageParser::parseRequired<int>(j, "count");
+    EXPECT_EQ(count, 42);
+}
+
+TEST_F(MessageParserTest, TemplateParseRequiredIntMissingThrows) {
+    json j;
+    j["other"] = "value";
+    
+    EXPECT_THROW({
+        MessageParser::parseRequired<int>(j, "count");
+    }, MessageParseException);
+}
+
+TEST_F(MessageParserTest, TemplateParseRequiredIntWrongTypeThrows) {
+    json j;
+    j["count"] = "not-a-number";
+    
+    EXPECT_THROW({
+        MessageParser::parseRequired<int>(j, "count");
+    }, MessageParseException);
+}
+
+// Test template parseOptional<int>
+TEST_F(MessageParserTest, TemplateParseOptionalIntPresent) {
+    json j;
+    j["count"] = 100;
+    
+    int count = MessageParser::parseOptional<int>(j, "count", 50);
+    EXPECT_EQ(count, 100);
+}
+
+TEST_F(MessageParserTest, TemplateParseOptionalIntMissingUsesDefault) {
+    json j;
+    j["other"] = "value";
+    
+    int count = MessageParser::parseOptional<int>(j, "count", 75);
+    EXPECT_EQ(count, 75);
+}
+
+TEST_F(MessageParserTest, TemplateParseOptionalIntWrongTypeThrows) {
+    json j;
+    j["count"] = true;
+    
+    EXPECT_THROW({
+        MessageParser::parseOptional<int>(j, "count", 0);
+    }, MessageParseException);
+}
+
+// Test template parseRequired<size_t>
+TEST_F(MessageParserTest, TemplateParseRequiredSizeTSuccess) {
+    json j;
+    j["id"] = 999;
+    
+    size_t id = MessageParser::parseRequired<size_t>(j, "id");
+    EXPECT_EQ(id, 999);
+}
+
+TEST_F(MessageParserTest, TemplateParseRequiredSizeTMissingThrows) {
+    json j;
+    j["other"] = "value";
+    
+    EXPECT_THROW({
+        MessageParser::parseRequired<size_t>(j, "id");
+    }, MessageParseException);
+}
+
+TEST_F(MessageParserTest, TemplateParseRequiredSizeTNegativeThrows) {
+    json j;
+    j["id"] = -10;
+    
+    EXPECT_THROW({
+        MessageParser::parseRequired<size_t>(j, "id");
+    }, MessageParseException);
+}
+
+// Test template parseOptional<size_t>
+TEST_F(MessageParserTest, TemplateParseOptionalSizeTPresent) {
+    json j;
+    j["id"] = 555;
+    
+    size_t id = MessageParser::parseOptional<size_t>(j, "id", 0);
+    EXPECT_EQ(id, 555);
+}
+
+TEST_F(MessageParserTest, TemplateParseOptionalSizeTMissingUsesDefault) {
+    json j;
+    j["other"] = "value";
+    
+    size_t id = MessageParser::parseOptional<size_t>(j, "id", 777);
+    EXPECT_EQ(id, 777);
+}
+
+TEST_F(MessageParserTest, TemplateParseOptionalSizeTZeroIsValid) {
+    json j;
+    j["id"] = 0;
+    
+    size_t id = MessageParser::parseOptional<size_t>(j, "id", 999);
+    EXPECT_EQ(id, 0);
+}
+
+// Test template parseRequired<bool>
+TEST_F(MessageParserTest, TemplateParseRequiredBoolSuccess) {
+    json j;
+    j["active"] = true;
+    
+    bool active = MessageParser::parseRequired<bool>(j, "active");
+    EXPECT_TRUE(active);
+}
+
+TEST_F(MessageParserTest, TemplateParseRequiredBoolMissingThrows) {
+    json j;
+    j["other"] = "value";
+    
+    EXPECT_THROW({
+        MessageParser::parseRequired<bool>(j, "active");
+    }, MessageParseException);
+}
+
+TEST_F(MessageParserTest, TemplateParseRequiredBoolWrongTypeThrows) {
+    json j;
+    j["active"] = 1;
+    
+    EXPECT_THROW({
+        MessageParser::parseRequired<bool>(j, "active");
+    }, MessageParseException);
+}
+
+// Test template parseOptional<bool>
+TEST_F(MessageParserTest, TemplateParseOptionalBoolPresent) {
+    json j;
+    j["enabled"] = false;
+    
+    bool enabled = MessageParser::parseOptional<bool>(j, "enabled", true);
+    EXPECT_FALSE(enabled);
+}
+
+TEST_F(MessageParserTest, TemplateParseOptionalBoolMissingUsesDefault) {
+    json j;
+    j["other"] = "value";
+    
+    bool enabled = MessageParser::parseOptional<bool>(j, "enabled", true);
+    EXPECT_TRUE(enabled);
+}
+
+// Test template parseRequired<std::string>
+TEST_F(MessageParserTest, TemplateParseRequiredStringSuccess) {
+    json j;
+    j["name"] = "TestGame";
+    
+    std::string name = MessageParser::parseRequired<std::string>(j, "name");
+    EXPECT_EQ(name, "TestGame");
+}
+
+TEST_F(MessageParserTest, TemplateParseRequiredStringMissingThrows) {
+    json j;
+    j["other"] = "value";
+    
+    EXPECT_THROW({
+        MessageParser::parseRequired<std::string>(j, "name");
+    }, MessageParseException);
+}
+
+TEST_F(MessageParserTest, TemplateParseRequiredStringWrongTypeThrows) {
+    json j;
+    j["name"] = 12345;
+    
+    EXPECT_THROW({
+        MessageParser::parseRequired<std::string>(j, "name");
+    }, MessageParseException);
+}
+
+// Test template parseOptional<std::string>
+TEST_F(MessageParserTest, TemplateParseOptionalStringPresent) {
+    json j;
+    j["title"] = "Welcome";
+    
+    std::string title = MessageParser::parseOptional<std::string>(j, "title", "Default");
+    EXPECT_EQ(title, "Welcome");
+}
+
+TEST_F(MessageParserTest, TemplateParseOptionalStringMissingUsesDefault) {
+    json j;
+    j["other"] = "value";
+    
+    std::string title = MessageParser::parseOptional<std::string>(j, "title", "DefaultTitle");
+    EXPECT_EQ(title, "DefaultTitle");
+}
+
+TEST_F(MessageParserTest, TemplateParseOptionalStringEmptyIsValid) {
+    json j;
+    j["title"] = "";
+    
+    std::string title = MessageParser::parseOptional<std::string>(j, "title", "Default");
+    EXPECT_EQ(title, "");
+}
+
+// Some extra tests to see if our JsonTypeChecker<T> works
+// The main reason for these tests is that I realized somewhere along the line that
+// nlohmann::json actually doesn't enforce type checking and lets you convert
+// from int to bool, double, float, etc...
+// Test Bool into Int check
+TEST_F(MessageParserTest, TemplateParseRequiredIntRejectsBool) {
+    json j;
+    j["value"] = true;
+    
+    EXPECT_THROW({
+        MessageParser::parseRequired<int>(j, "value");
+    }, MessageParseException);
+}
+
+// Test String into Int check
+TEST_F(MessageParserTest, TemplateParseRequiredIntRejectsString) {
+    json j;
+    j["value"] = "42";
+    
+    EXPECT_THROW({
+        MessageParser::parseRequired<int>(j, "value");
+    }, MessageParseException);
+}
+
+// Test Int into Bool check
+TEST_F(MessageParserTest, TemplateParseRequiredBoolRejectsInt) {
+    json j;
+    j["value"] = 1;
+    
+    EXPECT_THROW({
+        MessageParser::parseRequired<bool>(j, "value");
+    }, MessageParseException);
+}
+
+// Test String into Bool check
+TEST_F(MessageParserTest, TemplateParseRequiredBoolRejectsString) {
+    json j;
+    j["value"] = "true";
+    
+    EXPECT_THROW({
+        MessageParser::parseRequired<bool>(j, "value");
+    }, MessageParseException);
+}
+
+// Test Int into String check
+TEST_F(MessageParserTest, TemplateParseRequiredStringRejectsInt) {
+    json j;
+    j["value"] = 123;
+    
+    EXPECT_THROW({
+        MessageParser::parseRequired<std::string>(j, "value");
+    }, MessageParseException);
+}
+
+// Test Bool into String check
+TEST_F(MessageParserTest, TemplateParseRequiredStringRejectsBool) {
+    json j;
+    j["value"] = false;
+    
+    EXPECT_THROW({
+        MessageParser::parseRequired<std::string>(j, "value");
+    }, MessageParseException);
+}
