@@ -3,7 +3,7 @@
 
 #include <string>
 #include <vector>
-
+#include "Parser/ExpressionParser.h"
 #include "Parser/Value.h"
 
 namespace parser {
@@ -11,6 +11,7 @@ namespace parser {
 struct Rule {
     std::string kind;  // short keyword (e.g., "for", "message", "match")
     std::string raw;   // raw source text for this statement
+    std::vector<Expression> flattenedExprList;
     Map attrs;                 // keyed attributes (values use existing Value type)
     std::vector<Value> exprs;  // Positional expressions used by many statements (e.g., exprs in
                                // message/discard/etc.)
