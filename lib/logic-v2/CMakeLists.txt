@@ -1,6 +1,20 @@
 # Top-level CMakeLists.txt for logic-v2
 cmake_minimum_required(VERSION 3.31)
 
+# 1. Fetch wrapper + core tree-sitter
+CPMAddPackage(
+  NAME cpp-tree-sitter
+  GIT_REPOSITORY https://github.com/nsumner/cpp-tree-sitter.git
+  GIT_TAG v0.0.1
+)
+
+# 2. Fetch the SocialGaming grammar
+add_grammar_from_repo(tree-sitter-socialgaming
+  https://github.com/nsumner/tree-sitter-socialgaming.git
+  0.0.2
+)
+
+
 # Collect all source files from subdirectories
 file(GLOB_RECURSE GAME_SOURCES "src/Game/*.cpp")
 file(GLOB_RECURSE INTERPRETER_SOURCES "src/Interpreter/*.cpp")
@@ -41,8 +55,6 @@ target_include_directories(sg_logic PUBLIC
 
 # Link to parser/logic target that provides Spec.h, Value.h, Parse.h, etc.
 target_link_libraries(sg_logic PUBLIC
-  sg_parser
+    cpp-tree-sitter
+    tree-sitter-socialgaming
 )
-
-# Set C++ standard
-target_compile_features(sg_logic PUBLIC cxx_std_17)
