@@ -33,6 +33,7 @@ namespace parser {
             case 6: return "||";
             case 7: return "=";
             case 8: return "&&";
+            case 9: return "<-";
             default: 
                 throw std::runtime_error("Unknown Operator enum value");
         }
@@ -74,7 +75,9 @@ namespace parser {
             {".", Operator::Dot},
             {"||", Operator::OR},
             {"=", Operator::Equal},
-            {"&&", Operator::AND}
+            {"&&", Operator::AND},
+            {"<-", Operator::Assign},
+            {"stores to", Operator::Assign}
         };
         auto it = table.find(opType);
         if (it != table.end()) return it->second;

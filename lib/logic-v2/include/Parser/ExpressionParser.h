@@ -9,7 +9,7 @@
     Used to help parse expression strings into expression objects
 */
 namespace parser {
-    enum class Operator {Add, Sub, Mul, Div, Negate, Dot, OR, Equal, AND};
+    enum class Operator {Add, Sub, Mul, Div, Negate, Dot, OR, Equal, AND, Assign};
     enum class ActionKeyword {upfrom, size, contains, collect};
     enum class IdentifierKeyword {players, audience, elements, configuration};
     struct VariableName {std::string name;};

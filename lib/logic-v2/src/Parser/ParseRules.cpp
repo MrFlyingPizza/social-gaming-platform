@@ -392,6 +392,7 @@ void RuleParser::parseMatch() {
 
 // Assignment (<-) Rule Parse
 void RuleParser::parseAssignment() {
+    rule.flattenedExprList = parser.parseRuleExpression(node);
     rule.kind = "assign";
     // x <- y
     for (uint32_t i = 0; i + 1 < node.getNumChildren(); ++i) {
