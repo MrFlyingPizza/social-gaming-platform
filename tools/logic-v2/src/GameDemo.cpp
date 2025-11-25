@@ -5,8 +5,8 @@
 #include <string>
 
 #include "Game/Game.h"
-#include "Parse.h"
-#include "Spec.h"
+#include "Parser/Parse.h"
+#include "Parser/Spec.h"
 
 int main(int argc, char** argv) {
     if (argc < 2) {
