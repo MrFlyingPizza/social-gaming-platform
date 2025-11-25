@@ -233,6 +233,14 @@ std::vector<Expression> Parse::parseRuleExpression(const ts::Node& n) const {
                 Expression e(var);
                 exprList.push_back(e);
             }
+            else if (n.getType() == "string_text"){
+                if (n.getParent().getParent().getParent().getParent().getParent().getType() == "scores"){
+                    VariableName var;
+                    var.name = text;
+                    Expression e(var);
+                    exprList.push_back(e);
+                }
+            }
             else{
                 //otherwise we ignore
             }

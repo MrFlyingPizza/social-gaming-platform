@@ -296,7 +296,6 @@ bool RuleParser::parseVerb() {
     std::string rawLower = rule.raw;
     std::transform(rawLower.begin(), rawLower.end(), rawLower.begin(),
                    [](unsigned char c) { return std::tolower(c); });
-
     for (auto v : verbs) {
         if (node.getType() == v || rawLower.find(v) == 0) {
             rule.kind = v;
@@ -307,7 +306,7 @@ bool RuleParser::parseVerb() {
             auto firstNamed = node.getNamedChild(0);
             if (firstNamed.getType() == v) {
                 rule.kind = v;
-                parseChildrenExpressions(firstNamed);
+                rule.flattenedExprList = parser.parseRuleExpression(firstNamed);
                 return true;
             }
         }
