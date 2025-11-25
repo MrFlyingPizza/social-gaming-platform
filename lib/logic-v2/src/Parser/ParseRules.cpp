@@ -325,6 +325,7 @@ void RuleParser::parseMatch() {
     //    ...
     //  }
     if (node.getNumNamedChildren() > 0) {
+        //gets outer boolean for match, (match true or match << expression >>)
         rule.flattenedExprList = parser.parseRuleExpression(node.getNamedChild(0));
     }
 
@@ -333,7 +334,6 @@ void RuleParser::parseMatch() {
         auto caseType = caseNode.getType();
         if (caseType != "match_entry" && caseType != "case_entry")
             continue;
-
         int arrowPos = -1;
         int numChildren = static_cast<int>(caseNode.getNumChildren());
         for (int k = 0; k < numChildren; ++k) {
@@ -348,12 +348,10 @@ void RuleParser::parseMatch() {
         Rule caseRule;
         caseRule.kind = "case";
         caseRule.raw = parser.slice(caseNode);
-
         bool foundPattern = false;
         for (int k = 0; k < arrowPos; ++k) {
             auto child = caseNode.getChild(k);
             if (child.isNamed()) {
-                rule.flattenedExprList = parser.parseRuleExpression(child);
                 foundPattern = true;
                 break;
             }
@@ -383,9 +381,12 @@ void RuleParser::parseMatch() {
                 Rule r;
                 RuleParser(parser, bodyNode, r).parse();
                 caseRule.body.push_back(std::move(r));
+                // Just in case ? so far in rps it does nothing
+                r.flattenedExprList = parser.parseRuleExpression(bodyNode.getNamedChild(0));
             }
         }
-
+        //Gets the bool literal for the case (true => or expression candidate x)
+        caseRule.flattenedExprList = parser.parseRuleExpression(caseNode.getNamedChild(0));
         rule.body.push_back(std::move(caseRule));
     }
 }
