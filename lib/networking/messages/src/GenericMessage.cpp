@@ -1,15 +1,7 @@
 #include "GenericMessage.h"
-#include "MessageStubs.h"
 #include "MessageParser.h"
 #include <nlohmann/json.hpp>
 #include <sstream>
-
-// Include specific message classes
-#include "BroadcastMessage.h"
-#include "ScoreMessage.h"
-#include "ChoicePrompt.h"
-#include "TextPrompt.h"
-#include "RangePrompt.h"
 
 using json = nlohmann::json;
 
@@ -34,6 +26,12 @@ std::string messageTypeToString(MessageType type) {
             return "TEXT_INPUT";
         case MessageType::RANGE_INPUT:
             return "RANGE_INPUT";
+        case MessageType::CREATE_GAME:
+            return "CREATE_GAME";
+        case MessageType::JOIN_GAME:
+            return "JOIN_GAME";
+        case MessageType::JOINED_GAME:
+            return "JOINED_GAME";
         case MessageType::UNKNOWN:
             return "UNKNOWN";
         default:
@@ -58,6 +56,12 @@ MessageType stringToMessageType(const std::string& str) {
         return MessageType::TEXT_INPUT;
     if (str == "RANGE_INPUT")
         return MessageType::RANGE_INPUT;
+    if (str == "CREATE_GAME")
+        return MessageType::CREATE_GAME;
+    if (str == "JOIN_GAME")
+        return MessageType::JOIN_GAME;
+    if (str == "JOINED_GAME")
+        return MessageType::JOINED_GAME;
     return MessageType::UNKNOWN;
 }
 
@@ -127,9 +131,7 @@ ChoicePrompt GenericMessage::toChoicePrompt() const {
 
 ChoiceInput GenericMessage::toChoiceInput() const {
     CHECK_MESSAGE_TYPE(CHOICE_INPUT, toChoiceInput);
-    // Implement later when ChoiceInput class exists
-    // return ChoiceInput::fromJson(rawJson_);
-    throw std::runtime_error("ChoiceInput not yet implemented");
+    return ChoiceInput::fromJson(rawJson_);
 }
 
 TextPrompt GenericMessage::toTextPrompt() const {
@@ -139,9 +141,7 @@ TextPrompt GenericMessage::toTextPrompt() const {
 
 TextInput GenericMessage::toTextInput() const {
     CHECK_MESSAGE_TYPE(TEXT_INPUT, toTextInput);
-    // Implement later when TextInput class exists
-    // return TextInput::fromJson(rawJson_);
-    throw std::runtime_error("TextInput not yet implemented");
+    return TextInput::fromJson(rawJson_);
 }
 
 RangePrompt GenericMessage::toRangePrompt() const {
@@ -151,9 +151,22 @@ RangePrompt GenericMessage::toRangePrompt() const {
 
 RangeInput GenericMessage::toRangeInput() const {
     CHECK_MESSAGE_TYPE(RANGE_INPUT, toRangeInput);
-    // Implement later when RangeInput class exists
-    // return RangeInput::fromJson(rawJson_);
-    throw std::runtime_error("RangeInput not yet implemented");
+    return RangeInput::fromJson(rawJson_);
+}
+
+CreateGame GenericMessage::toCreateGame() const {
+    CHECK_MESSAGE_TYPE(CREATE_GAME, toCreateGame);
+    return CreateGame::fromJson(rawJson_);
+}
+
+JoinGame GenericMessage::toJoinGame() const {
+    CHECK_MESSAGE_TYPE(JOIN_GAME, toJoinGame);
+    return JoinGame::fromJson(rawJson_);
+}
+
+JoinedGame GenericMessage::toJoinedGame() const {
+    CHECK_MESSAGE_TYPE(JOINED_GAME, toJoinedGame);
+    return JoinedGame::fromJson(rawJson_);
 }
 
 #undef CHECK_MESSAGE_TYPE

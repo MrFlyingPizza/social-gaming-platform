@@ -10,6 +10,12 @@ add_library(messages
   src/ChoicePrompt.cpp
   src/TextPrompt.cpp
   src/RangePrompt.cpp
+  src/ChoiceInput.cpp
+  src/TextInput.cpp
+  src/RangeInput.cpp
+  src/CreateGame.cpp
+  src/JoinGame.cpp
+  src/JoinedGame.cpp
 )
 
 target_link_libraries(messages
@@ -35,7 +41,7 @@ target_link_libraries(genericMessageTest
     gtest_main
 )
 
-add_test(GenericMessageTest genericMessageTest)
+add_test(NAME GenericMessageTest COMMAND $<TARGET_FILE:genericMessageTest>)
 
 # Unit Test for BroadcastMessage.cpp
 add_executable(broadcastMessageTest
@@ -48,7 +54,7 @@ target_link_libraries(broadcastMessageTest
     gtest_main
 )
 
-add_test(BroadcastMessageTest broadcastMessageTest)
+add_test(NAME BroadcastMessageTest COMMAND $<TARGET_FILE:broadcastMessageTest>)
 
 # Unit Test for ScoreMessage.cpp
 add_executable(scoreMessageTest
@@ -61,7 +67,7 @@ target_link_libraries(scoreMessageTest
     gtest_main
 )
 
-add_test(ScoreMessageTest scoreMessageTest)
+add_test(NAME ScoreMessageTest COMMAND $<TARGET_FILE:scoreMessageTest>)
 
 # Unit Test for MessageParser.cpp
 add_executable(messageParserTest
@@ -74,7 +80,7 @@ target_link_libraries(messageParserTest
     gtest_main
 )
 
-add_test(MessageParserTest messageParserTest)
+add_test(NAME MessageParserTest COMMAND $<TARGET_FILE:messageParserTest>)
 
 # Unit Test for ChoicePrompt.cpp
 add_executable(choicePromptTest
@@ -87,7 +93,7 @@ target_link_libraries(choicePromptTest
     gtest_main
 )
 
-add_test(ChoicePromptTest choicePromptTest)
+add_test(NAME ChoicePromptTest COMMAND $<TARGET_FILE:choicePromptTest>)
 
 # Unit Test for TextPrompt.cpp
 add_executable(textPromptTest
@@ -100,7 +106,7 @@ target_link_libraries(textPromptTest
     gtest_main
 )
 
-add_test(TextPromptTest textPromptTest)
+add_test(NAME TextPromptTest COMMAND $<TARGET_FILE:textPromptTest>)
 
 # Unit Test for RangePrompt.cpp
 add_executable(rangePromptTest
@@ -113,4 +119,100 @@ target_link_libraries(rangePromptTest
     gtest_main
 )
 
-add_test(RangePromptTest rangePromptTest)
+add_test(NAME RangePromptTest COMMAND $<TARGET_FILE:rangePromptTest>)
+
+# Unit Test for ChoiceInput.cpp
+add_executable(choiceInputTest
+  test/ChoiceInputTest.cpp
+)
+
+target_link_libraries(choiceInputTest
+  PRIVATE
+    messages
+    gtest_main
+)
+
+add_test(NAME ChoiceInputTest COMMAND $<TARGET_FILE:choiceInputTest>)
+
+# Unit Test for TextInput.cpp
+add_executable(textInputTest
+  test/TextInputTest.cpp
+)
+
+target_link_libraries(textInputTest
+  PRIVATE
+    messages
+    gtest_main
+)
+
+add_test(NAME TextInputTest COMMAND $<TARGET_FILE:textInputTest>)
+
+# Unit Test for RangeInput.cpp
+add_executable(rangeInputTest
+  test/RangeInputTest.cpp
+)
+
+target_link_libraries(rangeInputTest
+  PRIVATE
+    messages
+    gtest_main
+)
+
+add_test(NAME RangeInputTest COMMAND $<TARGET_FILE:rangeInputTest>)
+
+# Unit Test for CreateGame.cpp
+add_executable(createGameTest
+  test/CreateGameTest.cpp
+)
+
+target_link_libraries(createGameTest
+  PRIVATE
+    messages
+    gtest_main
+)
+
+add_test(NAME CreateGameTest COMMAND $<TARGET_FILE:createGameTest>)
+
+# Unit Test for JoinGame.cpp
+add_executable(joinGameTest
+  test/JoinGameTest.cpp
+)
+
+target_link_libraries(joinGameTest
+  PRIVATE
+    messages
+    gtest_main
+)
+
+add_test(NAME JoinGameTest COMMAND $<TARGET_FILE:joinGameTest>)
+
+# Unit Test for JoinedGame.cpp
+add_executable(joinedGameTest
+  test/JoinedGameTest.cpp
+)
+
+target_link_libraries(joinedGameTest
+  PRIVATE
+    messages
+    gtest_main
+)
+
+add_test(NAME JoinedGameTest COMMAND $<TARGET_FILE:joinedGameTest>)
+
+# Custom target to build all message tests
+add_custom_target(messages_tests
+  DEPENDS
+    genericMessageTest
+    broadcastMessageTest
+    scoreMessageTest
+    messageParserTest
+    choicePromptTest
+    textPromptTest
+    rangePromptTest
+    choiceInputTest
+    textInputTest
+    rangeInputTest
+    createGameTest
+    joinGameTest
+    joinedGameTest
+)

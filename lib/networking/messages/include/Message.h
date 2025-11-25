@@ -22,6 +22,11 @@ enum class MessageType {
     TEXT_INPUT,    // Client sends text input to server
     RANGE_INPUT,   // Client sends range selection to server
 
+    // Connection messages
+    CREATE_GAME,    // Client creates a new game (and joins it automatically if successful)
+    JOIN_GAME,      // Client joins a game with a game ID 
+    JOINED_GAME,    // Server confirms client joined or created a game
+
     UNKNOWN  // For error handling
 };
 
