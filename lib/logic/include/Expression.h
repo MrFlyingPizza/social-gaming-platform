@@ -1,14 +1,15 @@
 #pragma once
-#include <memory>
-#include <variant>
 #include <iostream>
+#include <memory>
 #include <unordered_map>
 #include <optional>
 #include <vector>
 /*
-    Operators define operations as well as continue the tree. ActionKeyword, KnownMap, VariableName define values themselves and will always be on the lhs.
-    The rhs will usually contain a BinaryOperator unless the rhs is the leaf of the expression in which case it will be a value 
-    (ActionKeyword, KnownMap, VariableName, bool, int). UnaryOperator is a special case for when we want to negate an expression such as 
+    Operators define operations as well as continue the tree. ActionKeyword, KnownMap, VariableName
+   define values themselves and will always be on the lhs. The rhs will usually contain a
+   BinaryOperator unless the rhs is the leaf of the expression in which case it will be a value
+    (ActionKeyword, KnownMap, VariableName, bool, int). UnaryOperator is a special case for when we
+   want to negate an expression such as
     '!players.elements.weapon.contains(weapon.name)'.
 */
 namespace sg {

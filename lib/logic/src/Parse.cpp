@@ -9,6 +9,13 @@
 
 namespace sg {
 
+std::string slurp(const std::string& path) {
+    std::ifstream in(path, std::ios::binary);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    return ss.str();
+}
+
 // handle both single and double quotes
 std::string unquote(const std::string& s) {
     if (s.size() >= 2) {

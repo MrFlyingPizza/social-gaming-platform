@@ -1,37 +1,38 @@
+#include <cpp-tree-sitter.h>
+
 #include "Parse.h"
 #include "Spec.h"
-#include <cpp-tree-sitter.h>
 
 namespace sg {
 
-    class RuleParser {
-    private:
-        const Parser& parser;
-        const ts::Node& node;
-        Rule& rule;
+class RuleParser {
+  private:
+    const Parser& parser;
+    const ts::Node& node;
+    Rule& rule;
 
-    public:
-        RuleParser(const Parser& owner, const ts::Node& ruleNode, Rule& outRule) noexcept;
+  public:
+    RuleParser(const Parser& owner, const ts::Node& ruleNode, Rule& outRule) noexcept;
 
-        void parse();
+    void parse();
 
-        static std::vector<Rule> parseRuleBlock(const ts::Node& blockNode, const Parser& parser);
+    static std::vector<Rule> parseRuleBlock(const ts::Node& blockNode, const Parser& parser);
 
-    private:
-        // Control Structures
-        void parseFor(bool isParallel);
-        void parseWhile();
-        void parseInParallel();
-        void parseMatch();
+  private:
+    // Control Structures
+    void parseFor(bool isParallel);
+    void parseWhile();
+    void parseInParallel();
+    void parseMatch();
 
-        // Timing
-        void parseTimer();
+    // Timing
+    void parseTimer();
 
         // Input
         void parseInput();
 
-        // Assignment
-        void parseAssignment();
+    // Assignment
+    void parseAssignment();
 
         // List Operations + Outputs
         bool parseListOperationAndOutput();

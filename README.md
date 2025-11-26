@@ -48,9 +48,11 @@ rm -rf build
 
 # 2) create an out-of-source build dir and configure
 cmake -S . -B build -G "Unix Makefiles" 
+# 2) or build in debug mode
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
 
 # 3) build the parser demo only
-cmake --build build --target sg_parser_demo -j
+cmake --build build --target sg_parse_demo -j
 
 # 3) or to build all:
 cmake --build build -j
@@ -63,7 +65,7 @@ cd build
 
 make # if rebuild required
 
-./bin/sg_parser_demo ../games/rock-paper-scissors.game
+./bin/sg_parse_demo ../games/rock-paper-scissors.game
 ```
 
 ### Testing (ParseTest.cpp)
