@@ -17,7 +17,8 @@ namespace scope
     class Scope
     {
         public:
-            Scope(game::Game& game, Scope* parent);
+            Scope(game::Game& game, std::vector<sg::Rule>& newRules);
+            Scope(game::Game& game, std::vector<sg::Rule>& newRules, Scope* parent);
             void Scope::initializeGlobalScopeRules();
             void step();                                // execute the next rule in the current scope
             void addNestedScope(const std::string& scopeName);

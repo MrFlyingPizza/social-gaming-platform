@@ -15,12 +15,17 @@ namespace scope {
 
 // Just starting with setting the game reference only
 // Maybe we want to pass in other things?
-Scope::Scope(game::Game& game, Scope* parent = nullptr)
+Scope::Scope(game::Game& game, std::vector<sg::Rule>& newRules, Scope* parent)
     : gameRef(game), parentScope(parent) {
 
     if (parent) {
         // shallow copy of pointers using shared_ptr
         scopeVariables = parent->scopeVariables;
+    }
+
+    for (auto& rule : newRules) {
+        rule::AllRules currentRule = rule::TranslateRules(rule);
+        rules.pushBack(std::move(currentRule));
     }
 
 }
@@ -42,7 +47,7 @@ void Scope::step() {
     bool allChildrenFinished = true;
     for (auto &child : childScopes) {
         child.second->step();
-        if (!child.second->rules.empty()) {
+        if (!child.second->isFinished()) {
             allChildrenFinished = false;
         }
     }

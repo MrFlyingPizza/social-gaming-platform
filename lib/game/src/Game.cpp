@@ -65,8 +65,8 @@ void Game::initializeGlobalScope() {
     globalScope->addVariable("config", sg::Value{spec});
 
     // Add copy for variables and constants flattened map
-    //NOTE THE NAME IS NOT "variables" OR "constants"
-    globalScope->addVariable("globalVars", sg::Value{getFlattenedMap()});
+    globalScope->addVariable("variables", sg::Value(gameSpec.variables));
+    globalScope->addVariable("constants", sg::Value(gameSpec.constants));
 
     globalScope->initializeGlobalScopeRules();
 
