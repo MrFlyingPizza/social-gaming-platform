@@ -15,6 +15,11 @@ namespace scope {
 
 // Just starting with setting the game reference only
 // Maybe we want to pass in other things?
+
+Scope::Scope(game::Game& game, std::vector<sg::Rule>& newRules) : gameRef(game){
+    addRules(newRules);
+}
+
 Scope::Scope(game::Game& game, std::vector<sg::Rule>& newRules, Scope* parent)
     : gameRef(game), parentScope(parent) {
 
@@ -23,11 +28,7 @@ Scope::Scope(game::Game& game, std::vector<sg::Rule>& newRules, Scope* parent)
         scopeVariables = parent->scopeVariables;
     }
 
-    for (auto& rule : newRules) {
-        rule::AllRules currentRule = rule::TranslateRules(rule);
-        rules.pushBack(std::move(currentRule));
-    }
-
+    addRules(newRules);
 }
 
 void Scope::initializeGlobalScopeRules() {
