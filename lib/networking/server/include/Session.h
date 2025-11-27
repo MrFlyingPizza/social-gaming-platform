@@ -3,6 +3,10 @@
 #include <boost/beast/core.hpp>
 #include <boost/beast/websocket.hpp>
 #include <memory>
+#include <optional>
+
+#include "GenericMessage.h"
+#include "Message.h"
 
 namespace beast = boost::beast;
 namespace net = boost::asio;
@@ -32,6 +36,7 @@ class Session : public std::enable_shared_from_this<Session> {
     size_t id_;
     bool isInitialMessage_;
     bool expectingBinaryData_;
+    std::optional<size_t> gameId_;  // Game ID once joined/created
 
     static size_t nextId_;
 
@@ -50,9 +55,31 @@ class Session : public std::enable_shared_from_this<Session> {
     void onRead(beast::error_code, std::size_t);
     void onWrite(beast::error_code, std::size_t);
 
+    /**
+     * Get the session ID
+     */
+    size_t getId() const { return id_; }
+
+    /**
+     * Get the game ID if session has joined a game
+     */
+    std::optional<size_t> getGameId() const { return gameId_; }
+
   private:
+    // Message handling methods
     void handleInitialMessage(const std::string& message);
     void handleBinaryData(const std::string& data);
     void handleRegularMessage(const std::string& message);
+
+    // JSON message handlers (stubbed - to be implemented by game logic)
+    void handleCreateGame(const CreateGame& msg);
+    void handleJoinGame(const JoinGame& msg);
+    void handleChoiceInput(const ChoiceInput& msg);
+    void handleTextInput(const TextInput& msg);
+    void handleRangeInput(const RangeInput& msg);
+
+    // Helper methods
+    void sendMessage(const Message& msg);
+    void sendError(const std::string& errorMsg);
 };
 }  // namespace networking
