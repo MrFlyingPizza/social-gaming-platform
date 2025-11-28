@@ -20,7 +20,7 @@ target_link_libraries(networking
     Boost::boost
     lobby
     messages
-    sg_parser
+    sg_logic
 )
 
 install(TARGETS networking

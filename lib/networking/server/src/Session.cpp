@@ -6,9 +6,9 @@
 #include "CreateGame.h"
 #include "JoinGame.h"
 #include "JoinedGame.h"
-#include "Parse.h"
+#include "Parser/Parse.h"
+#include "Parser/Spec.h"
 #include "RangeInput.h"
-#include "Spec.h"
 #include "TextInput.h"
 
 namespace networking {
