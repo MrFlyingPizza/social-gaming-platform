@@ -104,6 +104,8 @@ inline constexpr const char* RightOperand = "right_operand";
 inline constexpr const char* ListExpr = "list_expr";
 inline constexpr const char* MapExpr = "map_expr";
 inline constexpr const char* Literal = "literal";
+inline constexpr const char* ValueMap = "value_map";
+inline constexpr const char* Block = "block";
 
 //* ====== LIST ATTRIBUTES & OPERATIONS ======
 // List attribute accessors

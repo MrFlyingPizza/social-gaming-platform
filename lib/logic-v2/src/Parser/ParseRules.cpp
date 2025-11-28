@@ -1,7 +1,7 @@
 #include <algorithm>
 
 #include "Parser/RuleParser.h"
-
+#include "Utils/AttributeKeys.h"
 namespace parser {
 
 RuleParser::RuleParser(const Parse& owner, const ts::Node& ruleNode, Rule& outRule) noexcept
@@ -212,7 +212,7 @@ void RuleParser::parseInput() {
             auto valNode = node.getChild(i + 1);
 
             // Special handling for "choices" - parse as expression
-            if (key == "choices") {
+            if (key == sg::attribute_keys::Choices) {
                 rule.flattenedExprList = parser.parseRuleExpression(valNode);
             }
 
@@ -230,16 +230,17 @@ void RuleParser::parseInput() {
         for (uint32_t i = 0; i < node.getNumNamedChildren(); ++i) {
             auto ch = node.getNamedChild(i);
             auto childType = ch.getType();
-            if (childType == "value_map" || childType == "setup" || childType == "block" || childType == "body") {
+            if (childType == sg::attribute_keys::ValueMap || childType == sg::attribute_keys::Setup 
+                || childType == sg::attribute_keys::Block || childType == sg::attribute_keys::Body) {
                 auto valueMap = parser.parseValueMap(ch);
 
                 // Check if choices exists and parse it as expression
-                auto choicesIt = valueMap.find("choices");
+                auto choicesIt = valueMap.find(sg::attribute_keys::Choices);
                 if (choicesIt != valueMap.end()) {
                     // Find the choices node and parse it
                     for (uint32_t j = 0; j < ch.getNumChildren(); ++j) {
                         auto child = ch.getChild(j);
-                        if (parser.slice(child).find("choices") != std::string::npos && j + 1 < ch.getNumChildren()) {
+                        if (parser.slice(child).find(sg::attribute_keys::Choices) != std::string::npos && j + 1 < ch.getNumChildren()) {
                             rule.flattenedExprList = parser.parseRuleExpression(ch.getChild(j + 1));
                             break;
                         }
@@ -312,6 +313,28 @@ bool RuleParser::parseVerb() {
         }
     }
     return false;
+}
+
+// Deal Rule Parse (special handling for structured syntax)
+void RuleParser::parseDeal() {
+    rule.kind = "deal";
+
+    // deal << integer >> to << player list >> from << list >>
+    for (uint32_t i = 0; i < node.getNumChildren(); ++i) {
+        auto child = node.getChild(i);
+        std::string tok = parser.slice(child);
+
+        if (tok == "deal" && i + 1 < node.getNumChildren()) {
+            // Amount to deal
+            rule.attrs["amount"] = parser.parseExpression(node.getChild(i + 1));
+        } else if (tok == "to" && i + 1 < node.getNumChildren()) {
+            // Player list
+            rule.attrs["players"] = parser.parseExpression(node.getChild(i + 1));
+        } else if (tok == "from" && i + 1 < node.getNumChildren()) {
+            // Source list
+            rule.attrs["source"] = parser.parseExpression(node.getChild(i + 1));
+        }
+    }
 }
 
 // Match / Case Rule Parse
