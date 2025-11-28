@@ -132,6 +132,26 @@ void Game::removePlayer(const int64_t id) {
     }
 }
 
+void Game::initializeGlobalScope() {
+    globalScope = std::make_unique<scope::Scope>(*this); // Parent is nullptr automatically
+
+    // Add players and per player data to global scope
+    const auto& players = getPlayerMap();
+    globalScope->addVariable("players", sg::Value{players});
+
+    // Add config variable map to global scope
+    const auto& spec = getConfigMap();
+    globalScope->addVariable("config", sg::Value{spec});
+
+    // Add copy for variables and constants
+    globalScope->addVariable("variables", sg::Value(gameSpec.variables));
+    globalScope->addVariable("constants", sg::Value(gameSpec.constants));
+
+    globalScope->initializeGlobalScopeRules();
+
+    // Need per audience??
+}
+
 void Game::startGame() {
     // Build the interpreter program from the parsed spec.
     interp_.load();
@@ -160,5 +180,12 @@ OutboundEvent Game::popOutbound() {
     outbound_.pop();
     return ev;
 }
+
+sg::Map Game::getPlayerMap() const{
+    return players;
+};
+sg::Map Game::getConfigMap() const{
+    return gameSpec.config.setup;
+};
 
 }  // namespace game

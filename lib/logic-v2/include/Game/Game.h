@@ -66,6 +66,7 @@ public:
 
     // Start the game: prepare the interpreter program and mark `running_ = true`.
     void startGame();
+    void initializeGlobalScope();
 
     // Advance the game by running all rules once (for now this is "run to completion").
     void step();
@@ -76,6 +77,9 @@ public:
     // Access to the parsed spec (read/write).
     parser::GameSpec& spec() noexcept { return spec_; }
     const parser::GameSpec& spec() const noexcept { return spec_; }
+
+    sg::Map getPlayerMap() const;
+    sg::Map getConfigMap() const;
 
     // Access to the underlying interpreter.
     interpreter::Interpreter& interpreter() noexcept { return interp_; }
