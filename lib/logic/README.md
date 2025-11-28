@@ -1,6 +1,8 @@
 # Logic - Tree Parser
 Implementation of the `Logic` portion of the Social Gaming Platform
 
+>THE CONTENTS OF LOGIC SHOULD BE MOVED TO LOGIC-V2, THEN THE PARSE CONTENTS WILL BE PLACED INSIDE A `PARSER/` DIRECTORY, THIS NEW FILE STRUCTURE WILL CLARIFY THE INTENTIONS OF OUR CODEBASE. AFTER MOVING THE EXISTING `LOGIC/` DIRECTORY SHOULD BE DELETED AND THE `LOGIC-V2/` WILL BE RENAMED TO `LOGIC/`
+
 ## Table of Contents
 - [Development Information](#development-information)
 - [Code Information](#code-information)

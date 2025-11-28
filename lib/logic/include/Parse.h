@@ -5,12 +5,18 @@
 
 #include <string>
 #include <string_view>
+#include <fstream>
+#include <sstream>
+#include <iostream>
 
 #include "Spec.h"
 
 extern "C" TSLanguage* tree_sitter_socialgaming();
 
 namespace sg {
+
+// Local helper: read whole file to string.
+std::string slurp(const std::string& path);
 
 // Removes '"' from front and back of a string
 std::string unquote(const std::string&);
@@ -60,6 +66,7 @@ class Parser {
      */
     Value parseExpression(const ts::Node&) const;
 
+    std::vector<Expression> parseRuleExpression(const ts::Node& n) const;
     /**
      * Parses a list from the source string located by the given node.
      * Defaults to an empty list.

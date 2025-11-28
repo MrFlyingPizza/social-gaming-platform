@@ -1,155 +1,292 @@
-// ============================
-// 1) Configuration
-// ============================
+// Comprehensive rules coverage game demonstrating all rule types
 configuration {
-  name: "Rock, Paper, Scissors - Full Example"
-  player range: (2, 8)
+  name: "Rules Coverage Demo"
+  player range: (2, 6)
   audience: true
-
   setup: {
     rounds {
       kind: integer
       prompt: "Number of rounds"
-      range: (1, 20)
-      default: 5
+      range: (1, 5)
+      default: 2
     }
-
-    public_voting {
-      kind: boolean
-      prompt: "Show votes publicly?"
-      default: false
-    }
-
-    difficulty {
+    game_mode {
       kind: enum
-      prompt: "Difficulty"
+      prompt: "Game mode"
       choices: {
-        easy:   "For beginners",
-        normal: "Balanced",
-        hard:   "Challenge!",
+        quick: "Quick game",
+        standard: "Standard game"
       }
-      default: normal
+      default: standard
     }
-
-    map_rotation {
-      kind: multiple-choice
-      prompt: "Which arenas?"
-      choices: {
-        forest:  "Forest Glade",
-        desert:  "Desert Ruins",
-        tundra:  "Frozen Tundra",
-        volcano: "Molten Core",
-      }
-      default: [forest, tundra]
-    }
-
-    welcome_message {
-      kind: string
-      prompt: "Welcome text"
-      default: "Welcome to RPS!"
-    }
-
-    advanced {
-      kind: json
-      prompt: "Advanced options"
-      default: {
-        allowSkips: true,
-        maxSkips: 1,
-        tags: ["arcade", "classic"],
-      }
-    }
-
-    tiebreaker_prompt {
-      kind: question-answer
-      prompt: "Custom tiebreaker question"
-      default: "What’s your lucky number?"
+    enable_voting {
+      kind: boolean
+      prompt: "Enable voting phase"
     }
   }
 }
 
-// ============================
-// 2) Constants
-// ============================
 constants {
-  weapons: [
-    { name: "Rock",     beats: "Scissors" },
-    { name: "Paper",    beats: "Rock" },
-    { name: "Scissors", beats: "Paper" },
-  ],
-  colors: ["red", "blue", "green"]
+  colors: ["Red", "Blue", "Green", "Yellow"],
+  point_values: [10, 20, 30, 50],
+  categories: [
+    { name: "Sports", difficulty: 1 },
+    { name: "Science", difficulty: 2 },
+    { name: "History", difficulty: 3 }
+  ]
 }
 
-// ============================
-// 3) Variables (global)
-// ============================
 variables {
-  round: 1,
-  maxRounds: 10,
-  gameOver: false
+  round_winners: [],
+  global_message: "",
+  timer_expired: false,
+  sorted_scores: []
 }
 
-// ============================
-// 4) Per-player defaults
-// ============================
 per-player {
-  name: "",
-  weapon: "",
-  wins: 0
-}
-
-// ============================
-// 5) Per-audience defaults
-// ============================
-per-audience {
+  score: 0,
+  choice: "",
   vote: "",
-  confidence: 0.0
+  number_guess: 0,
+  text_answer: "",
+  ready: false
 }
 
-// ============================
-// 6) Rules (game flow)
-// ============================
+per-audience {
+  prediction: "",
+  audience_score: 0
+}
+
 rules {
+  // ============================================================
+  // CONTROL STRUCTURES
+  // ============================================================
+  
+  // FOR LOOP
   for round in configuration.rounds.upfrom(1) {
-
-    // Reset winners each round
-    discard winners.size() from winners;
-
-    // Broadcast round prompt
-    message all "Round {round}. Choose your weapon!";
-
-    // Collect choices in parallel
+    message all "=== Round {round} ===";
+    
+    // Clear previous round data
+    discard round_winners.size() from round_winners;
+    
+    // WHILE LOOP - wait for all players to be ready
+    for player in players {
+      player.ready <- false;
+    }
+    
+    message all "Waiting for all players to ready up...";
+    
+    // Note: In practice, while loops might wait on conditions
+    while false {
+      message all "This demonstrates while syntax";
+    }
+    
+    // ============================================================
+    // HUMAN INPUT - All 4 variants
+    // ============================================================
+    
+    // 1. INPUT CHOICE
     parallel for player in players {
       input choice to player {
-        prompt: "{player.name}, choose your weapon!"
-        choices: weapons.name
-        target: player.name
+        prompt: "Choose a color for this round!"
+        choices: colors
+        target: player.choice
+        timeout: 15
+      }
+    }
+    
+    message all "All players have chosen colors!";
+    
+    // 2. INPUT TEXT
+    parallel for player in players {
+      input text to player {
+        prompt: "Enter a creative team name:"
+        target: player.text_answer
+        timeout: 20
+      }
+    }
+    
+    message all "Team names submitted!";
+    
+    // 3. INPUT RANGE
+    parallel for player in players {
+      input range to player {
+        prompt: "Guess a number between 1 and 100:"
+        range: (1, 100)
+        target: player.number_guess
         timeout: 10
       }
     }
-
-    // Compute winners: anyone whose weapon is not countered by anyone else
-    for weapon in weapons {
-      match !players.elements.weapon.contains(weapon.name) {
-        true => {
-          extend winners with players.elements.collect(player, player.weapon = weapon.beats);
+    
+    message all "All guesses are in!";
+    
+    // 4. INPUT VOTE (if enabled)
+    match configuration.enable_voting {
+      true => {
+        parallel for player in players {
+          input vote to player {
+            prompt: "Vote for the best team name:"
+            choices: players.elements.text_answer
+            target: player.vote
+            timeout: 15
+          }
         }
+        message all "Voting complete!";
       }
     }
-
-    // Announce outcome and update scores
+    
+    // ============================================================
+    // LIST OPERATIONS
+    // ============================================================
+    
+    // EXTEND
+    extend round_winners with players.elements.collect(player, player.number_guess > 50);
+    
+    // REVERSE
+    reverse round_winners;
+    
+    // SHUFFLE
+    shuffle round_winners;
+    
+    // SORT (without key)
+    sort point_values;
+    
+    // SORT (with key)
+    sort categories by difficulty;
+    
+    // DEAL
+    deal 2 to all from colors;
+    
+    // DISCARD (already shown above but here's another)
+    discard 1 from round_winners;
+    
+    // ============================================================
+    // TIMING
+    // ============================================================
+    
+    // TIMER with "at most"
+    time for 5 at most {
+      message all "Quick 5-second phase!";
+      for player in players {
+        player.score <- player.score + 5;
+      }
+    }
+    
+    // TIMER with "exactly" and named variable
+    time for 3 exactly in timer_expired {
+      message all "Exact 3-second delay...";
+    }
+    
+    match timer_expired {
+      true => {
+        message all "Timer has expired!";
+      }
+    }
+    
+    // ============================================================
+    // PARALLEL CONTROL STRUCTURES
+    // ============================================================
+    
+    // PARALLEL FOR (already shown in input sections)
+    parallel for player in players {
+      message player "Your score: {player.score}";
+    }
+    
+    // INPARALLEL
+    in parallel {
+      message all "Processing round results...";
+      for player in players {
+        player.score <- player.score + player.number_guess;
+      }
+      extend sorted_scores with players;
+    }
+    
+    // ============================================================
+    // MATCH (branching)
+    // ============================================================
+    
+    match configuration.game_mode {
+      'quick' => {
+        message all "Quick mode: Bonus points!";
+        for player in players {
+          player.score <- player.score + 10;
+        }
+      }
+      'standard' => {
+        message all "Standard mode: Normal scoring";
+      }
+    }
+    
+    // Match with boolean expressions
     match true {
-      winners.size() = players.size() || winners.size() = 0 => {
-        message all "Tie game!";
+      round_winners.size() > 0 => {
+        message all "We have winners this round!";
       }
       true => {
-        message all "Winners: {winners.elements.name}";
-        for winner in winners {
-          winner.wins <- winner.wins + 1;
-        }
+        message all "No winners this round.";
       }
     }
+    
+    // ============================================================
+    // OUTPUT
+    // ============================================================
+    
+    // MESSAGE to all
+    message all "Round {round} complete!";
+    
+    // MESSAGE to specific players
+    for player in players {
+      message player "Your personal score: {player.score}";
+    }
+    
   }
-
-  // Final scoreboard
-  scores ["wins"];
+  
+  // ============================================================
+  // VARIABLES AND EXPRESSIONS
+  // ============================================================
+  
+  // ASSIGNMENT with literals
+  global_message <- "Game Complete!";
+  
+  // List literal assignment
+  sorted_scores <- [];
+  
+  // Map literal assignment (example in context)
+  for player in players {
+    player.score <- player.score + 0;
+  }
+  
+  // ============================================================
+  // LIST ATTRIBUTES
+  // ============================================================
+  
+  // .size()
+  message all "Total players: {players.size()}";
+  
+  // .elements (accessing nested properties)
+  message all "Player names: {players.elements.name}";
+  
+  // .contains (checking membership)
+  match players.elements.choice.contains("Red") {
+    true => {
+      message all "Someone chose Red!";
+    }
+  }
+  
+  // .collect (filtering)
+  extend sorted_scores with players.elements.collect(player, player.score > 50);
+  
+  // NUMERICAL ATTRIBUTES
+  // .upfrom() - already demonstrated in for loops
+  for i in 3.upfrom(1) {
+    message all "Countdown: {i}";
+  }
+  
+  // ============================================================
+  // SCORES (final scoreboard)
+  // ============================================================
+  
+  scores ["score", "choice"];
+  
+  message all "Thanks for playing Rules Coverage Demo!";
 }
