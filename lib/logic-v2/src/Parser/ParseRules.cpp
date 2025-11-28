@@ -476,7 +476,11 @@ void RuleParser::parse() {
         return;
     }
 
-
+    if (node.getType() == "deal" || rawLower.find("deal ") == 0) {
+        parseDeal();
+        return;
+    }
+    
     // General verbs (message, discard, extend, shuffle, reverse, scores)
     if (parseVerb()) {
         return;
