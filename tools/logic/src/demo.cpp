@@ -9,18 +9,11 @@
 #include "Parse.h"
 #include "PrintHelper.h"
 
-static std::string slurp(const std::string& path) {
-    std::ifstream in(path, std::ios::binary);
-    std::ostringstream ss;
-    ss << in.rdbuf();
-    return ss.str();
-}
-
 // ---------- RAW TREE-SITTER VIEW ----------
 // Build a parse tree using the raw language (ignores Value/Spec mapping)
 static ts::Tree parseWithLanguage(const std::string& source) {
     ts::Language lang = tree_sitter_socialgaming();
-    ts::Parser parser{lang};
+    ts::Parse parser{lang};
     return parser.parseString(source);
 }
 
@@ -71,7 +64,7 @@ int main(int argc, char** argv) {
             flagRawAll = true;
     }
 
-    const std::string src = slurp(path);
+    const std::string src = sg::slurp(path);
 
     // If any raw flag is passed -> show raw grammar output
     if (flagRaw || flagRawAll) {

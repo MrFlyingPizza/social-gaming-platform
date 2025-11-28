@@ -16,6 +16,7 @@ add_grammar_from_repo(tree-sitter-socialgaming
 
 # 3. Parsing/model library = "sg_parser"
 add_library(sg_parser
+  src/Expression.cpp
   src/Parse.cpp
   src/ParseConfig.cpp
   src/ParseRules.cpp

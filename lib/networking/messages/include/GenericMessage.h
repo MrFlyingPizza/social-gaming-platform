@@ -5,18 +5,19 @@
 #include <string_view>
 
 #include "Message.h"
+#include "BroadcastMessage.h"
+#include "ScoreMessage.h"
+#include "ChoicePrompt.h"
+#include "ChoiceInput.h"
+#include "TextPrompt.h"
+#include "TextInput.h"
+#include "RangePrompt.h"
+#include "RangeInput.h"
+#include "CreateGame.h"
+#include "JoinGame.h"
+#include "JoinedGame.h"
 
 namespace networking {
-
-// Forward declarations for specific message types
-class ChoicePrompt;
-class ChoiceInput;
-class TextPrompt;
-class TextInput;
-class RangePrompt;
-class RangeInput;
-class BroadcastMessage;
-class ScoreMessage;
 
 /**
  *  This excception is thrown when there is a problem with parsing the JSON file
@@ -101,6 +102,12 @@ class GenericMessage : public Message {
     RangePrompt toRangePrompt() const;
 
     RangeInput toRangeInput() const;
+
+    CreateGame toCreateGame() const;
+
+    JoinGame toJoinGame() const;
+
+    JoinedGame toJoinedGame() const;
 
   private:
     /**
