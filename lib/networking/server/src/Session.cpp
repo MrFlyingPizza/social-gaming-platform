@@ -2,8 +2,14 @@
 
 #include <iostream>
 
-#include "Parse.h"
-#include "Spec.h"
+#include "ChoiceInput.h"
+#include "CreateGame.h"
+#include "JoinGame.h"
+#include "JoinedGame.h"
+#include "Parser/Parse.h"
+#include "Parser/Spec.h"
+#include "RangeInput.h"
+#include "TextInput.h"
 
 namespace networking {
 
@@ -87,35 +93,39 @@ void Session::onRead(beast::error_code ec, std::size_t byte_count) {
 }
 
 void Session::handleInitialMessage(const std::string& message) {
-    if (message.substr(0, 4) == "JOIN") {
-        // JOIN command with game ID
-        std::string gameId = message.length() > 5 ? message.substr(5) : "";
-        if (gameId.length() < 4) {
-            std::cerr << "Session #" << id_ << ": Invalid game ID (too short)\n";
-            ws.close(websocket::close_code::policy_error);
-            return;
+    try {
+        // Parse incoming message as JSON
+        GenericMessage genericMsg = GenericMessage::fromJson(message);
+
+        std::cout << "Session #" << id_ << " received " << messageTypeToString(genericMsg.getType())
+                  << " message\n";
+
+        switch (genericMsg.getType()) {
+            case MessageType::CREATE_GAME: {
+                CreateGame createMsg = genericMsg.toCreateGame();
+                handleCreateGame(createMsg);
+                break;
+            }
+            case MessageType::JOIN_GAME: {
+                JoinGame joinMsg = genericMsg.toJoinGame();
+                handleJoinGame(joinMsg);
+                break;
+            }
+            default:
+                std::cerr << "Session #" << id_
+                          << ": Invalid initial message type (expected CREATE_GAME or JOIN_GAME)\n";
+                sendError("Invalid initial message. Expected CREATE_GAME or JOIN_GAME.");
+                ws.close(websocket::close_code::policy_error);
+                break;
         }
-        std::cout << "Session #" << id_ << " joined game: " << gameId << "\n";
-        isInitialMessage_ = false;
-
-        // Echo JOIN message
-        ws.text(true);
-        ws.async_write(net::buffer(message),
-                       beast::bind_front_handler(&Session::onWrite, shared_from_this()));
-
-    } else if (message == "CREATE") {
-        // CREATE command - expect binary data next
-        std::cout << "Session #" << id_ << " creating new game, waiting for game file\n";
-        isInitialMessage_ = false;
-        expectingBinaryData_ = true;
-
-        ws.text(true);
-        ws.async_write(net::buffer(std::string("Waiting for game file")),
-                       beast::bind_front_handler(&Session::onWrite, shared_from_this()));
-
-    } else {
-        std::cerr << "Session #" << id_ << ": Invalid initial message (expected JOIN or CREATE)\n";
+    } catch (const MessageParseException& e) {
+        std::cerr << "Session #" << id_ << " JSON parse error: " << e.what() << "\n";
+        sendError("Invalid JSON message: " + std::string(e.what()));
         ws.close(websocket::close_code::policy_error);
+    } catch (const std::exception& e) {
+        std::cerr << "Session #" << id_ << " error handling initial message: " << e.what() << "\n";
+        sendError("Error processing message: " + std::string(e.what()));
+        ws.close(websocket::close_code::internal_error);
     }
 }
 
@@ -136,24 +146,68 @@ void Session::handleBinaryData(const std::string& data) {
 
         expectingBinaryData_ = false;
 
-        // Send CREATE response
-        ws.text(true);
-        ws.async_write(net::buffer(std::string("CREATE")),
-                       beast::bind_front_handler(&Session::onWrite, shared_from_this()));
+        // TODO: Actually create the game and get real game ID
+        // For now, use session ID as placeholder game ID
+        gameId_ = id_;
+
+        // Send JOINED_GAME response with game ID
+        JoinedGame response(gameId_.value());
+        sendMessage(response);
 
     } catch (const std::exception& e) {
         std::cerr << "Session #" << id_ << " parse error: " << e.what() << "\n";
+        sendError("Failed to parse game file: " + std::string(e.what()));
         ws.close(websocket::close_code::internal_error);
     }
 }
 
 void Session::handleRegularMessage(const std::string& message) {
-    std::cout << "Session #" << id_ << " echoing message\n";
+    try {
+        // Parse incoming message as JSON
+        GenericMessage genericMsg = GenericMessage::fromJson(message);
 
-    // Echo back the message
-    ws.text(ws.got_text());
-    ws.async_write(net::buffer(message),
-                   beast::bind_front_handler(&Session::onWrite, shared_from_this()));
+        std::cout << "Session #" << id_ << " received " << messageTypeToString(genericMsg.getType())
+                  << " message\n";
+
+        // Route message to appropriate handler based on type
+        switch (genericMsg.getType()) {
+            case MessageType::CHOICE_INPUT: {
+                ChoiceInput choiceMsg = genericMsg.toChoiceInput();
+                handleChoiceInput(choiceMsg);
+                break;
+            }
+            case MessageType::TEXT_INPUT: {
+                TextInput textMsg = genericMsg.toTextInput();
+                handleTextInput(textMsg);
+                break;
+            }
+            case MessageType::RANGE_INPUT: {
+                RangeInput rangeMsg = genericMsg.toRangeInput();
+                handleRangeInput(rangeMsg);
+                break;
+            }
+            case MessageType::CREATE_GAME:
+            case MessageType::JOIN_GAME:
+                std::cerr << "Session #" << id_
+                          << ": Cannot create/join game after initial connection\n";
+                sendError("Game already joined. Cannot create or join another game.");
+                break;
+            default:
+                std::cerr << "Session #" << id_ << ": Unexpected message type: "
+                          << messageTypeToString(genericMsg.getType()) << "\n";
+                sendError("Unexpected message type: " + messageTypeToString(genericMsg.getType()));
+                break;
+        }
+    } catch (const MessageParseException& e) {
+        std::cerr << "Session #" << id_ << " JSON parse error: " << e.what() << "\n";
+        sendError("Invalid JSON message: " + std::string(e.what()));
+    } catch (const MessageTypeException& e) {
+        std::cerr << "Session #" << id_ << " message type error: " << e.what() << "\n";
+        sendError("Message type error: " + std::string(e.what()));
+    } catch (const std::exception& e) {
+        std::cerr << "Session #" << id_ << " error handling message: " << e.what() << "\n";
+        sendError("Error processing message: " + std::string(e.what()));
+    }
 }
 
 void Session::onWrite(beast::error_code ec, std::size_t byte_count) {
@@ -166,6 +220,101 @@ void Session::onWrite(beast::error_code ec, std::size_t byte_count) {
 
     // Continue reading
     doRead();
+}
+
+// ========== Message Handler Stubs ==========
+// These are stubbed implementations to be completed when game logic is integrated
+
+void Session::handleCreateGame(const CreateGame& msg) {
+    std::cout << "Session #" << id_ << " handling CREATE_GAME\n";
+
+    // TODO: Integrate with actual game creation logic
+    // For now, just set state to expect binary game file upload
+
+    isInitialMessage_ = false;
+    expectingBinaryData_ = true;
+
+    std::cout << "Session #" << id_ << " waiting for game file upload\n";
+}
+
+void Session::handleJoinGame(const JoinGame& msg) {
+    std::cout << "Session #" << id_ << " handling JOIN_GAME for game ID: " << msg.getGameId()
+              << "\n";
+
+    // TODO: Integrate with actual game joining logic
+    // - Verify game exists
+    // - Add player to game
+    // - Send initial game state
+
+    isInitialMessage_ = false;
+    gameId_ = msg.getGameId();
+
+    // Send confirmation that join was successful
+    JoinedGame response(gameId_.value());
+    sendMessage(response);
+
+    std::cout << "Session #" << id_ << " joined game " << gameId_.value() << " (STUB)\n";
+}
+
+void Session::handleChoiceInput(const ChoiceInput& msg) {
+    std::cout << "Session #" << id_ << " handling CHOICE_INPUT: choice='" << msg.getChoice()
+              << "'\n";
+
+    // TODO: Integrate with game logic
+    // - Validate choice is valid for current game state
+    // - Process player's choice
+    // - Update game state
+    // - Send response/next prompt if needed
+
+    std::cout << "Session #" << id_ << " choice input processed (STUB)\n";
+}
+
+void Session::handleTextInput(const TextInput& msg) {
+    std::cout << "Session #" << id_ << " handling TEXT_INPUT: text='" << msg.getText() << "'\n";
+
+    // TODO: Integrate with game logic
+    // - Validate text input
+    // - Process player's text response
+    // - Update game state
+    // - Send response/next prompt if needed
+
+    std::cout << "Session #" << id_ << " text input processed (STUB)\n";
+}
+
+void Session::handleRangeInput(const RangeInput& msg) {
+    std::cout << "Session #" << id_ << " handling RANGE_INPUT: value=" << msg.getValue() << "\n";
+
+    // TODO: Integrate with game logic
+    // - Validate value is within expected range
+    // - Process player's numeric input
+    // - Update game state
+    // - Send response/next prompt if needed
+
+    std::cout << "Session #" << id_ << " range input processed (STUB)\n";
+}
+
+// ========== Helper Methods ==========
+
+void Session::sendMessage(const Message& msg) {
+    std::string json = msg.toJson();
+
+    std::cout << "Session #" << id_ << " sending " << messageTypeToString(msg.getType())
+              << " message: " << json << "\n";
+
+    ws.text(true);
+    ws.async_write(net::buffer(json),
+                   beast::bind_front_handler(&Session::onWrite, shared_from_this()));
+}
+
+void Session::sendError(const std::string& errorMsg) {
+    std::cerr << "Session #" << id_ << " sending error: " << errorMsg << "\n";
+
+    // Create a simple error message (could be enhanced with a dedicated ErrorMessage class)
+    std::string errorJson = "{\"type\":\"ERROR\",\"message\":\"" + errorMsg + "\"}";
+
+    ws.text(true);
+    ws.async_write(net::buffer(errorJson),
+                   beast::bind_front_handler(&Session::onWrite, shared_from_this()));
 }
 
 }  // namespace networking
