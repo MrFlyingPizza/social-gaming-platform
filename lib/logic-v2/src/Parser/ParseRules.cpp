@@ -182,13 +182,13 @@ void RuleParser::parseInput() {
     //  }
 
     auto nodeType = node.getType();
-    if (nodeType == "input_choice") {
+    if (nodeType == sg::attribute_keys::InputChoice) {
         rule.attrs["input_type"] = Value{"choice"};
-    } else if (nodeType == "input_text") {
+    } else if (nodeType == sg::attribute_keys::InputText) {
         rule.attrs["input_type"] = Value{"text"};
-    } else if (nodeType == "input_range") {
+    } else if (nodeType == sg::attribute_keys::InputRange) {
         rule.attrs["input_type"] = Value{"range"};
-    } else if (nodeType == "input_vote") {
+    } else if (nodeType == sg::attribute_keys::InputVote) {
         rule.attrs["input_type"] = Value{"vote"};
     }
 
