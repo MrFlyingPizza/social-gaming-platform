@@ -136,6 +136,7 @@ inline constexpr const char* QuestionAnswer = "question_answer";
 inline constexpr const char* MultipleChoice = "multiple_choice";
 inline constexpr const char* Json = "json";
 inline constexpr const char* Default = "default";
+inline constexpr const char* Number = "number";
 
 // State sections
 inline constexpr const char* Constants = "constants";
@@ -167,6 +168,7 @@ inline constexpr const char* LessOrEqual = "less_or_equal";
 inline constexpr const char* GreaterOrEqual = "greater_or_equal";
 
 // STRING OPERATIONS
+inline constexpr const char* StringText = "string_text";
 inline constexpr const char* StringLiteral = "string_literal";
 inline constexpr const char* Interpolation = "interpolation";
 inline constexpr const char* Concatenation = "concatenation";

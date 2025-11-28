@@ -7,7 +7,7 @@
 #include <iostream>
 #include <optional>
 #include <sstream>
-
+#include "Utils/AttributeKeys.h"
 namespace parser {
 
 std::string slurp(const std::string& path) {
@@ -202,7 +202,7 @@ std::vector<Expression> Parse::parseRuleExpression(const ts::Node& n) const {
         exprList.insert(exprList.end(), childExprs.begin(), childExprs.end());
     }
     std::string text = slice(n);
-    if (n.getType() != "expression"){
+    if (n.getType() != sg::attribute_keys::Expression){
         //check if its an operator otherwise we ignore
         if (!n.isNamed()){
             if(auto maybeOp = stringToOperator(text)){
@@ -219,21 +219,21 @@ std::vector<Expression> Parse::parseRuleExpression(const ts::Node& n) const {
                 Expression e(*maybeIdent);
                 exprList.push_back(e);
             }
-            else if (n.getType() == "boolean"){
+            else if (n.getType() == sg::attribute_keys::Boolean){
                 Expression e(stob(text));
                 exprList.push_back(e);
             }
-            else if (n.getType() == "number"){
+            else if (n.getType() == sg::attribute_keys::Number){
                 Expression e(stoi(text));
                 exprList.push_back(e);
             }//should be variable name
-            else if (n.getType() == "identifier"){
+            else if (n.getType() == sg::attribute_keys::Identifier){
                 VariableName var;
                 var.name = text;
                 Expression e(var);
                 exprList.push_back(e);
             }
-            else if (n.getType() == "string_text"){
+            else if (n.getType() == sg::attribute_keys::StringText){
                 if (n.getParent().getParent().getParent().getParent().getParent().getType() == "scores"){
                     VariableName var;
                     var.name = text;
