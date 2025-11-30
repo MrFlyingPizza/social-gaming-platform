@@ -8,34 +8,32 @@
 #include <queue>
 #include <stack>
 #include "Rules.h"
-#include "Spec.h"
 #include "RuleStack.h"
+#include "Parser/Spec.h"
+#include "Interpreter/Interpreter.h"
 
 namespace scope
 {
 
-    using Context = std::unordered_map<std::string, std::shared_ptr<sg::Value>>;
+    using GameContext = std::unordered_map<std::string, std::shared_ptr<parser::Value>>;
 
     class Scope
     {
         public:
-            Scope(game::Game& game, std::vector<sg::Rule>& newRules);
-            Scope(game::Game& game, std::vector<sg::Rule>& newRules, Scope* parent);
-            void Scope::initializeGlobalScopeRules();
+            Scope(game::Game& game, interpreter::Interpreter& interp);
+            Scope(game::Game& game, Scope* parent, interpreter::Interpreter& parentInterp);
             void step();                                // execute the next rule in the current scope
             void addNestedScope(const std::string& scopeName);
             void removeNestedScope(const std::string& scopeName);
-            void addRules(std::vector<sg::Rule>& newRules);
-            void Scope::addVariable(const std::string& name, const sg::Value& value);
+            void addVariable(const std::string& name, const parser::Value& value);
             bool isFinished() const { return finished; }
-            const sg::Value Scope::getVariable(const std::string& name) const;
-            void Scope::updateVariable(const std::string& name, const sg::Value& value);
+            const parser::Value getVariable(const std::string& name) const;
+            void updateVariable(const std::string& name, const parser::Value& value);
         private:
-            game::Game& gameRef;                                            // reference to the main game object    
-            rule::RuleStack rules;                                          // stack of rules to be executed
+            game::Game& gameRef;                                            // reference to the main game object                                            // stack of rules to be executed
+            interpreter::Interpreter interpreter;
             std::unordered_map<std::string, std::unique_ptr<Scope>> childScopes;
-            rule::Evaluator evaluator;
-            Context scopeVariables;                                         // variables specific to this scope
+            GameContext scopeVariables;                                         // variables specific to this scope
             Scope* parentScope = nullptr;                                   // pointer to the parent scope (nullptr for global scope)
             bool finished = false;                                          // indicates if this scope has finished executing all its rules
     };

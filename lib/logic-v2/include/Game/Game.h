@@ -8,6 +8,7 @@
 #include "Parser/Spec.h"
 #include "Parser/Value.h"
 #include "Interpreter/Interpreter.h"
+#include "Game/Scope.h"
 
 namespace game {
 
@@ -117,6 +118,8 @@ private:
     const int64_t hostId_{0};
     // Player ID bookkeeping, next id to assign to a player (host gets id=0)
     int64_t nextPlayerID_{hostId_};
+
+    std::unique_ptr<scope::Scope> globalScope;
 };
 
 }  // namespace game
