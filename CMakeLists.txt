@@ -39,8 +39,10 @@ find_program(CLANG_FORMAT_EXE NAMES clang-format)
 if(CLANG_FORMAT_EXE)
   # Collect all source files
   file(GLOB_RECURSE ALL_SOURCE_FILES CONFIGURE_DEPENDS
-    ${CMAKE_SOURCE_DIR}/*.cpp
-    ${CMAKE_SOURCE_DIR}/*.h
+    ${CMAKE_SOURCE_DIR}/lib/*.cpp
+    ${CMAKE_SOURCE_DIR}/lib/*.h
+    ${CMAKE_SOURCE_DIR}/tools/*.cpp
+    ${CMAKE_SOURCE_DIR}/tools/*.h
   )
   # Add a target to format all files
   add_custom_target(format

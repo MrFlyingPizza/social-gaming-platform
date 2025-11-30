@@ -6,7 +6,7 @@
 // Default configuration
 static const std::string DEFAULT_HOST = "0.0.0.0";
 static const unsigned short DEFAULT_PORT = 8080;
-static const std::string DEFAULT_HTML = "tools/web-client/index.html";
+static const std::string DEFAULT_HTML = "./index.html";
 
 int main(int argc, char* argv[]) {
     // Parse command-line arguments
