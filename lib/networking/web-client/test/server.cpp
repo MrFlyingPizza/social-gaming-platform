@@ -9,8 +9,8 @@
 #include <vector>
 
 // Include the SocialGaming parser
-#include "Parse.h"
-#include "Spec.h"
+#include "Parser/Parse.h"
+#include "Parser/Spec.h"
 
 namespace beast = boost::beast;
 namespace http = beast::http;
@@ -32,14 +32,14 @@ std::string readFile(const std::string& path) {
 
 // WebSocket session - handles a single WebSocket connection
 class WebSocketSession : public std::enable_shared_from_this<WebSocketSession> {
-public:
+  public:
     explicit WebSocketSession(tcp::socket socket)
-        : ws_(std::move(socket))
-        , id_(nextId_++)
-        , isInitialMessage_(true) // not required for message handling
-        , expectingBinaryData_(false) // not required for message handling
-    {
-    }
+        : ws_(std::move(socket)),
+          id_(nextId_++),
+          isInitialMessage_(true)  // not required for message handling
+          ,
+          expectingBinaryData_(false)  // not required for message handling
+    {}
 
     // Accept the websocket handshake
     void run(http::request<http::string_body> req) {
@@ -55,101 +55,102 @@ public:
 
   private:
     void doRead() {
-        ws_.async_read(
-            buffer_, [self = shared_from_this()](beast::error_code ec, std::size_t bytes) {
-                if (ec) {
-                    if (ec != websocket::error::closed) {
-                        std::cerr << "WebSocket read error: " << ec.message() << "\n";
-                    }
-                    std::cout << "WebSocket connection closed (ID: " << self->id_ << ")\n";
-                    return;
+        ws_.async_read(buffer_, [self = shared_from_this()](beast::error_code ec,
+                                                            std::size_t bytes) {
+            if (ec) {
+                if (ec != websocket::error::closed) {
+                    std::cerr << "WebSocket read error: " << ec.message() << "\n";
                 }
+                std::cout << "WebSocket connection closed (ID: " << self->id_ << ")\n";
+                return;
+            }
 
-                // Get the message
-                std::string message = beast::buffers_to_string(self->buffer_.data());
+            // Get the message
+            std::string message = beast::buffers_to_string(self->buffer_.data());
 
-                // Handle initial message (must be JOIN or CREATE)
-                if (self->isInitialMessage_) {
-                    std::cout << "Initial message received (ID: " << self->id_ << "): " << message << "\n";
+            // Handle initial message (must be JOIN or CREATE)
+            if (self->isInitialMessage_) {
+                std::cout << "Initial message received (ID: " << self->id_ << "): " << message
+                          << "\n";
 
-                    // Check for JOIN command
-                    if (message.rfind("JOIN ", 0) == 0) {
-                        std::string gameId = message.substr(5);
-                        std::cout << "JOIN command. Game ID: '" << gameId << "' (length: " << gameId.length() << ")\n";
+                // Check for JOIN command
+                if (message.rfind("JOIN ", 0) == 0) {
+                    std::string gameId = message.substr(5);
+                    std::cout << "JOIN command. Game ID: '" << gameId
+                              << "' (length: " << gameId.length() << ")\n";
 
-                        // Validate game ID length (must be at least 4 characters)
-                        if (gameId.length() < 4) {
-                            std::cout << "Invalid Game ID: too short\n";
-                            self->ws_.async_close(
-                                websocket::close_reason(websocket::close_code::normal, "Invalid Game ID"),
-                                [self](beast::error_code ec) {});
-                            return;
-                        }
-
-                        std::cout << "Valid Game ID. Echoing JOIN message.\n";
-                        self->isInitialMessage_ = false;
-                        self->doWrite();
+                    // Validate game ID length (must be at least 4 characters)
+                    if (gameId.length() < 4) {
+                        std::cout << "Invalid Game ID: too short\n";
+                        self->ws_.async_close(websocket::close_reason(websocket::close_code::normal,
+                                                                      "Invalid Game ID"),
+                                              [self](beast::error_code ec) {});
                         return;
                     }
-                    // Check for CREATE command
-                    else if (message == "CREATE") {
-                        std::cout << "CREATE command detected. Expecting binary file data next.\n";
-                        self->expectingBinaryData_ = true;
-                        self->isInitialMessage_ = false;
 
-                        // Don't echo yet, wait for binary data
-                        self->buffer_.consume(self->buffer_.size());
-                        self->doRead();
-                        return;
-                    }
-                    // Any other initial message is unexpected
-                    else {
-                        std::cout << "Unexpected initial message: " << message << "\n";
-                        self->ws_.async_close(
-                            websocket::close_reason(websocket::close_code::normal, "Unexpected Message"),
-                            [self](beast::error_code ec) {});
-                        return;
-                    }
-                }
-                // Handle binary data after CREATE
-                else if (self->expectingBinaryData_) {
-                    std::cout << "Received binary data (" << bytes << " bytes)\n";
-
-                    // Convert buffer to string for parsing
-                    std::string gameFileData = beast::buffers_to_string(self->buffer_.data());
-
-                    try {
-                        // Parse the game file
-                        sg::GameSpec spec;
-                        sg::Parser(gameFileData, spec).parse();
-                        std::cout << "Successfully parsed game specification\n";
-                        std::cout << "Constants: " << spec.constants.size() << " entries\n";
-                    } catch (const std::exception& e) {
-                        std::cerr << "Error parsing game file: " << e.what() << "\n";
-                    }
-
-                    self->expectingBinaryData_ = false;
-
-                    // Clear buffer and send "CREATE" response
-                    self->buffer_.consume(self->buffer_.size());
-                    self->ws_.text(true);
-                    self->ws_.async_write(
-                        net::buffer("CREATE"),
-                        [self](beast::error_code ec, std::size_t) {
-                            if (ec) {
-                                std::cerr << "Write error: " << ec.message() << "\n";
-                                return;
-                            }
-                            self->doRead();
-                        });
-                    return;
-                }
-                // Handle regular messages (echo)
-                else {
-                    std::cout << "Message received (ID: " << self->id_ << "): " << message << "\n";
+                    std::cout << "Valid Game ID. Echoing JOIN message.\n";
+                    self->isInitialMessage_ = false;
                     self->doWrite();
+                    return;
                 }
-            });
+                // Check for CREATE command
+                else if (message == "CREATE") {
+                    std::cout << "CREATE command detected. Expecting binary file data next.\n";
+                    self->expectingBinaryData_ = true;
+                    self->isInitialMessage_ = false;
+
+                    // Don't echo yet, wait for binary data
+                    self->buffer_.consume(self->buffer_.size());
+                    self->doRead();
+                    return;
+                }
+                // Any other initial message is unexpected
+                else {
+                    std::cout << "Unexpected initial message: " << message << "\n";
+                    self->ws_.async_close(websocket::close_reason(websocket::close_code::normal,
+                                                                  "Unexpected Message"),
+                                          [self](beast::error_code ec) {});
+                    return;
+                }
+            }
+            // Handle binary data after CREATE
+            else if (self->expectingBinaryData_) {
+                std::cout << "Received binary data (" << bytes << " bytes)\n";
+
+                // Convert buffer to string for parsing
+                std::string gameFileData = beast::buffers_to_string(self->buffer_.data());
+
+                try {
+                    // Parse the game file
+                    parser::GameSpec spec;
+                    parser::Parse(gameFileData, spec).parse();
+                    std::cout << "Successfully parsed game specification\n";
+                    std::cout << "Constants: " << spec.constants.size() << " entries\n";
+                } catch (const std::exception& e) {
+                    std::cerr << "Error parsing game file: " << e.what() << "\n";
+                }
+
+                self->expectingBinaryData_ = false;
+
+                // Clear buffer and send "CREATE" response
+                self->buffer_.consume(self->buffer_.size());
+                self->ws_.text(true);
+                self->ws_.async_write(net::buffer("CREATE"),
+                                      [self](beast::error_code ec, std::size_t) {
+                                          if (ec) {
+                                              std::cerr << "Write error: " << ec.message() << "\n";
+                                              return;
+                                          }
+                                          self->doRead();
+                                      });
+                return;
+            }
+            // Handle regular messages (echo)
+            else {
+                std::cout << "Message received (ID: " << self->id_ << "): " << message << "\n";
+                self->doWrite();
+            }
+        });
     }
 
     void doWrite() {
