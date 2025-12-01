@@ -92,7 +92,7 @@ public:
 
 private:
     // Basic game metadata
-    std::size_t gameID_{0};
+    std::size_t gameID_;
     std::string gameFile_;
     std::string hostName_;
 

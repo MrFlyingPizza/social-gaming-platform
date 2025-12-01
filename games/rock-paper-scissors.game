@@ -37,7 +37,9 @@ per-player {
 // If there were some form of audience participation, the state for each
 // audience member could also be tracked separately. What sorts of
 // considerations might that imply for implementing it?
-per-audience {}
+per-audience {
+  votes: 0
+}
 
 // Finally, the rules of the game execute as previously described after the
 // game has been started.

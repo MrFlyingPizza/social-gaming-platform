@@ -24,17 +24,24 @@ Game::Game(std::size_t id, const std::string& gameFile, const std::string& hostN
     parser::Parse(src, spec_).parse();
 
     // Add the host as the first player, with full player bookkeeping.
-    addPlayer(hostName);
+    addPlayer(hostName_);
 }
 
 int64_t Game::addPlayer(const std::string& name) {
     const int64_t playerId = nextPlayerID_++;
 
-    parser::Map perPlayerState = spec_.perPlayer;  // 1 copy
+    parser::Map perPlayerState = spec_.perPlayer;  // copy defaults
+
+    // Prevent .game spec from overriding identity fields, then set them
+    perPlayerState.erase("id");
+    perPlayerState.erase("name");
+    perPlayerState["id"]   = parser::Value(playerId).asInt();
+    perPlayerState["name"] = parser::Value(name).asString();
 
     interp_.env().players.push_back(
-        interpreter::Player{playerId, std::move(name), std::move(perPlayerState)}
+        interpreter::Player{playerId, name, std::move(perPlayerState)}
     );
+
     return playerId;
 }
 
