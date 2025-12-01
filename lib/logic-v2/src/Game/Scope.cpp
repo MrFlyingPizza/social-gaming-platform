@@ -1,16 +1,16 @@
 // Logic v2 scope
 
 #include "Game/Scope.h"
-#include "../include/Game/Game.h"
+#include "Game/Game.h"
 #include <cpp-tree-sitter.h>
 #include <fstream>
 #include <iostream>
 #include <sstream>
 #include <string>
-#include "../include/Parser/Parse.h"
-#include "../include/Parser/Spec.h"
-#include "../include/Parser/Value.h"
-#include "../include/Interpreter/Interpreter.h"
+#include "Parser/Parse.h"
+#include "Parser/Spec.h"
+#include "Parser/Value.h"
+#include "Interpreter/Interpreter.h"
 #include <memory>
 
 namespace scope {

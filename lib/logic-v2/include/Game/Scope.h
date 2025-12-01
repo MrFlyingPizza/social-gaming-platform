@@ -10,7 +10,7 @@
 #include "Parser/Spec.h"
 #include "Interpreter/Interpreter.h"
 #include <memory>
-#include "Game.h"
+#include "Game/Game.h"
 
 namespace scope
 {
