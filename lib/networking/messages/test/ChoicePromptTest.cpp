@@ -149,7 +149,7 @@ TEST_F(ChoicePromptTest, FromJsonMissingChoicesField) {
 // Test parsing with invalid type
 TEST_F(ChoicePromptTest, FromJsonWrongType) {
     std::string json = R"({
-        "type": "BROADCAST",
+        "type": "TEXT_MESSAGE",
         "prompt": "test",
         "choices": []
     })";
@@ -224,7 +224,7 @@ TEST_F(ChoicePromptTest, GenericMessageConversion) {
 // Test generic message conversion to wrong type throws exception
 TEST_F(ChoicePromptTest, GenericMessageWrongTypeConversion) {
     std::string json = R"({
-        "type": "BROADCAST",
+        "type": "TEXT_MESSAGE",
         "message": "Hello"
     })";
     

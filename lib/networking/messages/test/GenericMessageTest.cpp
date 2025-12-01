@@ -16,14 +16,14 @@ class GenericMessageTest : public ::testing::Test {
 // Test parsing a valid JSON message with string type
 TEST_F(GenericMessageTest, ParseValidJsonWithStringType) {
     json j;
-    j["type"] = "BROADCAST";
+    j["type"] = "TEXT_MESSAGE";
     j["message"] = "Hello, world!";
 
     std::string jsonStr = j.dump();
 
     GenericMessage msg = GenericMessage::fromJson(jsonStr);
 
-    EXPECT_EQ(msg.getType(), MessageType::BROADCAST);
+    EXPECT_EQ(msg.getType(), MessageType::TEXT_MESSAGE);
     EXPECT_EQ(msg.getRawJson(), jsonStr);
 }
 
@@ -44,7 +44,7 @@ TEST_F(GenericMessageTest, ParseValidJsonWithIntegerType) {
 // Test parsing all message types as strings
 TEST_F(GenericMessageTest, ParseAllMessageTypeStrings) {
     std::vector<std::pair<std::string, MessageType>> types = {
-        {"BROADCAST", MessageType::BROADCAST},         {"SCORE", MessageType::SCORE},
+        {"TEXT_MESSAGE", MessageType::TEXT_MESSAGE},   {"SCORE", MessageType::SCORE},
         {"CHOICE_PROMPT", MessageType::CHOICE_PROMPT}, {"TEXT_PROMPT", MessageType::TEXT_PROMPT},
         {"RANGE_PROMPT", MessageType::RANGE_PROMPT},   {"CHOICE_INPUT", MessageType::CHOICE_INPUT},
         {"TEXT_INPUT", MessageType::TEXT_INPUT},       {"RANGE_INPUT", MessageType::RANGE_INPUT}};
@@ -61,7 +61,7 @@ TEST_F(GenericMessageTest, ParseAllMessageTypeStrings) {
 
 // Test parsing all message types as integers
 TEST_F(GenericMessageTest, ParseAllMessageTypeIntegers) {
-    std::vector<MessageType> types = {MessageType::BROADCAST,     MessageType::SCORE,
+    std::vector<MessageType> types = {MessageType::TEXT_MESSAGE,   MessageType::SCORE,
                                       MessageType::CHOICE_PROMPT, MessageType::TEXT_PROMPT,
                                       MessageType::RANGE_PROMPT,  MessageType::CHOICE_INPUT,
                                       MessageType::TEXT_INPUT,    MessageType::RANGE_INPUT};
@@ -119,18 +119,18 @@ TEST_F(GenericMessageTest, ParseTypeFieldWithWrongTypeThrows) {
 // Test that type checking works for conversion methods
 TEST_F(GenericMessageTest, ConversionToWrongTypeThrows) {
     json j;
-    j["type"] = "BROADCAST";
+    j["type"] = "TEXT_MESSAGE";
     std::string jsonStr = j.dump();
 
     GenericMessage msg = GenericMessage::fromJson(jsonStr);
 
-    // Trying to convert BROADCAST to CHOICE_INPUT should throw
+    // Trying to convert TEXT_MESSAGE to CHOICE_INPUT should throw
     EXPECT_THROW({ msg.toChoiceInput(); }, MessageTypeException);
 }
 
 // Test messageTypeToString helper function
 TEST_F(GenericMessageTest, MessageTypeToStringConversion) {
-    EXPECT_EQ(messageTypeToString(MessageType::BROADCAST), "BROADCAST");
+    EXPECT_EQ(messageTypeToString(MessageType::TEXT_MESSAGE), "TEXT_MESSAGE");
     EXPECT_EQ(messageTypeToString(MessageType::SCORE), "SCORE");
     EXPECT_EQ(messageTypeToString(MessageType::CHOICE_PROMPT), "CHOICE_PROMPT");
     EXPECT_EQ(messageTypeToString(MessageType::TEXT_PROMPT), "TEXT_PROMPT");
@@ -143,7 +143,7 @@ TEST_F(GenericMessageTest, MessageTypeToStringConversion) {
 
 // Test stringToMessageType helper function
 TEST_F(GenericMessageTest, StringToMessageTypeConversion) {
-    EXPECT_EQ(stringToMessageType("BROADCAST"), MessageType::BROADCAST);
+    EXPECT_EQ(stringToMessageType("TEXT_MESSAGE"), MessageType::TEXT_MESSAGE);
     EXPECT_EQ(stringToMessageType("SCORE"), MessageType::SCORE);
     EXPECT_EQ(stringToMessageType("CHOICE_PROMPT"), MessageType::CHOICE_PROMPT);
     EXPECT_EQ(stringToMessageType("TEXT_PROMPT"), MessageType::TEXT_PROMPT);
@@ -157,7 +157,7 @@ TEST_F(GenericMessageTest, StringToMessageTypeConversion) {
 // Test raw JSON attribute
 TEST_F(GenericMessageTest, RawJsonPreservation) {
     json j;
-    j["type"] = "BROADCAST";
+    j["type"] = "TEXT_MESSAGE";
     j["message"] = "Test message";
     j["timestamp"] = 123456789;
 

@@ -21,9 +21,9 @@ void demonstrateMessageParsing() {
 
     // Example 1: Broadcast message
     {
-        std::cout << "Example 1: BROADCAST message\n";
+        std::cout << "Example 1: TEXT_MESSAGE message\n";
         json j;
-        j["type"] = "BROADCAST";
+        j["type"] = "TEXT_MESSAGE";
         j["message"] = "Welcome to the game!";
         j["sender"] = "Server";
 
@@ -34,9 +34,9 @@ void demonstrateMessageParsing() {
             GenericMessage generic = GenericMessage::fromJson(jsonStr);
             std::cout << "Parsed message type: " << messageTypeToString(generic.getType()) << "\n";
 
-            if (generic.getType() == MessageType::BROADCAST) {
+            if (generic.getType() == MessageType::TEXT_MESSAGE) {
                 std::cout << "This is a broadcast message\n";
-                // In the future: BroadcastMessage msg = generic.toBroadcastMessage();
+                // In the future: TextMessage msg = generic.toTextMessage();
                 // but that hasn't been implemented for now
             }
         } catch (const std::exception& e) {
@@ -119,7 +119,7 @@ void demonstrateMessageParsing() {
     {
         std::cout << "Example 5: Attempting wrong type conversion\n";
         json j;
-        j["type"] = "BROADCAST";
+        j["type"] = "TEXT_MESSAGE";
         j["message"] = "Hello";
 
         std::string jsonStr = j.dump();
