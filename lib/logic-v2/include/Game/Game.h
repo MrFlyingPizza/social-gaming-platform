@@ -5,6 +5,7 @@
 #include <string>
 #include <unordered_map>
 #include <ostream>
+
 #include "Parser/Spec.h"
 #include "Parser/Value.h"
 #include "Interpreter/Interpreter.h"
@@ -42,7 +43,7 @@ struct OutboundEvent {
  *  - player bookkeeping
  *  - an outbound queue for messages towards the outside world.
  *
- * delegates rule execution entirely to the interpreter.
+ * Delegates rule execution entirely to the interpreter.
  */
 class Game {
 public:
@@ -50,26 +51,40 @@ public:
      * Construct a game instance.
      *
      * @param id        Logical game/lobby id (for the server; currently informational).
-     * @param hostName  Name of the host player
      * @param gameFile  Path to the `.game` spec file.
+     * @param hostName  Name of the host player
      * @param out       Stream used by the interpreter for debug/log output.
      *
      * The constructor:
      *  - stores basic metadata
-     *  - creates a players map with the host
      *  - parses the `.game` file into `spec_`
-     *  - constructs the interpreter bound to that spec.
+     *  - initializes the interpreter environment from the spec
+     *  - creates the host player with per-player defaults.
      */
     Game(std::size_t id,
          const std::string& gameFile,
          const std::string& hostName,
          std::ostream& out = std::cout);
 
-    // Add a new player to the game by name (parser::Value is expected to hold a string).
+    // Add a new player to the game by name.
     int64_t addPlayer(const std::string& playerName);
     // Remove a player by their name/id; if the host leaves, the game ends.
     void removePlayer(const std::string& name);
     void removePlayer(const int64_t id);
+
+    // Audience helpers: dynamic list that can grow/shrink at runtime.
+    // Returns true if the game spec supports an audience:
+    // - configuration { audience: true }
+    // - and a per-audience template exists.
+    bool audienceEnabled() const noexcept;
+
+    // Add a new audience member using spec_.perAudience as a template.
+    // Returns the index of the new audience member.
+    // Asserts audienceEnabled() is true.
+    int64_t addAudienceMember();
+
+    // Remove an audience member by index (no bounds checking).
+    void removeAudienceMember(std::size_t index);
 
     // Start the game: prepare the interpreter program and mark `running_ = true`.
     void startGame();
@@ -102,8 +117,14 @@ public:
     OutboundEvent popOutbound();
 
 private:
+    // Initialize interpreter::Environment from top-level spec fields:
+    //  - variables      -> env.variables
+    //  - constants      -> env.constants
+    // (per-audience stays only as a template in spec_.perAudience)
+    void initializeEnvironmentFromSpec();
+
     // Basic game metadata
-    std::size_t gameID_{0};
+    std::size_t gameID_;
     std::string gameFile_;
     std::string hostName_;
 
@@ -120,7 +141,7 @@ private:
     std::queue<OutboundEvent> outbound_;
     // Inbound queue with raw string events (e.g. player commands)
     std::queue<std::string> inbound_; // TODO: this is unused right now
-    
+
     const int64_t hostId_{0};
     // Player ID bookkeeping, next id to assign to a player (host gets id=0)
     int64_t nextPlayerID_{hostId_};
