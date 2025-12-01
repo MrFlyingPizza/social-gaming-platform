@@ -7,7 +7,9 @@
 
 namespace game {
 
-Game::Game(std::size_t id, const std::string& gameFile, const std::string& hostName,
+Game::Game(std::size_t id,
+           const std::string& gameFile,
+           const std::string& hostName,
            std::ostream& out)
     : gameID_(id),
       gameFile_(gameFile),
@@ -23,20 +25,42 @@ Game::Game(std::size_t id, const std::string& gameFile, const std::string& hostN
     const std::string src = parser::slurp(gameFile_);
     parser::Parse(src, spec_).parse();
 
-    // Add the host as the first player, with full player bookkeeping.
+    // Initialize interpreter environment from the top-level spec fields:
+    // 1. per-audience (template stays in spec_.perAudience for now)
+    // 2. variables     -> env.variables
+    // 3. constants     -> env.constants
+    initializeEnvironmentFromSpec();
+
+    // Add the host as the first player
     addPlayer(hostName_);
+}
+
+void Game::initializeEnvironmentFromSpec() {
+    auto& env = interp_.env();
+
+    // 1. per-audience: spec_.perAudience holds the default map for each
+    //    audience member. We keep env.audience empty until/if we add
+    //    audience members dynamically using this template.
+    //    (Nothing to copy here yet, but this establishes the ordering.)
+
+    // 2. variables: initial global variables from the spec.
+    env.variables = spec_.variables;   // copy
+
+    // 3. constants: read-only global constants from the spec.
+    env.constants = spec_.constants;   // copy
 }
 
 int64_t Game::addPlayer(const std::string& name) {
     const int64_t playerId = nextPlayerID_++;
 
+    // Start from the per-player defaults defined in the spec.
     parser::Map perPlayerState = spec_.perPlayer;  // copy defaults
 
-    // Prevent .game spec from overriding identity fields, then set them
+    // Prevent .game spec from overriding identity fields, then set them.
     perPlayerState.erase("id");
     perPlayerState.erase("name");
-    perPlayerState["id"]   = parser::Value(playerId).asInt();
-    perPlayerState["name"] = parser::Value(name).asString();
+    perPlayerState["id"] = parser::Value(playerId);
+    perPlayerState["name"] = parser::Value(name);
 
     interp_.env().players.push_back(
         interpreter::Player{playerId, name, std::move(perPlayerState)}

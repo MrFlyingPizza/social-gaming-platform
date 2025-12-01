@@ -5,6 +5,7 @@
 #include <string>
 #include <unordered_map>
 #include <ostream>
+
 #include "Parser/Spec.h"
 #include "Parser/Value.h"
 #include "Interpreter/Interpreter.h"
@@ -35,7 +36,7 @@ struct OutboundEvent {
  *  - player bookkeeping
  *  - an outbound queue for messages towards the outside world.
  *
- * delegates rule execution entirely to the interpreter.
+ * Delegates rule execution entirely to the interpreter.
  */
 class Game {
 public:
@@ -43,14 +44,15 @@ public:
      * Construct a game instance.
      *
      * @param id        Logical game/lobby id (for the server; currently informational).
-     * @param hostName  Name of the host player
      * @param gameFile  Path to the `.game` spec file.
+     * @param hostName  Name of the host player
      * @param out       Stream used by the interpreter for debug/log output.
      *
      * The constructor:
      *  - stores basic metadata
-     *  - creates a players map with the host
      *  - parses the `.game` file into `spec_`
+     *  - initializes the interpreter environment from the spec
+     *  - creates the host player with per-player defaults
      *  - constructs the interpreter bound to that spec.
      */
     Game(std::size_t id,
@@ -58,7 +60,7 @@ public:
          const std::string& hostName,
          std::ostream& out = std::cout);
 
-    // Add a new player to the game by name (parser::Value is expected to hold a string).
+    // Add a new player to the game by name.
     int64_t addPlayer(const std::string& playerName);
     // Remove a player by their name/id; if the host leaves, the game ends.
     void removePlayer(const std::string& name);
@@ -91,6 +93,12 @@ public:
     OutboundEvent popOutbound();
 
 private:
+    // Initialize interpreter::Environment from top-level spec fields:
+    // 1. per-audience template (kept in spec_.perAudience)
+    // 2. variables      -> env.variables
+    // 3. constants      -> env.constants
+    void initializeEnvironmentFromSpec();
+
     // Basic game metadata
     std::size_t gameID_;
     std::string gameFile_;
@@ -109,7 +117,7 @@ private:
     std::queue<OutboundEvent> outbound_;
     // Inbound queue with raw string events (e.g. player commands)
     std::queue<std::string> inbound_; // TODO: this is unused right now
-    
+
     const int64_t hostId_{0};
     // Player ID bookkeeping, next id to assign to a player (host gets id=0)
     int64_t nextPlayerID_{hostId_};

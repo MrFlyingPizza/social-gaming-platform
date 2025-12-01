@@ -28,18 +28,54 @@ int main(int argc, char** argv) {
     // Start the game: this loads the spec into the interpreter.
     game.startGame();
 
-    // --- Dump players + perPlayer state using PrintHelper -------------------
+    // --- Access interpreter environment ---
     auto& interp = game.interpreter();
     auto& env = interp.env();
 
+    // === Constants ===
+    std::cout << "\n=== Env.constants ===\n";
+    if (env.constants.empty()) {
+        std::cout << "  <none>\n";
+    } else {
+        for (const auto& [key, val] : env.constants) {
+            std::cout << "  ";
+            print_helpers::printPairsPretty(key, val);
+        }
+    }
+
+    // === Variables ===
+    std::cout << "\n=== Env.variables ===\n";
+    if (env.variables.empty()) {
+        std::cout << "  <none>\n";
+    } else {
+        for (const auto& [key, val] : env.variables) {
+            std::cout << "  ";
+            print_helpers::printPairsPretty(key, val);
+        }
+    }
+
+    // === Audience ===
+    std::cout << "\n=== Env.audience ===\n";
+    if (env.audience.empty()) {
+        std::cout << "  <no audience members>\n";
+    } else {
+        for (std::size_t i = 0; i < env.audience.size(); ++i) {
+            std::cout << "  audience[" << i << "]:\n";
+            for (const auto& [key, val] : env.audience[i]) {
+                std::cout << "    ";
+                print_helpers::printPairsPretty(key, val);
+            }
+        }
+    }
+
+    // === Players ===
     std::cout << "\n=== Players after Game construction ===\n";
     for (const auto& player : env.players) {
         std::cout << "Player id=" << player.id
                   << ", name=\"" << player.name << "\"\n";
-
         std::cout << "  perPlayer:\n";
         for (const auto& [key, val] : player.perPlayer) {
-            std::cout << "    ";
+            std::cout << "    "; // indent for perPlayer entries
             print_helpers::printPairsPretty(key, val);
         }
         std::cout << "\n";
@@ -48,22 +84,23 @@ int main(int argc, char** argv) {
 
     std::cout << "\n=== End of game demo ===\n";
     return 0;
-
-    // Simple loop: with the current implementation, this will
-    // execute exactly once, because step() marks running_ = false
-    // after interpreter.run() finishes its program.
-    // while (game.running()) {
-    //     std::cout << "[GameDemo] Calling step()...\n";
-    //     game.step();
-    // }
-
-    // In the next iteration, once we wire outbound events from rules,
-    // we can dump them here, e.g.:
-    //
-    // while (game.hasOutbound()) {
-    //     game::OutboundEvent ev = game.popOutbound();
-    //     std::cout << "[Outbound] token=" << ev.token
-    //               << " target=" << ev.target
-    //               << " value=" << ev.value << "\n";
-    // }
 }
+
+
+// Simple loop: with the current implementation, this will
+// execute exactly once, because step() marks running_ = false
+// after interpreter.run() finishes its program.
+// while (game.running()) {
+//     std::cout << "[GameDemo] Calling step()...\n";
+//     game.step();
+// }
+
+// In the next iteration, once we wire outbound events from rules,
+// we can dump them here, e.g.:
+//
+// while (game.hasOutbound()) {
+//     game::OutboundEvent ev = game.popOutbound();
+//     std::cout << "[Outbound] token=" << ev.token
+//               << " target=" << ev.target
+//               << " value=" << ev.value << "\n";
+// }
