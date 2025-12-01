@@ -1,10 +1,9 @@
 #include "Game/Game.h"
 #include "Parser/Parse.h"
-
 #include <algorithm>
 #include <cassert>
 #include <iostream>
-
+#include "Game/Scope.h"
 namespace game {
 
 void printValue(const parser::Value& v, int indent) {
@@ -133,22 +132,19 @@ void Game::removePlayer(const int64_t id) {
 }
 
 void Game::initializeGlobalScope() {
-    globalScope = std::make_unique<scope::Scope>(*this); // Parent is nullptr automatically
+    globalScope = std::make_unique<scope::Scope>(*this, interp_); // Parent is nullptr automatically
 
     // Add players and per player data to global scope
     const auto& players = getPlayerMap();
-    globalScope->addVariable("players", sg::Value{players});
+    globalScope->addVariable("players", parser::Value{players});
 
     // Add config variable map to global scope
     const auto& spec = getConfigMap();
-    globalScope->addVariable("config", sg::Value{spec});
+    globalScope->addVariable("config", parser::Value{spec});
 
     // Add copy for variables and constants
-    globalScope->addVariable("variables", sg::Value(gameSpec.variables));
-    globalScope->addVariable("constants", sg::Value(gameSpec.constants));
-
-    globalScope->initializeGlobalScopeRules();
-
+    globalScope->addVariable("variables", parser::Value(spec_.variables));
+    globalScope->addVariable("constants", parser::Value(spec_.constants));
     // Need per audience??
 }
 
@@ -181,11 +177,11 @@ OutboundEvent Game::popOutbound() {
     return ev;
 }
 
-sg::Map Game::getPlayerMap() const{
-    return players;
+parser::Map Game::getPlayerMap() const{
+    return spec_.perPlayer;
 };
-sg::Map Game::getConfigMap() const{
-    return gameSpec.config.setup;
+parser::Map Game::getConfigMap() const{
+    return spec_.config.setup;
 };
 
 }  // namespace game

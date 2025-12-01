@@ -1,16 +1,16 @@
 // Logic v2 Scope.h
 
 #pragma once
-#include "Value.h"
+#include "Parser/Value.h"
 #include <cstdint>
 #include <cassert>
 #include <cstdint>
 #include <queue>
 #include <stack>
-#include "Rules.h"
-#include "RuleStack.h"
 #include "Parser/Spec.h"
 #include "Interpreter/Interpreter.h"
+#include <memory>
+#include "Game.h"
 
 namespace scope
 {

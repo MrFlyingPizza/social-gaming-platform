@@ -8,8 +8,11 @@
 #include "Parser/Spec.h"
 #include "Parser/Value.h"
 #include "Interpreter/Interpreter.h"
-#include "Game/Scope.h"
+#include <memory>
 
+namespace scope {
+    class Scope;
+}
 namespace game {
 
 /**
@@ -26,6 +29,9 @@ struct OutboundEvent {
     int64_t target;
     std::string value;
 };
+
+// Scope forward declaration
+
 
 /**
  * Game
@@ -79,8 +85,8 @@ public:
     parser::GameSpec& spec() noexcept { return spec_; }
     const parser::GameSpec& spec() const noexcept { return spec_; }
 
-    sg::Map getPlayerMap() const;
-    sg::Map getConfigMap() const;
+    parser::Map getPlayerMap() const;
+    parser::Map getConfigMap() const;
 
     // Access to the underlying interpreter.
     interpreter::Interpreter& interpreter() noexcept { return interp_; }

@@ -60,7 +60,7 @@ target_link_libraries(sg_logic PUBLIC
 )
 
 add_executable(game_test
-  src/GameDemo.cpp
+  ../../tools/logic-v2/src/GameDemo.cpp
 )
 
 target_include_directories(game_test
@@ -73,6 +73,8 @@ target_link_libraries(game_test
   PRIVATE
    game  
 )
+
+
 
 #add_executable(demo tools/logic/src/demo.cpp)
 #target_link_libraries(demo PRIVATE sg_parser)
@@ -89,7 +91,7 @@ if(BUILD_TESTING)
     ${CMAKE_CURRENT_SOURCE_DIR}/test/include  
   )
   target_link_libraries(test_common INTERFACE
-    sg_parser
+    sg_logic
     gtest_main
   )
 

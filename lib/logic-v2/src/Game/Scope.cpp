@@ -1,17 +1,17 @@
 // Logic v2 scope
 
-#include "logic-v2/include/Game/Scope.h"
-#include "logic-v2/include/Game/Game.h"
+#include "Game/Scope.h"
+#include "../include/Game/Game.h"
 #include <cpp-tree-sitter.h>
-#include "Rules.h"
 #include <fstream>
 #include <iostream>
 #include <sstream>
 #include <string>
-#include "logic-v2/include/Parser/Parse.h"
-#include "logic-v2/include/Parser/Spec.h"
-#include "TranslateRules.h"
-
+#include "../include/Parser/Parse.h"
+#include "../include/Parser/Spec.h"
+#include "../include/Parser/Value.h"
+#include "../include/Interpreter/Interpreter.h"
+#include <memory>
 
 namespace scope {
 
@@ -48,16 +48,17 @@ void Scope::step() {
 
     // Should have some return type to indicate if finished or not
     // Better to be an enum but for now a bool will do
-    bool outOfRules = interpreter.runSingleRule();
+    
+    //bool outOfRules = interpreter.runSingleRule();
 
-    if(!outOfRules) return;
+    //if(!outOfRules) return;
 
     // No children + no rules so done
     finished = true;
 }
 
 void Scope::addNestedScope(const std::string& scopeName) {
-    auto child = std::make_unique<Scope>(gameRef, this);
+    auto child = std::make_unique<Scope>(gameRef, this, interpreter);
     childScopes.emplace(scopeName, std::move(child));
 }
 
