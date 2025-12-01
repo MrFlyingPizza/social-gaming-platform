@@ -11,7 +11,7 @@ namespace networking {
  */
 enum class MessageType {
     // Server to Client messages
-    BROADCAST,      // Server sends text message to client(s)
+    TEXT_MESSAGE,   // Server sends text message to client(s)
     SCORE,          // Server sends game scores to client(s)
     CHOICE_PROMPT,  // Server requests client to make a choice
     TEXT_PROMPT,    // Server requests client to enter text
