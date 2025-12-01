@@ -72,7 +72,7 @@ Game::Game(std::size_t id, const std::string& gameFile, const std::string& hostN
 
     std::cout << "==== perPlayer from Game ctor ====\n";
     for (const auto& [key, val] : spec_.perPlayer) {
-        printPairsPretty(key, val); 
+        printPairsPretty(key, val);
     }
     std::cout << "==== end perPlayer from Game ctor ====\n";
 
@@ -133,7 +133,6 @@ void Game::removePlayer(const int64_t id) {
 }
 
 void Game::startGame() {
-    // Build the interpreter program from the parsed spec.
     interp_.load();
 
     std::cout << "Game " << gameID_ << " has started!\n";
@@ -150,15 +149,21 @@ void Game::step() {
     // execution if desired.
     interp_.run();
 
-    // Once we've run the whole rule program once, consider the game finished.
+    // Collect outbound from interpreter
+    std::queue<interpreter::OutboundEvent> newEvents = interp_.takeOutbound();
+    while (!newEvents.empty()) {
+        outbound_.push(std::move(newEvents.front()));
+        newEvents.pop();
+    }
+
     running_ = false;
 }
 
-OutboundEvent Game::popOutbound() {
-    assert(hasOutbound() && "popOutbound called on empty queue");
-    OutboundEvent ev = std::move(outbound_.front());
-    outbound_.pop();
-    return ev;
+    interpreter::OutboundEvent Game::popOutbound() {
+        assert(hasOutbound() && "popOutbound called on empty queue");
+        interpreter::OutboundEvent ev = std::move(outbound_.front());
+        outbound_.pop();
+        return ev;
 }
 
 }  // namespace game

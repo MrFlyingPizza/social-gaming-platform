@@ -1,6 +1,7 @@
 #pragma once
 
 #include <iostream>
+#include <algorithm>
 #include "Interpreter/Internal.h"
 
 // Each struct is a stateless executor for its rule kind.
@@ -12,26 +13,25 @@ struct MessageRule {
     explicit MessageRule(const parser::Rule* r) : rule(r) {}
 
     void operator()(Context& cx) const {
-        if (!rule || rule->exprs.empty()) {
-            cx.out << "MessageRule: no expression\n";
+        if (!rule || rule->exprs.size() < 2) {
+            cx.out << "MessageRule: invalid exprs\n";
             return;
         }
 
-        // Extract target and message expression
-        const std::string& targetExpr = rule->exprs[0];  // e.g., "all" or player name/id
-        const std::string& messageExpr = rule->exprs[1]; // string stub
+        const std::string targetExpr = rule->exprs[0].toString();
+        const std::string messageExpr = rule->exprs[1].toString();
 
-        std::string msg = messageExpr;
+        std::string msg = messageExpr; // stubbed
 
         if (targetExpr == "all") {
-            // Send message to every player individually
-            for (const auto& player : cx.env.players) {
-				// Not sure how I'm supposed to access the outboundqueue from here
-                game->enqueueOutbound({
-                    .token  = "message",
-                    .target = player.id,
-                    .value  = msg
-                });
+            for (const auto& p : cx.env.players) {
+                cx.outbound.push(
+                    OutputEvent{
+                        .kind   = "message",
+                        .target = p.id,
+                        .value  = msg
+                    }
+                );
             }
         } else {
             // Find the player
@@ -42,13 +42,15 @@ struct MessageRule {
             );
 
             if (it != cx.env.players.end()) {
-                cx.game->enqueueOutbound({
-                    .token  = "message",
-                    .target = it->id,
-                    .value  = msg
-                });
+                cx.outbound.push(
+                    OutputEvent{
+                        .kind   = "message",
+                        .target = it->id,
+                        .value  = msg
+                    }
+                );
             } else {
-                cx.out << "MessageRule: target '" << targetExpr << "' not found\n";
+                cx.out << "MessageRule: target not found: " << targetExpr << "\n";
             }
         }
     }
@@ -59,35 +61,25 @@ struct ScoresRule {
     ScoresRule() = default;
     explicit ScoresRule(const parser::Rule* r) : rule(r) {}
 
-    void operator()(Context& cx) const {
-        // Loop over all players
-        for (const auto& player : cx.env.players) {
-            // For each key in the rule (like "wins"), get the player's value
-            std::ostringstream value;
-            if (rule && !rule->exprs.empty()) {
-                bool first = true;
-                for (const auto& keyList : rule->exprs) {
-                    if (!first) value << ",";
-                    first = false;
+    std::vector<std::string> keys;
 
-                    const std::string& key = keyList;
-                    auto it = player.perPlayer.find(key);
-                    if (it != player.perPlayer.end()) {
-                        value << it->second.toString();
-                    } else {
-                        value << "null";
-                    }
+    void operator()(Context& cx) const {
+        for (const auto& player : cx.env.players) {
+            for (const std::string& key : keys) {
+                auto it = player.perPlayer.find(key);
+                if (it != player.perPlayer.end()) {
+                    cx.outbound.push(
+                        OutputEvent{
+                            .kind   = "score",
+                            .target = player.id,
+                            .value  = it->second.toString()
+                        }
+                    );
                 }
             }
-
-            // Enqueue the outbound score event for this player
-			// Not sure how I'm supposed to access the outboundqueue from here
-            game->enqueueOutbound({
-                .token  = "score",
-                .target = player.id,
-                .value  = value.str()
-            });
         }
+
+        cx.out << "Queued scores for " << cx.env.players.size() << " players\n";
     }
 };
 
