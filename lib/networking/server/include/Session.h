@@ -4,6 +4,7 @@
 #include <boost/beast/websocket.hpp>
 #include <memory>
 #include <optional>
+#include <nlohmann/json.hpp>
 
 #include "GenericMessage.h"
 #include "Message.h"
@@ -70,10 +71,17 @@ class Session : public std::enable_shared_from_this<Session> {
     void handleInitialMessage(const std::string& message);
     void handleBinaryData(const std::string& data);
     void handleRegularMessage(const std::string& message);
+    void handleNetworkingMessages(const nlohmann::json& json);
 
     // JSON message handlers (stubbed - to be implemented by game logic)
+    void handleTextMessage(const TextMessage& msg);
+    void handleScoreMessage(const ScoreMessage& msg);
+    void handleChoicePrompt(const ChoicePrompt& msg);
+    void handleTextPrompt(const TextPrompt& msg);
+    void handleRangePrompt(const RangePrompt& msg);
     void handleCreateGame(const CreateGame& msg);
     void handleJoinGame(const JoinGame& msg);
+    void handleJoinedGame(const JoinedGame& msg);
     void handleChoiceInput(const ChoiceInput& msg);
     void handleTextInput(const TextInput& msg);
     void handleRangeInput(const RangeInput& msg);

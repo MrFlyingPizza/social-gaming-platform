@@ -3,13 +3,18 @@
 #include <iostream>
 
 #include "ChoiceInput.h"
+#include "ChoicePrompt.h"
 #include "CreateGame.h"
 #include "JoinGame.h"
 #include "JoinedGame.h"
 #include "Parser/Parse.h"
 #include "Parser/Spec.h"
 #include "RangeInput.h"
+#include "RangePrompt.h"
+#include "ScoreMessage.h"
 #include "TextInput.h"
+#include "TextMessage.h"
+#include "TextPrompt.h"
 
 namespace networking {
 
@@ -315,6 +320,115 @@ void Session::sendError(const std::string& errorMsg) {
     ws.text(true);
     ws.async_write(net::buffer(errorJson),
                    beast::bind_front_handler(&Session::onWrite, shared_from_this()));
+}
+
+void Session::handleNetworkingMessages(const nlohmann::json& json) {
+    try {
+        // Convert JSON to GenericMessage
+        GenericMessage genericMsg = GenericMessage::fromJson(json.dump());
+
+        std::cout << "Session #" << id_ << " received " << messageTypeToString(genericMsg.getType())
+                  << " message\n";
+
+        // Route message to appropriate handler based on type
+        switch (genericMsg.getType()) {
+            case MessageType::TEXT_MESSAGE: {
+                TextMessage msg = genericMsg.toTextMessage();
+                handleTextMessage(msg);
+                break;
+            }
+            case MessageType::SCORE: {
+                ScoreMessage msg = genericMsg.toScoreMessage();
+                handleScoreMessage(msg);
+                break;
+            }
+            case MessageType::CHOICE_PROMPT: {
+                ChoicePrompt msg = genericMsg.toChoicePrompt();
+                handleChoicePrompt(msg);
+                break;
+            }
+            case MessageType::TEXT_PROMPT: {
+                TextPrompt msg = genericMsg.toTextPrompt();
+                handleTextPrompt(msg);
+                break;
+            }
+            case MessageType::RANGE_PROMPT: {
+                RangePrompt msg = genericMsg.toRangePrompt();
+                handleRangePrompt(msg);
+                break;
+            }
+            case MessageType::CREATE_GAME: {
+                CreateGame msg = genericMsg.toCreateGame();
+                handleCreateGame(msg);
+                break;
+            }
+            case MessageType::JOIN_GAME: {
+                JoinGame msg = genericMsg.toJoinGame();
+                handleJoinGame(msg);
+                break;
+            }
+            case MessageType::JOINED_GAME: {
+                JoinedGame msg = genericMsg.toJoinedGame();
+                handleJoinedGame(msg);
+                break;
+            }
+            case MessageType::CHOICE_INPUT: {
+                ChoiceInput msg = genericMsg.toChoiceInput();
+                handleChoiceInput(msg);
+                break;
+            }
+            case MessageType::TEXT_INPUT: {
+                TextInput msg = genericMsg.toTextInput();
+                handleTextInput(msg);
+                break;
+            }
+            case MessageType::RANGE_INPUT: {
+                RangeInput msg = genericMsg.toRangeInput();
+                handleRangeInput(msg);
+                break;
+            }
+            case MessageType::UNKNOWN:
+            default:
+                std::cerr << "Session #" << id_ << ": Unexpected message type: "
+                          << messageTypeToString(genericMsg.getType()) << "\n";
+                sendError("Unexpected message type: " + messageTypeToString(genericMsg.getType()));
+                break;
+        }
+    } catch (const MessageParseException& e) {
+        std::cerr << "Session #" << id_ << " JSON parsing error: " << e.what() << "\n";
+        sendError("JSON parsing error: " + std::string(e.what()));
+    } catch (const MessageTypeException& e) {
+        std::cerr << "Session #" << id_ << " message type error: " << e.what() << "\n";
+        sendError("Message type error: " + std::string(e.what()));
+    } catch (const std::exception& e) {
+        std::cerr << "Session #" << id_ << " error processing message: " << e.what() << "\n";
+        sendError("Error processing message: " + std::string(e.what()));
+    }
+}
+
+// Handler stubs - to be implemented by game logic
+void Session::handleTextMessage(const TextMessage& msg) {
+    // TODO: Implement text message handling
+}
+
+void Session::handleScoreMessage(const ScoreMessage& msg) {
+    // TODO: Implement score message handling
+}
+
+void Session::handleChoicePrompt(const ChoicePrompt& msg) {
+    // TODO: Implement choice prompt handling
+}
+
+void Session::handleTextPrompt(const TextPrompt& msg) {
+    // TODO: Implement text prompt handling
+}
+
+void Session::handleRangePrompt(const RangePrompt& msg) {
+    // TODO: Implement range prompt handling
+}
+
+void Session::handleJoinedGame(const JoinedGame& msg) {
+    // TODO: Implement joined game handling
 }
 
 }  // namespace networking
