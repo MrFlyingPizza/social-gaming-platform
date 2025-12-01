@@ -25,29 +25,47 @@ Game::Game(std::size_t id,
     const std::string src = parser::slurp(gameFile_);
     parser::Parse(src, spec_).parse();
 
-    // Initialize interpreter environment from the top-level spec fields:
-    // 1. per-audience (template stays in spec_.perAudience for now)
-    // 2. variables     -> env.variables
-    // 3. constants     -> env.constants
+    // Initialize interpreter environment from the top-level spec fields.
     initializeEnvironmentFromSpec();
 
-    // Add the host as the first player
+    // Add the host as the first player, with full player bookkeeping.
     addPlayer(hostName_);
 }
 
 void Game::initializeEnvironmentFromSpec() {
     auto& env = interp_.env();
 
-    // 1. per-audience: spec_.perAudience holds the default map for each
-    //    audience member. We keep env.audience empty until/if we add
-    //    audience members dynamically using this template.
-    //    (Nothing to copy here yet, but this establishes the ordering.)
-
-    // 2. variables: initial global variables from the spec.
+    // Global variables: initial values from the spec.
     env.variables = spec_.variables;   // copy
 
-    // 3. constants: read-only global constants from the spec.
+    // Global constants: read-only values from the spec.
     env.constants = spec_.constants;   // copy
+
+    // Audience is dynamic. We do NOT populate env.audience here.
+    // Instead, per-audience acts as a template in spec_.perAudience.
+}
+
+bool Game::audienceEnabled() const noexcept {
+    // Audience is allowed only if:
+    //  - configuration { audience: true }
+    //  - and a per-audience template exists.
+    return spec_.config.audience && !spec_.perAudience.empty();
+}
+
+int64_t Game::addAudienceMember() {
+    assert(audienceEnabled() && "Attempted to add audience member when audience is disabled");
+
+    parser::Map state = spec_.perAudience;  // copy template
+    interp_.env().audience.push_back(std::move(state));
+    
+    return static_cast<int64_t>(interp_.env().audience.size() - 1);
+}
+
+void Game::removeAudienceMember(std::size_t index) {
+    auto& audience = interp_.env().audience;
+    assert(index < audience.size() && "removeAudienceMember: index out of range");
+
+    audience.erase(audience.begin() + static_cast<std::ptrdiff_t>(index));
 }
 
 int64_t Game::addPlayer(const std::string& name) {

@@ -52,8 +52,7 @@ public:
      *  - stores basic metadata
      *  - parses the `.game` file into `spec_`
      *  - initializes the interpreter environment from the spec
-     *  - creates the host player with per-player defaults
-     *  - constructs the interpreter bound to that spec.
+     *  - creates the host player with per-player defaults.
      */
     Game(std::size_t id,
          const std::string& gameFile,
@@ -65,6 +64,20 @@ public:
     // Remove a player by their name/id; if the host leaves, the game ends.
     void removePlayer(const std::string& name);
     void removePlayer(const int64_t id);
+
+    // Audience helpers: dynamic list that can grow/shrink at runtime.
+    // Returns true if the game spec supports an audience:
+    // - configuration { audience: true }
+    // - and a per-audience template exists.
+    bool audienceEnabled() const noexcept;
+
+    // Add a new audience member using spec_.perAudience as a template.
+    // Returns the index of the new audience member.
+    // Asserts audienceEnabled() is true.
+    int64_t addAudienceMember();
+
+    // Remove an audience member by index (no bounds checking).
+    void removeAudienceMember(std::size_t index);
 
     // Start the game: prepare the interpreter program and mark `running_ = true`.
     void startGame();
@@ -94,9 +107,9 @@ public:
 
 private:
     // Initialize interpreter::Environment from top-level spec fields:
-    // 1. per-audience template (kept in spec_.perAudience)
-    // 2. variables      -> env.variables
-    // 3. constants      -> env.constants
+    //  - variables      -> env.variables
+    //  - constants      -> env.constants
+    // (per-audience stays only as a template in spec_.perAudience)
     void initializeEnvironmentFromSpec();
 
     // Basic game metadata

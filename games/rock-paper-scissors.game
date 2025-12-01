@@ -3,7 +3,7 @@
 configuration {
   name: "Rock, Paper, Scissors"
   player range: (2, 4)
-  audience: false
+  audience: true
   setup: {
     rounds {
       kind: integer

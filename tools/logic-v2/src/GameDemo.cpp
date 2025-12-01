@@ -55,6 +55,16 @@ int main(int argc, char** argv) {
     }
 
     // === Audience ===
+    std::cout << "\n=== Audience support ===\n";
+    std::cout << "  audienceEnabled(): "
+              << (game.audienceEnabled() ? "true" : "false") << "\n";
+              
+    if (game.audienceEnabled()) {
+        std::cout << "  Adding an audience member...\n";
+        int64_t audienceIndex = game.addAudienceMember();
+        std::cout << "  Added audience member at index " << audienceIndex << "\n";
+    }
+
     std::cout << "\n=== Env.audience ===\n";
     if (env.audience.empty()) {
         std::cout << "  <no audience members>\n";
