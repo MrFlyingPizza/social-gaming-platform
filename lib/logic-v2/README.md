@@ -55,6 +55,17 @@ make sg_interpreter_demo
 ./bin/sg_game_demo ../games/rock-paper-scissors.game
 ```
 
+```bash
+# Run parse demo
+./bin/sg_parse_demo ../games/rock-paper-scissors.game
+
+# Print readable tree (named nodes only)
+./bin/sg_parse_demo ../games/rock-paper-scissors.game --raw
+
+# Print full tree (all nodes including punctuation, keywords, etc.)
+./bin/sg_parse_demo ../games/rock-paper-scissors.game --raw-all
+```
+
 ## Implementation Info
 **1. Interpreter Runtime:** `Internal.h`, `Interpreter.h`, and `Interpreter.cpp`. These 3 files form the *runtime core*, owning the rule stack and outbound message queue.
 

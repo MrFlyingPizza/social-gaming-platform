@@ -1,60 +1,14 @@
 #include "Game/Game.h"
 #include "Parser/Parse.h"
-
 #include <algorithm>
 #include <cassert>
 #include <iostream>
-
+#include "Game/Scope.h"
 namespace game {
 
-void printValue(const parser::Value& v, int indent) {
-    std::string pad(indent * 2, ' ');
-    if (v.isNull()) {
-        std::cout << pad << "null\n";
-    } else if (v.isBool()) {
-        // std::cout << pad << (v.asBool() ? "true" : "false") << "\n";
-        std::cout << pad << v.asBool() << "\n";
-    } else if (v.isInt()) {
-        std::cout << pad << v.asInt() << "\n";
-    } else if (v.isDouble()) {
-        std::cout << pad << v.asDouble() << "\n";
-    } else if (v.isString()) {
-        std::cout << pad << "\"" << v.asString() << "\"\n";
-    } else if (v.isPair()) {
-        std::cout << pad << "\"" << v.asPair().first << " , " << v.asPair().second << "\"\n";
-    } else if (v.isList()) {
-        std::cout << pad << "[\n";
-        for (const auto& item : v.asList()) {
-            printValue(item, indent + 1);
-        }
-        std::cout << pad << "]\n";
-    } else if (v.isMap()) {
-        std::cout << pad << "{\n";
-        for (const auto& [key, val] : v.asMap()) {
-            std::cout << pad << "  " << key << ": ";
-            if (val.isMap() || val.isList()) {
-                std::cout << "\n";
-                printValue(val, indent + 2);
-            } else {
-                printValue(val, 0);
-            }
-        }
-        std::cout << pad << "}\n";
-    }
-}
-
-void printPairsPretty(const std::string& key, const parser::Value& val) {
-    std::cout << key << ": ";
-    if (val.isMap() || val.isList()) {
-        std::cout << "\n";
-        printValue(val, 1);
-    } else {
-        printValue(val, 0);
-    }
-}
-
-
-Game::Game(std::size_t id, const std::string& gameFile, const std::string& hostName,
+Game::Game(std::size_t id,
+           const std::string& gameFile,
+           const std::string& hostName,
            std::ostream& out)
     : gameID_(id),
       gameFile_(gameFile),
@@ -70,28 +24,66 @@ Game::Game(std::size_t id, const std::string& gameFile, const std::string& hostN
     const std::string src = parser::slurp(gameFile_);
     parser::Parse(src, spec_).parse();
 
-    std::cout << "==== perPlayer from Game ctor ====\n";
-    for (const auto& [key, val] : spec_.perPlayer) {
-        printPairsPretty(key, val);
-    }
-    std::cout << "==== end perPlayer from Game ctor ====\n";
+
+    // Initialize interpreter environment from the top-level spec fields.
+    initializeEnvironmentFromSpec();
 
     // Add the host as the first player, with full player bookkeeping.
-    // addPlayer(hostName);
+    addPlayer(hostName_);
+}
+
+void Game::initializeEnvironmentFromSpec() {
+    auto& env = interp_.env();
+
+    // Global variables: initial values from the spec.
+    env.variables = spec_.variables;   // copy
+
+    // Global constants: read-only values from the spec.
+    env.constants = spec_.constants;   // copy
+
+    // Audience is dynamic. We do NOT populate env.audience here.
+    // Instead, per-audience acts as a template in spec_.perAudience.
+}
+
+bool Game::audienceEnabled() const noexcept {
+    // Audience is allowed only if:
+    //  - configuration { audience: true }
+    //  - and a per-audience template exists.
+    return spec_.config.audience && !spec_.perAudience.empty();
+}
+
+int64_t Game::addAudienceMember() {
+    assert(audienceEnabled() && "Attempted to add audience member when audience is disabled");
+
+    parser::Map state = spec_.perAudience;  // copy template
+    interp_.env().audience.push_back(std::move(state));
+    
+    return static_cast<int64_t>(interp_.env().audience.size() - 1);
+}
+
+void Game::removeAudienceMember(std::size_t index) {
+    auto& audience = interp_.env().audience;
+    assert(index < audience.size() && "removeAudienceMember: index out of range");
+
+    audience.erase(audience.begin() + static_cast<std::ptrdiff_t>(index));
 }
 
 int64_t Game::addPlayer(const std::string& name) {
     const int64_t playerId = nextPlayerID_++;
 
-    // std::cout << "==== Player Info: ====\n";
-    // std::cout << "PerPlayer size: " << spec_.perPlayer.size() << "\n";
-    // std::cout << "==== Finish Player Info ====\n";
+    // Start from the per-player defaults defined in the spec.
+    parser::Map perPlayerState = spec_.perPlayer;  // copy defaults
 
-    parser::Map perPlayerState = spec_.perPlayer;  // 1 copy
+    // Prevent .game spec from overriding identity fields, then set them.
+    perPlayerState.erase("id");
+    perPlayerState.erase("name");
+    perPlayerState["id"] = parser::Value(playerId);
+    perPlayerState["name"] = parser::Value(name);
 
     interp_.env().players.push_back(
-        interpreter::Player{playerId, std::move(name), std::move(perPlayerState)}
+        interpreter::Player{playerId, name, std::move(perPlayerState)}
     );
+
     return playerId;
 }
 
@@ -132,6 +124,23 @@ void Game::removePlayer(const int64_t id) {
     }
 }
 
+void Game::initializeGlobalScope() {
+    globalScope = std::make_unique<scope::Scope>(*this, interp_); // Parent is nullptr automatically
+
+    // Add players and per player data to global scope
+    const auto& players = getPlayerMap();
+    globalScope->addVariable("players", parser::Value{players});
+
+    // Add config variable map to global scope
+    const auto& spec = getConfigMap();
+    globalScope->addVariable("config", parser::Value{spec});
+
+    // Add copy for variables and constants
+    globalScope->addVariable("variables", parser::Value(spec_.variables));
+    globalScope->addVariable("constants", parser::Value(spec_.constants));
+    // Need per audience??
+}
+
 void Game::startGame() {
     interp_.load();
 
@@ -165,5 +174,12 @@ void Game::step() {
         outbound_.pop();
         return ev;
 }
+
+parser::Map Game::getPlayerMap() const{
+    return spec_.perPlayer;
+};
+parser::Map Game::getConfigMap() const{
+    return spec_.config.setup;
+};
 
 }  // namespace game

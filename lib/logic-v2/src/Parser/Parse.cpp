@@ -7,7 +7,7 @@
 #include <iostream>
 #include <optional>
 #include <sstream>
-
+#include "Utils/AttributeKeys.h"
 namespace parser {
 
 std::string slurp(const std::string& path) {
@@ -189,6 +189,64 @@ void Parse::parseRoot(const ts::Node& root) {
         if (t == "comments" || t.empty()) continue;
         parseChildren(ch);
     }
+}
+
+/*
+    Flattens the expression into separate objects
+*/
+std::vector<Expression> Parse::parseRuleExpression(const ts::Node& n) const {
+    std::vector<Expression> exprList;
+    for (uint32_t i = 0; i < n.getNumChildren(); ++i){
+        ts::Node ch = n.getChild(i);
+        auto childExprs = parseRuleExpression(ch);
+        exprList.insert(exprList.end(), childExprs.begin(), childExprs.end());
+    }
+    std::string text = slice(n);
+    if (n.getType() != sg::attribute_keys::Expression){
+        //check if its an operator otherwise we ignore
+        if (!n.isNamed()){
+            if(auto maybeOp = stringToOperator(text)){
+                Expression e(*maybeOp);
+                exprList.push_back(e);
+            }
+        }//parse remaining kinds
+        else{
+            if(auto maybeAct = stringToActionKeyword(text)){
+                Expression e(*maybeAct);
+                exprList.push_back(e);
+            }
+            else if (auto maybeIdent = stringToIdentKeyword(text)){
+                Expression e(*maybeIdent);
+                exprList.push_back(e);
+            }
+            else if (n.getType() == sg::attribute_keys::Boolean){
+                Expression e(stob(text));
+                exprList.push_back(e);
+            }
+            else if (n.getType() == sg::attribute_keys::Number){
+                Expression e(stoi(text));
+                exprList.push_back(e);
+            }//should be variable name
+            else if (n.getType() == sg::attribute_keys::Identifier){
+                VariableName var;
+                var.name = text;
+                Expression e(var);
+                exprList.push_back(e);
+            }
+            else if (n.getType() == sg::attribute_keys::StringText){
+                if (n.getParent().getParent().getParent().getParent().getParent().getType() == sg::attribute_keys::Scores){
+                    VariableName var;
+                    var.name = text;
+                    Expression e(var);
+                    exprList.push_back(e);
+                }
+            }
+            else{
+                //otherwise we ignore
+            }
+        }
+    }
+    return exprList;
 }
 
 Parse::Parse(const std::string& source, GameSpec& spec) noexcept

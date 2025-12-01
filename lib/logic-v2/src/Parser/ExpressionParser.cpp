@@ -1,6 +1,6 @@
-#include "Expression.h"
+#include "Parser/ExpressionParser.h"
 
-namespace sg {
+namespace parser {
     std::string actionKeywordToString(int keyword){
         switch(keyword){
             case 0: return "upfrom";
@@ -33,6 +33,7 @@ namespace sg {
             case 6: return "||";
             case 7: return "=";
             case 8: return "&&";
+            case 9: return "<-";
             default: 
                 throw std::runtime_error("Unknown Operator enum value");
         }
@@ -74,7 +75,9 @@ namespace sg {
             {".", Operator::Dot},
             {"||", Operator::OR},
             {"=", Operator::Equal},
-            {"&&", Operator::AND}
+            {"&&", Operator::AND},
+            {"<-", Operator::Assign},
+            {"stores to", Operator::Assign}
         };
         auto it = table.find(opType);
         if (it != table.end()) return it->second;
