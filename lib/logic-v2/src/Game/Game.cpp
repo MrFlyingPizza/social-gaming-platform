@@ -1,10 +1,9 @@
 #include "Game/Game.h"
 #include "Parser/Parse.h"
-
 #include <algorithm>
 #include <cassert>
 #include <iostream>
-
+#include "Game/Scope.h"
 namespace game {
 
 void printValue(const parser::Value& v, int indent) {
@@ -132,6 +131,23 @@ void Game::removePlayer(const int64_t id) {
     }
 }
 
+void Game::initializeGlobalScope() {
+    globalScope = std::make_unique<scope::Scope>(*this, interp_); // Parent is nullptr automatically
+
+    // Add players and per player data to global scope
+    const auto& players = getPlayerMap();
+    globalScope->addVariable("players", parser::Value{players});
+
+    // Add config variable map to global scope
+    const auto& spec = getConfigMap();
+    globalScope->addVariable("config", parser::Value{spec});
+
+    // Add copy for variables and constants
+    globalScope->addVariable("variables", parser::Value(spec_.variables));
+    globalScope->addVariable("constants", parser::Value(spec_.constants));
+    // Need per audience??
+}
+
 void Game::startGame() {
     // Build the interpreter program from the parsed spec.
     interp_.load();
@@ -160,5 +176,12 @@ OutboundEvent Game::popOutbound() {
     outbound_.pop();
     return ev;
 }
+
+parser::Map Game::getPlayerMap() const{
+    return spec_.perPlayer;
+};
+parser::Map Game::getConfigMap() const{
+    return spec_.config.setup;
+};
 
 }  // namespace game

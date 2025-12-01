@@ -8,7 +8,11 @@
 #include "Parser/Spec.h"
 #include "Parser/Value.h"
 #include "Interpreter/Interpreter.h"
+#include <memory>
 
+namespace scope {
+    class Scope;
+}
 namespace game {
 
 /**
@@ -25,6 +29,9 @@ struct OutboundEvent {
     int64_t target;
     std::string value;
 };
+
+// Scope forward declaration
+
 
 /**
  * Game
@@ -66,6 +73,7 @@ public:
 
     // Start the game: prepare the interpreter program and mark `running_ = true`.
     void startGame();
+    void initializeGlobalScope();
 
     // Advance the game by running all rules once (for now this is "run to completion").
     void step();
@@ -76,6 +84,9 @@ public:
     // Access to the parsed spec (read/write).
     parser::GameSpec& spec() noexcept { return spec_; }
     const parser::GameSpec& spec() const noexcept { return spec_; }
+
+    parser::Map getPlayerMap() const;
+    parser::Map getConfigMap() const;
 
     // Access to the underlying interpreter.
     interpreter::Interpreter& interpreter() noexcept { return interp_; }
@@ -113,6 +124,8 @@ private:
     const int64_t hostId_{0};
     // Player ID bookkeeping, next id to assign to a player (host gets id=0)
     int64_t nextPlayerID_{hostId_};
+
+    std::unique_ptr<scope::Scope> globalScope;
 };
 
 }  // namespace game
