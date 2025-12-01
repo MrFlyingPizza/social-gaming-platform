@@ -23,18 +23,18 @@ int main(int argc, char** argv) {
     std::cout << "=== Game demo (interpreter + visitor) ===\n";
 
     // Construct game with the path to the .game file.
-    game::Game game(gameID, hostName, path, std::cout);
+    game::Game game(gameID, path, hostName, std::cout);
 
     // Start the game: this loads the spec into the interpreter.
-    // game.startGame();
+    game.startGame();
 
-    // // Simple loop: with the current implementation, this will
-    // // execute exactly once, because step() marks running_ = false
-    // // after interpreter.run() finishes its program.
-    // while (game.running()) {
-    //     std::cout << "[GameDemo] Calling step()...\n";
-    //     game.step();
-    // }
+    // Simple loop: with the current implementation, this will
+    // execute exactly once, because step() marks running_ = false
+    // after interpreter.run() finishes its program.
+    while (game.running()) {
+        std::cout << "[GameDemo] Calling step()...\n";
+        game.step();
+    }
 
     std::cout << "=== End of game demo ===\n";
 

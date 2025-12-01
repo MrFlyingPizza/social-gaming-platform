@@ -7,53 +7,6 @@
 
 namespace game {
 
-void printValue(const parser::Value& v, int indent) {
-    std::string pad(indent * 2, ' ');
-    if (v.isNull()) {
-        std::cout << pad << "null\n";
-    } else if (v.isBool()) {
-        // std::cout << pad << (v.asBool() ? "true" : "false") << "\n";
-        std::cout << pad << v.asBool() << "\n";
-    } else if (v.isInt()) {
-        std::cout << pad << v.asInt() << "\n";
-    } else if (v.isDouble()) {
-        std::cout << pad << v.asDouble() << "\n";
-    } else if (v.isString()) {
-        std::cout << pad << "\"" << v.asString() << "\"\n";
-    } else if (v.isPair()) {
-        std::cout << pad << "\"" << v.asPair().first << " , " << v.asPair().second << "\"\n";
-    } else if (v.isList()) {
-        std::cout << pad << "[\n";
-        for (const auto& item : v.asList()) {
-            printValue(item, indent + 1);
-        }
-        std::cout << pad << "]\n";
-    } else if (v.isMap()) {
-        std::cout << pad << "{\n";
-        for (const auto& [key, val] : v.asMap()) {
-            std::cout << pad << "  " << key << ": ";
-            if (val.isMap() || val.isList()) {
-                std::cout << "\n";
-                printValue(val, indent + 2);
-            } else {
-                printValue(val, 0);
-            }
-        }
-        std::cout << pad << "}\n";
-    }
-}
-
-void printPairsPretty(const std::string& key, const parser::Value& val) {
-    std::cout << key << ": ";
-    if (val.isMap() || val.isList()) {
-        std::cout << "\n";
-        printValue(val, 1);
-    } else {
-        printValue(val, 0);
-    }
-}
-
-
 Game::Game(std::size_t id, const std::string& gameFile, const std::string& hostName,
            std::ostream& out)
     : gameID_(id),
@@ -70,22 +23,12 @@ Game::Game(std::size_t id, const std::string& gameFile, const std::string& hostN
     const std::string src = parser::slurp(gameFile_);
     parser::Parse(src, spec_).parse();
 
-    std::cout << "==== perPlayer from Game ctor ====\n";
-    for (const auto& [key, val] : spec_.perPlayer) {
-        printPairsPretty(key, val); 
-    }
-    std::cout << "==== end perPlayer from Game ctor ====\n";
-
     // Add the host as the first player, with full player bookkeeping.
-    // addPlayer(hostName);
+    addPlayer(hostName);
 }
 
 int64_t Game::addPlayer(const std::string& name) {
     const int64_t playerId = nextPlayerID_++;
-
-    // std::cout << "==== Player Info: ====\n";
-    // std::cout << "PerPlayer size: " << spec_.perPlayer.size() << "\n";
-    // std::cout << "==== Finish Player Info ====\n";
 
     parser::Map perPlayerState = spec_.perPlayer;  // 1 copy
 
