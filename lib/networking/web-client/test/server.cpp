@@ -11,8 +11,6 @@
 // Include the SocialGaming parser
 #include "Parser/Parse.h"
 #include "Parser/Spec.h"
-#include "Parser/Parse.h"
-#include "Parser/Spec.h"
 
 namespace beast = boost::beast;
 namespace http = beast::http;
