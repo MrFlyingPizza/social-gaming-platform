@@ -12,21 +12,21 @@ struct MessageRule {
     MessageRule() = default;
     explicit MessageRule(const parser::Rule* r) : rule(r) {}
 
-    void operator()(Context& cx) const {
+    void operator()(interpreter::Context& cx) const {
         if (!rule || rule->exprs.size() < 2) {
             cx.out << "MessageRule: invalid exprs\n";
             return;
         }
 
-        const std::string targetExpr = rule->exprs[0].toString();
-        const std::string messageExpr = rule->exprs[1].toString();
+        const std::string targetExpr = rule->exprs[0].asString();
+        const std::string messageExpr = rule->exprs[1].asString();
 
         std::string msg = messageExpr; // stubbed
 
         if (targetExpr == "all") {
             for (const auto& p : cx.env.players) {
                 cx.outbound.push(
-                    OutputEvent{
+                    interpreter::OutputEvent{
                         .kind   = "message",
                         .target = p.id,
                         .value  = msg
@@ -43,7 +43,7 @@ struct MessageRule {
 
             if (it != cx.env.players.end()) {
                 cx.outbound.push(
-                    OutputEvent{
+                    interpreter::OutputEvent{
                         .kind   = "message",
                         .target = it->id,
                         .value  = msg
@@ -63,16 +63,16 @@ struct ScoresRule {
 
     std::vector<std::string> keys;
 
-    void operator()(Context& cx) const {
+    void operator()(interpreter::Context& cx) const {
         for (const auto& player : cx.env.players) {
             for (const std::string& key : keys) {
                 auto it = player.perPlayer.find(key);
                 if (it != player.perPlayer.end()) {
                     cx.outbound.push(
-                        OutputEvent{
+                        interpreter::OutputEvent{
                             .kind   = "score",
                             .target = player.id,
-                            .value  = it->second.toString()
+                            .value  = it->second.asString()
                         }
                     );
                 }

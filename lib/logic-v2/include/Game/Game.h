@@ -104,11 +104,7 @@ public:
 
     // Game only stores the FINAL outbound queue after step()
     bool hasOutbound() const noexcept { return !outbound_.empty(); }
-    interpreter::OutboundEvent popOutbound() {
-        auto ev = std::move(outbound_.front());
-        outbound_.pop();
-        return ev;
-    }
+    interpreter::OutboundEvent popOutbound();
 
 private:
     // Initialize interpreter::Environment from top-level spec fields:
