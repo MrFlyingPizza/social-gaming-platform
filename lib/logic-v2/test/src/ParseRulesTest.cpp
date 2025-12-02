@@ -8,16 +8,16 @@
 #include <string>
 #include <vector>
 
-#include "Parse.h"
-#include "Spec.h"
+#include "Parser/Parse.h"
+#include "Parser/Spec.h"
 #include "TestHelpers.h"
 
-namespace sg {
+namespace parser {
 
 class ParseRulesTest : public BaseParseTest {
   protected:
     void SetUp() override {
-        loadAndParseGameFile("../games/test/rules-coverage.game");
+        loadAndParseGameFile("/workspaces/373-25-okroshka/games/test/rules-coverage.game");
     }
 
     static const Value& getRequiredValue(const Map& valueMap, const std::string& key) {

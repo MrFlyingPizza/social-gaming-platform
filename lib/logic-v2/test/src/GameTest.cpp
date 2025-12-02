@@ -1,12 +1,12 @@
 #include <gtest/gtest.h>
 
-#include "Game.h"
-#include "Spec.h"
+#include "Game/Game.h"
+#include "Parser/Spec.h"
 
 class GameTest : public ::testing::Test {
   protected:
     size_t gameID = 1;
-    sg::Value hostName = sg::Value("HostPlayer");
+    parser::Value hostName = parser::Value("HostPlayer");
     std::unique_ptr<game::Game> game;
 
     void SetUp() override {

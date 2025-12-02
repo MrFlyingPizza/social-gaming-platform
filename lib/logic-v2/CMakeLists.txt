@@ -51,6 +51,7 @@ target_sources(sg_logic
 target_include_directories(sg_logic PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
+  ${CMAKE_BINARY_DIR}/_deps/cpp-tree-sitter-src/include
 )
 
 # Link to parser/logic target that provides Spec.h, Value.h, Parse.h, etc.

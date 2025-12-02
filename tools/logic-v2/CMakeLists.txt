@@ -20,6 +20,8 @@ add_executable(sg_parse_demo
 target_link_libraries(sg_parse_demo PRIVATE
   sg_logic
   print_helpers
+  cpp-tree-sitter
+  tree-sitter-socialgaming
 )
 
 # ======== Interpreter Demo ========
