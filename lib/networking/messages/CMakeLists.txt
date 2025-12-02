@@ -5,7 +5,7 @@ CPMAddPackage("gh:nlohmann/json@3.12.0")
 add_library(messages
   src/GenericMessage.cpp
   src/MessageParser.cpp
-  src/BroadcastMessage.cpp
+  src/TextMessage.cpp
   src/ScoreMessage.cpp
   src/ChoicePrompt.cpp
   src/TextPrompt.cpp
@@ -43,18 +43,18 @@ target_link_libraries(genericMessageTest
 
 add_test(NAME GenericMessageTest COMMAND $<TARGET_FILE:genericMessageTest>)
 
-# Unit Test for BroadcastMessage.cpp
-add_executable(broadcastMessageTest
-  test/BroadcastMessageTest.cpp
+# Unit Test for TextMessage.cpp
+add_executable(textMessageTest
+  test/TextMessageTest.cpp
 )
 
-target_link_libraries(broadcastMessageTest
+target_link_libraries(textMessageTest
   PRIVATE
     messages
     gtest_main
 )
 
-add_test(NAME BroadcastMessageTest COMMAND $<TARGET_FILE:broadcastMessageTest>)
+add_test(NAME TextMessageTest COMMAND $<TARGET_FILE:textMessageTest>)
 
 # Unit Test for ScoreMessage.cpp
 add_executable(scoreMessageTest
@@ -203,7 +203,7 @@ add_test(NAME JoinedGameTest COMMAND $<TARGET_FILE:joinedGameTest>)
 add_custom_target(messages_tests
   DEPENDS
     genericMessageTest
-    broadcastMessageTest
+    textMessageTest
     scoreMessageTest
     messageParserTest
     choicePromptTest

@@ -97,7 +97,7 @@ TEST_F(ScoreMessageTest, FromJsonMissingScoresField) {
 // Test parsing with invalid type
 TEST_F(ScoreMessageTest, FromJsonWrongType) {
     std::string json = R"({
-        "type": "BROADCAST",
+        "type": "TEXT_MESSAGE",
         "scores": []
     })";
     
@@ -172,7 +172,7 @@ TEST_F(ScoreMessageTest, GenericMessageConversion) {
 // Test generic message conversion to wrong type throws exception
 TEST_F(ScoreMessageTest, GenericMessageWrongTypeConversion) {
     std::string json = R"({
-        "type": "BROADCAST",
+        "type": "TEXT_MESSAGE",
         "message": "Hello"
     })";
     

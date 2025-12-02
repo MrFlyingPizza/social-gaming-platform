@@ -149,7 +149,7 @@ TEST_F(TextPromptTest, FromJsonPromptNotStringThrows) {
 // Test wrong message type
 TEST_F(TextPromptTest, FromJsonWrongType) {
     json j;
-    j["type"] = "BROADCAST";
+    j["type"] = "TEXT_MESSAGE";
     j["prompt"] = "Wrong type";
     
     EXPECT_THROW({
@@ -241,7 +241,7 @@ TEST_F(TextPromptTest, MultilinePrompt) {
 // Test conversion to wrong type throws exception
 TEST_F(TextPromptTest, GenericMessageWrongTypeConversion) {
     json j;
-    j["type"] = "BROADCAST";
+    j["type"] = "TEXT_MESSAGE";
     j["message"] = "This is a broadcast";
     
     GenericMessage generic = GenericMessage::fromJson(j.dump());

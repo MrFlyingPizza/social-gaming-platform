@@ -229,7 +229,7 @@ TEST_F(RangePromptTest, FromJsonMaxNotIntThrows) {
 // Test wrong message type
 TEST_F(RangePromptTest, FromJsonWrongType) {
     json j;
-    j["type"] = "BROADCAST";
+    j["type"] = "TEXT_MESSAGE";
     j["prompt"] = "Wrong type";
     j["min"] = 1;
     j["max"] = 10;
@@ -362,7 +362,7 @@ TEST_F(RangePromptTest, LargeRange) {
 // Test conversion to wrong type throws exception
 TEST_F(RangePromptTest, GenericMessageWrongTypeConversion) {
     json j;
-    j["type"] = "BROADCAST";
+    j["type"] = "TEXT_MESSAGE";
     j["message"] = "This is a broadcast";
     
     GenericMessage generic = GenericMessage::fromJson(j.dump());

@@ -19,8 +19,7 @@ void appendRuleTree(const parser::Rule& r, std::deque<ExecNode>& program, int de
 }
 
 Interpreter::Interpreter(const parser::GameSpec& spec, std::ostream& out)
-    : spec_(spec), env_{}, out_(out) {}
-/* program_ is populated by an explicit call to load() */
+    : spec_(spec), env_{}, out_(out), outbound_{} {}
 
 void Interpreter::load() {
     program_.clear();
@@ -43,15 +42,19 @@ void Interpreter::run() {
         std::visit(
             [&](auto& ruleObj) {
                 using T = std::decay_t<decltype(ruleObj)>;
+                cx.indent();
                 if constexpr (std::is_same_v<T, std::monostate>) {
-                    cx.indent();
                     cx.out << "<unhandled>\n";
                 } else {
-                    cx.indent();
-                    ruleObj(cx); // call the rule's operator()(Context&)
+                    ruleObj(cx);
                 }
             },
-            nodeInfo.rule);
+            nodeInfo.rule
+        );
+    }
+    while (!cx.outbound.empty()) {
+        outbound_.push(std::move(cx.outbound.front()));
+        cx.outbound.pop();
     }
 }
 
