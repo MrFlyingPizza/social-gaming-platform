@@ -25,11 +25,6 @@ namespace game {
  * For now the interpreter still prints directly, but we will route
  * certain rule types (e.g. message, scores, input) into this queue later.
  */
-struct OutboundEvent {
-    std::string token;
-    int64_t target;
-    std::string value;
-};
 
 // Scope forward declaration
 
@@ -107,14 +102,9 @@ public:
     interpreter::Interpreter& interpreter() noexcept { return interp_; }
     const interpreter::Interpreter& interpreter() const noexcept { return interp_; }
 
-    //* --- Outbound queue API -------------------------------------------------
-    // Enqueue a new outbound event
-    void enqueueOutbound(OutboundEvent ev) { outbound_.push(std::move(ev)); }
-
-    // Check whether there is anything waiting to be delivered.
+    // Game only stores the FINAL outbound queue after step()
     bool hasOutbound() const noexcept { return !outbound_.empty(); }
-
-    OutboundEvent popOutbound();
+    interpreter::OutboundEvent popOutbound();
 
 private:
     // Initialize interpreter::Environment from top-level spec fields:
@@ -137,8 +127,9 @@ private:
     // Is the game currently running?
     bool running_{false};
 
+
     // Outbound queue with structured events (token / target / value).
-    std::queue<OutboundEvent> outbound_;
+    std::queue<interpreter::OutboundEvent> outbound_;
     // Inbound queue with raw string events (e.g. player commands)
     std::queue<std::string> inbound_; // TODO: this is unused right now
 

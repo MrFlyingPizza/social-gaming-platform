@@ -2,6 +2,7 @@
 
 #include <deque>
 #include <ostream>
+#include <queue>
 
 #include "Interpreter/Internal.h"
 #include "Interpreter/RuleExecutor.h"
@@ -9,38 +10,40 @@
 
 namespace interpreter {
 
-class Interpreter {
-  public:
-    // Construct an interpreter over a parsed GameSpec.
-    // Note: we don't automatically load() in the constructor, to mirror
-    // your existing InterpreterDemo flow.
-    Interpreter(const parser::GameSpec& spec, std::ostream& out);
+    struct ExecNode;
 
-    // Populate the program_ deque with translated rules.
-    void load();
+    class Interpreter {
+    public:
+        // Construct an interpreter over a parsed GameSpec.
+        Interpreter(const parser::GameSpec& spec, std::ostream& out);
 
-    // Run all rules once, in order. For now, each rule just prints its name.
-    void run();
+        // Direct access to environment
+        Environment& env() { return env_; }
+        const Environment& env() const { return env_; }
 
-    // Access to environment if needed later.
-    Environment& env() {
-        return env_;
-    }
+        // Access to output stream
+        std::ostream& out() { return out_; }
 
-  private:
-    // Storage & Reference to the parsed game spec.
-    const parser::GameSpec& spec_;
+        // Build the flattened rule execution program
+        void load();
 
-    // Execution environment: constants, variables, players, audience, locals.
-    // Initialized from spec_ and used during interpretation.
-    Environment env_;
+        // Execute all rules in program_ using the provided context
+        void run();
 
-    // Output stream for rule debug/log output.
-    std::ostream& out_;
+        // Take the outbound event queue produced by the last run
+        std::queue<OutboundEvent> takeOutbound() {
+            return std::move(outbound_);
+        }
 
-    // Holds the program: a deque of rules to execute.
-    // `ExecNode` = Variant of Rule Structs + depth of execution
-    std::deque<ExecNode> program_;
-};
+    private:
+        const parser::GameSpec& spec_;
+        std::ostream& out_;
+
+        Environment env_;               // live interpreter environment
+        std::deque<ExecNode> program_;  // flattened list of rule executions
+
+        // Queue populated at the end of run() by moving Context.outbound into this
+        std::queue<OutboundEvent> outbound_;
+    };
 
 }  // namespace interpreter

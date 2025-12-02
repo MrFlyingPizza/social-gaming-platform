@@ -4,12 +4,42 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
-
-// from parser
+#include <queue>
 #include "Parser/Spec.h"
 #include "Parser/Value.h"
+#include <variant>
 
 namespace interpreter {
+
+struct OutputEvent {
+    std::string kind;
+    int64_t target;
+    std::string value;
+};
+
+struct ControlStructureEvent{
+	// TODO
+};
+
+struct ListOperationEvent {
+	// TODO
+};
+
+struct TimingEvent {
+	// TODO
+};
+
+struct HumanInputEvent {
+	// TODO
+};
+
+using OutboundEvent = std::variant<
+    OutputEvent,
+    ControlStructureEvent,
+    ListOperationEvent,
+    TimingEvent,
+	HumanInputEvent
+>;
 
 // Minimal player view for interpreter
 struct Player {
@@ -38,7 +68,8 @@ struct Context {
     Environment& env;
     std::ostream& out;  // used for std::cout demo
 
-    // current depth of rule execution, useful for debugging & indentation
+    std::queue<OutboundEvent> outbound;
+
     int depth = 0;
     void indent() const {
         for (int i = 0; i < depth; ++i)

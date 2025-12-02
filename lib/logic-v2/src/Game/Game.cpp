@@ -24,6 +24,7 @@ Game::Game(std::size_t id,
     const std::string src = parser::slurp(gameFile_);
     parser::Parse(src, spec_).parse();
 
+
     // Initialize interpreter environment from the top-level spec fields.
     initializeEnvironmentFromSpec();
 
@@ -141,7 +142,6 @@ void Game::initializeGlobalScope() {
 }
 
 void Game::startGame() {
-    // Build the interpreter program from the parsed spec.
     interp_.load();
 
     std::cout << "Game " << gameID_ << " has started!\n";
@@ -158,15 +158,21 @@ void Game::step() {
     // execution if desired.
     interp_.run();
 
-    // Once we've run the whole rule program once, consider the game finished.
+    // Collect outbound from interpreter
+    std::queue<interpreter::OutboundEvent> newEvents = interp_.takeOutbound();
+    while (!newEvents.empty()) {
+        outbound_.push(std::move(newEvents.front()));
+        newEvents.pop();
+    }
+
     running_ = false;
 }
 
-OutboundEvent Game::popOutbound() {
-    assert(hasOutbound() && "popOutbound called on empty queue");
-    OutboundEvent ev = std::move(outbound_.front());
-    outbound_.pop();
-    return ev;
+    interpreter::OutboundEvent Game::popOutbound() {
+        assert(hasOutbound() && "popOutbound called on empty queue");
+        interpreter::OutboundEvent ev = std::move(outbound_.front());
+        outbound_.pop();
+        return ev;
 }
 
 parser::Map Game::getPlayerMap() const{
