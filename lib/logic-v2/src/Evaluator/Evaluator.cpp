@@ -3,53 +3,109 @@
 #include <cassert>
 #include "Game.h"
 namespace evaluator{
+
     bool Evaluator::evaluateBooleanExpression(std::vector<parser::Expression> exprList, interpreter::Environment env){
-        //we can then use the environment to access players, audience, etc.
-        for(size_t i = 0; i < exprList.size(); i++){
-            parser::Expression currentExpr = exprList[i];
-            // Check if node is an Operator
-            if (std::holds_alternative<parser::Operator>(currentExpr.node)) {
-                parser::Operator op = std::get<parser::Operator>(currentExpr.node);
-                if (op == parser::Operator::Dot) {
-                    //checking for nextExpr in prevExpr, but first we have to evaluate prevExpr
-                    parser::Expression prevExpr = exprList[i-1];
-                    parser::Expression nextExpr = exprList[i+1];
-                    auto prevVar = std::get_if<parser::VariableName>(&prevExpr.node);
-                    auto nextVar = std::get_if<parser::VariableName>(&nextExpr.node);
-                    if (prevVar && nextVar) {
-                        if (prevVar->name == "player"){
-                            for(size_t i = 0; i < env.players.size(); i ++){
-                                // env.players.at(i).
-                            }
-                        }
-                        else if (prevVar->name =="audience"){
-                            //will implement later when audience is relevant or after evaluator is complete
-                        }
-                        //has to be a variable or constant
-                        else{
-                            auto itPrev = env.constants.find(prevVar->name);
-                            if (itPrev != env.constants.end()) {
-                                //exists in constants
-                            }
-                            else{
-                                itPrev = env.variables.find(prevVar->name);
-                                if (itPrev != env.variables.end()) {
-                                    
-                                }
-                            }
-                        }
-                    }
-                    else {
-                        throw std::runtime_error("Invalid dot expression!"); 
-                    }
+        //check for negation
+        bool negate = false;
+        if (std::holds_alternative<Op>(exprList[0].node)){
+            Op op = std::get<Op>(exprList[0].node);
+            if(op == Op::Negate){
+                negate = true;
+            }
+        }
+        std::cerr << "[Evaluator] evaluateBooleanExpression called but is not implemented.\n";
+        return false;
+    };
+    
+    void Evaluator::addVariableToNode(Node& node, const Var& var, const interpreter::Environment& env){
+        auto constIt = env.constants.find(var.name);
+        auto varIt   = env.variables.find(var.name);
+        if (constIt != env.constants.end()){
+            node.val = constIt->second;
+        }
+        else if (varIt != env.variables.end()){
+            node.val = varIt->second;
+        }
+        else{
+            throw std::runtime_error("Unable to find list associated with variable name");
+        }
+    }
+
+    void Evaluator::addIdentToNode(Node& node, const Ident& id, const interpreter::Environment& env){
+        if (identKeywordToString(id) == sg::attribute_keys::Players){
+            //set value to list of player maps
+        }
+        else if (identKeywordToString(id) == sg::attribute_keys::Configuration){
+            //set value to config map where we store setup variables
+        }
+        else if (identKeywordToString(id) == sg::attribute_keys::Audience){
+            //set value to list of audience maps
+        }       
+        else{
+            throw std::runtime_error("Unable to find list associated with identifier");
+        }
+    }
+
+    /*
+        Creates an AST for list expressions so that they can be more easily evaluated.
+    */
+    std::unique_ptr<Node> Evaluator::createListTreeExpression(std::vector<parser::Expression> exprList, interpreter::Environment env){
+        if(exprList.empty()){
+            return nullptr;
+        }
+
+        auto root = std::make_unique<Node>();
+        Node* current = root.get();
+
+        for(size_t i = 0; i < exprList.size(); ++i) {
+            parser::Expression& expr = exprList[i];
+            auto node = std::make_unique<Node>();
+
+            // Leaf node: variable, identifier, or literal
+            if(auto var = std::get_if<Var>(&expr.node)) {
+                addVariableToNode(*node, *var, env);
+            }
+            else if(auto ident = std::get_if<Ident>(&expr.node)) {
+                addIdentToNode(*node, *ident, env);
+            }
+            else if(auto act = std::get_if<Action>(&expr.node)) {
+                node->val = actionKeywordToString(*act); // store as string - handle later when evaluating tree
+            }
+            else if(auto intLit = std::get_if<int>(&expr.node)) {
+                node->val = static_cast<int64_t>(*intLit);
+            }
+
+            // If this is the first node, set as root
+            if(i == 0) {
+                root = std::move(node);
+                current = root.get();
+                continue;
+            }
+
+            // Check if previous operator was a Dot
+            if(auto prevOp = std::get_if<Op>(&exprList[i-1].node)) {
+                if(*prevOp == Op::Dot) {
+                    auto newRoot = std::make_unique<Node>();
+                    newRoot->left = std::move(root);
+                    newRoot->right = std::move(node);
+                    newRoot->val = "Dot";
+                    root = std::move(newRoot);
+                    current = root->right.get();
                 }
             }
         }
+        return root;
     };
+
     std::vector<parser::Value> Evaluator::evaluateListExpression(std::vector<parser::Expression> exprList, interpreter::Environment env){
-
+        // Stub: not implemented yet
+        std::cerr << "[Evaluator] evaluateListExpression called but is not implemented.\n";
+        return {}; // empty vector
     };
+    
     int Evaluator::evaluateIntegerExpression(std::vector<parser::Expression> exprList, interpreter::Environment env){
-
+        // Stub: not implemented yet
+        std::cerr << "[Evaluator] evaluateIntegerExpression called but is not implemented.\n";
+        return 0;
     };
 }
