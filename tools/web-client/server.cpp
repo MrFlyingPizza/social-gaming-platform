@@ -9,8 +9,8 @@
 #include <vector>
 
 // Include the SocialGaming parser
-#include "Parse.h"
-#include "Spec.h"
+#include "Parser/Parse.h"
+#include "Parser/Spec.h"
 
 namespace beast = boost::beast;
 namespace http = beast::http;
@@ -120,8 +120,8 @@ public:
 
                     try {
                         // Parse the game file
-                        sg::GameSpec spec;
-                        sg::Parser(gameFileData, spec).parse();
+                        parser::GameSpec spec;
+                        parser::Parse(gameFileData, spec).parse();
                         std::cout << "Successfully parsed game specification\n";
                         std::cout << "Constants: " << spec.constants.size() << " entries\n";
                     } catch (const std::exception& e) {

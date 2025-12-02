@@ -11,7 +11,7 @@ target_link_libraries(echoserver
   PRIVATE
     Boost::boost
     ${CMAKE_THREAD_LIBS_INIT}
-    sg_parser
+    sg_logic
 )
 
 target_include_directories(echoserver

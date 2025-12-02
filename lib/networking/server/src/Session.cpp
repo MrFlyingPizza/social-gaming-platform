@@ -2,8 +2,8 @@
 
 #include <iostream>
 
-#include "Parse.h"
-#include "Spec.h"
+#include "Parser/Parse.h"
+#include "Parser/Spec.h"
 
 namespace networking {
 
@@ -124,8 +124,8 @@ void Session::handleBinaryData(const std::string& data) {
         std::cout << "Session #" << id_ << " parsing game file...\n";
 
         // Parse game file using SocialGaming parser
-        sg::GameSpec spec;
-        sg::Parser parser(data, spec);
+        parser::GameSpec spec;
+        parser::Parse parser(data, spec);
         parser.parse();
 
         std::cout << "Session #" << id_ << " successfully parsed game:\n";
