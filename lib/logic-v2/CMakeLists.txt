@@ -125,4 +125,11 @@ if(BUILD_TESTING)
   target_link_libraries(scope_test PRIVATE test_common)
   add_test(NAME ScopeTest COMMAND scope_test)
 
+  add_executable(mock_scope_test
+    test/src/MockScopeTest.cpp
+  )
+
+  target_link_libraries(mock_scope_test PRIVATE test_common)
+  add_test(NAME MockScopeTest COMMAND mock_scope_test)
+
 endif()

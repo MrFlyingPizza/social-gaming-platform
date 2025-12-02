@@ -22,15 +22,17 @@ namespace scope
         public:
             Scope(game::Game& game, interpreter::Interpreter& interp);
             Scope(game::Game& game, Scope* parent, interpreter::Interpreter& parentInterp);
-            void step();                                // execute the next rule in the current scope
+            virtual void step();                                // execute the next rule in the current scope
             void addNestedScope(const std::string& scopeName);
             void removeNestedScope(const std::string& scopeName);
             void addVariable(const std::string& name, const parser::Value& value);
-            bool isFinished() const { return finished; }
+            bool isFinished() const { return finished; };
+            void setFinished(bool val) { finished = val; };
             const parser::Value getVariable(const std::string& name) const;
             void updateVariable(const std::string& name, const parser::Value& value);
 
             Scope* getNestedScope(const std::string& name) const;
+            std::unordered_map<std::string, std::unique_ptr<Scope>>& getChildScopesMap() { return childScopes; };
         private:
             game::Game& gameRef;                                            // reference to the main game object                                            // stack of rules to be executed
             interpreter::Interpreter interpreter;

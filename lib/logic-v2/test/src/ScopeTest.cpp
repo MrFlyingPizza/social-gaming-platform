@@ -19,7 +19,7 @@ protected:
     }
 
     void TearDown() override {
-        // Cleanup if needed
+        
     }
 };
 
@@ -28,11 +28,11 @@ TEST_F(ScopeTest, AddAndGetVariable) {
     Scope scope(*game, game->interpreter());
 
     double someValue = 42;
-    Value val(someValue);  // Assuming parser::Value can be constructed like this
+    Value val(someValue);
     scope.addVariable("x", val);
 
     Value retrieved = scope.getVariable("x");
-    EXPECT_EQ(retrieved.asDouble(), 42); // Replace asInt() with your accessor
+    EXPECT_EQ(retrieved.asDouble(), 42);
 }
 
 // Test updating variables
