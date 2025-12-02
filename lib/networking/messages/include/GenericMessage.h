@@ -5,7 +5,7 @@
 #include <string_view>
 
 #include "Message.h"
-#include "BroadcastMessage.h"
+#include "TextMessage.h"
 #include "ScoreMessage.h"
 #include "ChoicePrompt.h"
 #include "ChoiceInput.h"
@@ -87,7 +87,7 @@ class GenericMessage : public Message {
 
     // Methods to convert GenericMessage to specific types
     // Each will throw MessageTypeException if the type doesn't match
-    BroadcastMessage toBroadcastMessage() const;
+    TextMessage toTextMessage() const;
 
     ScoreMessage toScoreMessage() const;
 

@@ -12,6 +12,8 @@ target_link_libraries(gameserver
         Boost::boost
 )
 
+add_dependencies(gameserver webClient)
+
 add_executable(testclient)
 target_sources(testclient
     PRIVATE 

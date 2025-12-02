@@ -10,8 +10,8 @@ namespace networking {
 // Helper function implementations for MessageType conversion
 std::string messageTypeToString(MessageType type) {
     switch (type) {
-        case MessageType::BROADCAST:
-            return "BROADCAST";
+        case MessageType::TEXT_MESSAGE:
+            return "TEXT_MESSAGE";
         case MessageType::SCORE:
             return "SCORE";
         case MessageType::CHOICE_PROMPT:
@@ -40,8 +40,8 @@ std::string messageTypeToString(MessageType type) {
 }
 
 MessageType stringToMessageType(const std::string& str) {
-    if (str == "BROADCAST")
-        return MessageType::BROADCAST;
+    if (str == "TEXT_MESSAGE")
+        return MessageType::TEXT_MESSAGE;
     if (str == "SCORE")
         return MessageType::SCORE;
     if (str == "CHOICE_PROMPT")
@@ -114,9 +114,9 @@ GenericMessage GenericMessage::fromJson(std::string_view jsonStr) {
 // For now, they perform type checking and will be completed when we implement the specific message
 // types
 
-BroadcastMessage GenericMessage::toBroadcastMessage() const {
-    CHECK_MESSAGE_TYPE(BROADCAST, toBroadcastMessage);
-    return BroadcastMessage::fromJson(rawJson_);
+TextMessage GenericMessage::toTextMessage() const {
+    CHECK_MESSAGE_TYPE(TEXT_MESSAGE, toTextMessage);
+    return TextMessage::fromJson(rawJson_);
 }
 
 ScoreMessage GenericMessage::toScoreMessage() const {
