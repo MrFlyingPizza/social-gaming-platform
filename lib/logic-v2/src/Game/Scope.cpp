@@ -86,4 +86,11 @@ void Scope::updateVariable(const std::string& name, const parser::Value& value) 
     }
 }
 
+Scope* Scope::getNestedScope(const std::string& name) const {
+    auto it = childScopes.find(name);
+    if (it != childScopes.end())
+        return it->second.get();
+    return nullptr;
+}
+
 } // namespace scope

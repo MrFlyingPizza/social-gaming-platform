@@ -29,6 +29,8 @@ namespace scope
             bool isFinished() const { return finished; }
             const parser::Value getVariable(const std::string& name) const;
             void updateVariable(const std::string& name, const parser::Value& value);
+
+            Scope* getNestedScope(const std::string& name) const;
         private:
             game::Game& gameRef;                                            // reference to the main game object                                            // stack of rules to be executed
             interpreter::Interpreter interpreter;

@@ -98,7 +98,6 @@ if(BUILD_TESTING)
 
   # 2) General parser tests
   add_executable(parse_test
-
     test/src/ParseTest.cpp                     
   )
   target_link_libraries(parse_test PRIVATE test_common)
@@ -118,5 +117,12 @@ if(BUILD_TESTING)
   )
   target_link_libraries(parse_rules_test PRIVATE test_common)
   add_test(NAME ParseRulesTest COMMAND parse_rules_test)
+
+  add_executable(scope_test
+    test/src/ScopeTest.cpp
+  )
+
+  target_link_libraries(scope_test PRIVATE test_common)
+  add_test(NAME ScopeTest COMMAND scope_test)
 
 endif()
