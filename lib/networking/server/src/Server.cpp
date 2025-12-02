@@ -13,7 +13,7 @@
 namespace networking {
 
 // Default HTML path
-static const std::string DEFAULT_HTML_PATH = "tools/web-client/index.html";
+static const std::string DEFAULT_HTML_PATH = "lib/networking/web-client/resources/index.html";
 
 Server::Server(std::string_view address, unsigned short port)
     : Server(address, port, DEFAULT_HTML_PATH) {}
