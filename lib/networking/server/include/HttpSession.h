@@ -41,9 +41,27 @@ class HttpSession : public std::enable_shared_from_this<HttpSession> {
 
     /**
      * Handles the received HTTP request
-     * Routes to WebSocket upgrade or HTML serving
+     * Routes to WebSocket upgrade or static file serving
      */
     void handleRequest();
+
+    /**
+     * Serves a static file from the web-client directory
+     * @param path The requested file path
+     */
+    void serveStaticFile(const std::string& path);
+
+    /**
+     * Determines MIME type based on file extension
+     * @param path The file path
+     * @return MIME type string
+     */
+    std::string getMimeType(const std::string& path);
+
+    /**
+     * Send a 404 Not Found response
+     */
+    void send404();
 
     ip::tcp::socket socket_;
     beast::flat_buffer buffer_;
