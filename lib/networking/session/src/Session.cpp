@@ -12,7 +12,7 @@ SessionError::SessionError(const boost::system::error_code& ec, const std::strin
 SessionError::SessionError(const std::string& reason) : runtime_error(reason) {}
 
 Session::Session(ip::tcp::socket&& socket)
-    : id(), ws(std::move(socket)), isInitialMessage_(true), expectingBinaryData_(false) {
+    : id(), state(AwaitCreateOrJoin{shared_from_this()}), ws(std::move(socket)) {
     std::cout << "WebSocket session #" << id << " created\n";
 }
 
@@ -73,40 +73,14 @@ void Session::onRead(beast::error_code ec, std::size_t byte_count) {
               << " bytes): " << (message.length() > 100 ? message.substr(0, 100) + "..." : message)
               << "\n";
 
-    if (isInitialMessage_) {
-        handleInitialMessage(message);
-    } else if (expectingBinaryData_) {
-        handleBinaryData(message);
-    } else {
-        handleRegularMessage(message);
-    }
-}
-
-void Session::handleInitialMessage(const std::string& message) {
     try {
-        // Parse incoming message as JSON
-        GenericMessage genericMsg = GenericMessage::fromJson(message);
-
-        std::cout << "Session #" << id << " received " << messageTypeToString(genericMsg.getType())
-                  << " message\n";
-
-        switch (genericMsg.getType()) {
-            case MessageType::CREATE_GAME: {
-                CreateGame createMsg = genericMsg.toCreateGame();
-                handleCreateGame(createMsg);
-                break;
-            }
-            case MessageType::JOIN_GAME: {
-                JoinGame joinMsg = genericMsg.toJoinGame();
-                handleJoinGame(joinMsg);
-                break;
-            }
-            default:
-                std::cerr << "Session #" << id
-                          << ": Invalid initial message type (expected CREATE_GAME or JOIN_GAME)\n";
-                sendError("Invalid initial message. Expected CREATE_GAME or JOIN_GAME.");
-                ws.close(websocket::close_code::policy_error);
-                break;
+        auto [maybeNewState, maybeResponse] =
+            std::visit([&](auto& state) { return state.handleMessage(message); }, state);
+        if (auto newState = maybeNewState) {
+            state = *newState;
+        }
+        if (auto response = maybeResponse) {
+            std::visit([this](auto response) { sendMessage(response); }, *response);
         }
     } catch (const MessageParseException& e) {
         std::cerr << "Session #" << id << " JSON parse error: " << e.what() << "\n";
@@ -116,87 +90,6 @@ void Session::handleInitialMessage(const std::string& message) {
         std::cerr << "Session #" << id << " error handling initial message: " << e.what() << "\n";
         sendError("Error processing message: " + std::string(e.what()));
         ws.close(websocket::close_code::internal_error);
-    }
-}
-
-void Session::handleBinaryData(const std::string& data) {
-    try {
-        std::cout << "Session #" << id << " parsing game file...\n";
-
-        // Parse game file using SocialGaming parser
-        parser::GameSpec spec;
-        parser::Parse parser(data, spec);
-        parser.parse();
-
-        std::cout << "Session #" << id << " successfully parsed game:\n";
-        std::cout << "  Constants: " << spec.constants.size() << " entries\n";
-        std::cout << "  Variables: " << spec.variables.size() << " entries\n";
-        std::cout << "  Per-player: " << spec.perPlayer.size() << " entries\n";
-        std::cout << "  Per-audience: " << spec.perAudience.size() << " entries\n";
-
-        expectingBinaryData_ = false;
-
-        // TODO: Actually create the game and get real game ID
-        // For now, use session ID as placeholder game ID
-        gameId_ = id.value;
-
-        // Send JOINED_GAME response with game ID
-        JoinedGame response(gameId_.value());
-        sendMessage(response);
-
-    } catch (const std::exception& e) {
-        std::cerr << "Session #" << id << " parse error: " << e.what() << "\n";
-        sendError("Failed to parse game file: " + std::string(e.what()));
-        ws.close(websocket::close_code::internal_error);
-    }
-}
-
-void Session::handleRegularMessage(const std::string& message) {
-    try {
-        // Parse incoming message as JSON
-        GenericMessage genericMsg = GenericMessage::fromJson(message);
-
-        std::cout << "Session #" << id << " received " << messageTypeToString(genericMsg.getType())
-                  << " message\n";
-
-        // Route message to appropriate handler based on type
-        switch (genericMsg.getType()) {
-            case MessageType::CHOICE_INPUT: {
-                ChoiceInput choiceMsg = genericMsg.toChoiceInput();
-                handleChoiceInput(choiceMsg);
-                break;
-            }
-            case MessageType::TEXT_INPUT: {
-                TextInput textMsg = genericMsg.toTextInput();
-                handleTextInput(textMsg);
-                break;
-            }
-            case MessageType::RANGE_INPUT: {
-                RangeInput rangeMsg = genericMsg.toRangeInput();
-                handleRangeInput(rangeMsg);
-                break;
-            }
-            case MessageType::CREATE_GAME:
-            case MessageType::JOIN_GAME:
-                std::cerr << "Session #" << id
-                          << ": Cannot create/join game after initial connection\n";
-                sendError("Game already joined. Cannot create or join another game.");
-                break;
-            default:
-                std::cerr << "Session #" << id << ": Unexpected message type: "
-                          << messageTypeToString(genericMsg.getType()) << "\n";
-                sendError("Unexpected message type: " + messageTypeToString(genericMsg.getType()));
-                break;
-        }
-    } catch (const MessageParseException& e) {
-        std::cerr << "Session #" << id << " JSON parse error: " << e.what() << "\n";
-        sendError("Invalid JSON message: " + std::string(e.what()));
-    } catch (const MessageTypeException& e) {
-        std::cerr << "Session #" << id << " message type error: " << e.what() << "\n";
-        sendError("Message type error: " + std::string(e.what()));
-    } catch (const std::exception& e) {
-        std::cerr << "Session #" << id << " error handling message: " << e.what() << "\n";
-        sendError("Error processing message: " + std::string(e.what()));
     }
 }
 
@@ -210,77 +103,6 @@ void Session::onWrite(beast::error_code ec, std::size_t byte_count) {
 
     // Continue reading
     doRead();
-}
-
-// ========== Message Handler Stubs ==========
-// These are stubbed implementations to be completed when game logic is integrated
-
-void Session::handleCreateGame(const CreateGame& msg) {
-    std::cout << "Session #" << id << " handling CREATE_GAME\n";
-
-    // TODO: Integrate with actual game creation logic
-    // For now, just set state to expect binary game file upload
-
-    isInitialMessage_ = false;
-    expectingBinaryData_ = true;
-
-    std::cout << "Session #" << id << " waiting for game file upload\n";
-}
-
-void Session::handleJoinGame(const JoinGame& msg) {
-    std::cout << "Session #" << id << " handling JOIN_GAME for game ID: " << msg.getGameId()
-              << "\n";
-
-    // TODO: Integrate with actual game joining logic
-    // - Verify game exists
-    // - Add player to game
-    // - Send initial game state
-
-    isInitialMessage_ = false;
-    gameId_ = msg.getGameId();
-
-    // Send confirmation that join was successful
-    JoinedGame response(gameId_.value());
-    sendMessage(response);
-
-    std::cout << "Session #" << id << " joined game " << gameId_.value() << " (STUB)\n";
-}
-
-void Session::handleChoiceInput(const ChoiceInput& msg) {
-    std::cout << "Session #" << id << " handling CHOICE_INPUT: choice='" << msg.getChoice()
-              << "'\n";
-
-    // TODO: Integrate with game logic
-    // - Validate choice is valid for current game state
-    // - Process player's choice
-    // - Update game state
-    // - Send response/next prompt if needed
-
-    std::cout << "Session #" << id << " choice input processed (STUB)\n";
-}
-
-void Session::handleTextInput(const TextInput& msg) {
-    std::cout << "Session #" << id << " handling TEXT_INPUT: text='" << msg.getText() << "'\n";
-
-    // TODO: Integrate with game logic
-    // - Validate text input
-    // - Process player's text response
-    // - Update game state
-    // - Send response/next prompt if needed
-
-    std::cout << "Session #" << id << " text input processed (STUB)\n";
-}
-
-void Session::handleRangeInput(const RangeInput& msg) {
-    std::cout << "Session #" << id << " handling RANGE_INPUT: value=" << msg.getValue() << "\n";
-
-    // TODO: Integrate with game logic
-    // - Validate value is within expected range
-    // - Process player's numeric input
-    // - Update game state
-    // - Send response/next prompt if needed
-
-    std::cout << "Session #" << id << " range input processed (STUB)\n";
 }
 
 // ========== Helper Methods ==========
@@ -307,88 +129,59 @@ void Session::sendError(const std::string& errorMsg) {
                    beast::bind_front_handler(&Session::onWrite, shared_from_this()));
 }
 
-void Session::handleNetworkingMessages(const nlohmann::json& json) {
-    try {
-        // Convert JSON to GenericMessage
-        GenericMessage genericMsg = GenericMessage::fromJson(json.dump());
+// ========== Message Handlers ==========
 
-        std::cout << "Session #" << id << " received " << messageTypeToString(genericMsg.getType())
-                  << " message\n";
+Session::Result Session::InGame::MessageHandler::operator()(auto message) {
+    auto sessionPtr = owner.session.lock();
+    std::cout << "Session #" << sessionPtr->id << " ignored message.\n";
+    return {std::nullopt, std::nullopt};
+};
 
-        // Route message to appropriate handler based on type
-        switch (genericMsg.getType()) {
-            case MessageType::TEXT_MESSAGE: {
-                TextMessage msg = genericMsg.toTextMessage();
-                handleTextMessage(msg);
-                break;
-            }
-            case MessageType::SCORE: {
-                ScoreMessage msg = genericMsg.toScoreMessage();
-                handleScoreMessage(msg);
-                break;
-            }
-            case MessageType::CHOICE_PROMPT: {
-                ChoicePrompt msg = genericMsg.toChoicePrompt();
-                handleChoicePrompt(msg);
-                break;
-            }
-            case MessageType::TEXT_PROMPT: {
-                TextPrompt msg = genericMsg.toTextPrompt();
-                handleTextPrompt(msg);
-                break;
-            }
-            case MessageType::RANGE_PROMPT: {
-                RangePrompt msg = genericMsg.toRangePrompt();
-                handleRangePrompt(msg);
-                break;
-            }
-            case MessageType::CREATE_GAME: {
-                CreateGame msg = genericMsg.toCreateGame();
-                handleCreateGame(msg);
-                break;
-            }
-            case MessageType::JOIN_GAME: {
-                JoinGame msg = genericMsg.toJoinGame();
-                handleJoinGame(msg);
-                break;
-            }
-            case MessageType::JOINED_GAME: {
-                JoinedGame msg = genericMsg.toJoinedGame();
-                handleJoinedGame(msg);
-                break;
-            }
-            case MessageType::CHOICE_INPUT: {
-                ChoiceInput msg = genericMsg.toChoiceInput();
-                handleChoiceInput(msg);
-                break;
-            }
-            case MessageType::TEXT_INPUT: {
-                TextInput msg = genericMsg.toTextInput();
-                handleTextInput(msg);
-                break;
-            }
-            case MessageType::RANGE_INPUT: {
-                RangeInput msg = genericMsg.toRangeInput();
-                handleRangeInput(msg);
-                break;
-            }
-            case MessageType::UNKNOWN:
-            default:
-                std::cerr << "Session #" << id << ": Unexpected message type: "
-                          << messageTypeToString(genericMsg.getType()) << "\n";
-                sendError("Unexpected message type: " + messageTypeToString(genericMsg.getType()));
-                break;
-        }
-    } catch (const MessageParseException& e) {
-        std::cerr << "Session #" << id << " JSON parsing error: " << e.what() << "\n";
-        sendError("JSON parsing error: " + std::string(e.what()));
-    } catch (const MessageTypeException& e) {
-        std::cerr << "Session #" << id << " message type error: " << e.what() << "\n";
-        sendError("Message type error: " + std::string(e.what()));
-    } catch (const std::exception& e) {
-        std::cerr << "Session #" << id << " error processing message: " << e.what() << "\n";
-        sendError("Error processing message: " + std::string(e.what()));
-    }
+Session::Result Session::InGame::handleMessage(std::string_view message) {
+    auto sessionPtr = session.lock();
+    std::cout << "Session #" << sessionPtr->id
+              << " is In-Game, handling is unimplemented for message: " << message << "\n";
+    return std::visit(MessageHandler{*this}, MessageParser::parseJson(message));
 }
 
+Session::Result Session::AwaitCreationFile::handleMessage(std::string_view data) {
+    auto sessionPtr = session.lock();
+    std::cout << "Session #" << sessionPtr->id << " parsing game file...\n";
+
+    // Parse game file using SocialGaming parser
+    parser::GameSpec spec;
+    parser::Parse parser(std::string(data), spec);
+    parser.parse();
+
+    std::cout << "Session #" << sessionPtr->id << " successfully parsed game:\n";
+    std::cout << "  Constants: " << spec.constants.size() << " entries\n";
+    std::cout << "  Variables: " << spec.variables.size() << " entries\n";
+    std::cout << "  Per-player: " << spec.perPlayer.size() << " entries\n";
+    std::cout << "  Per-audience: " << spec.perAudience.size() << " entries\n";
+
+    return {InGame{session, sessionPtr->id.value}, JoinedGame{sessionPtr->id.value}};
 }
+
+Session::Result Session::AwaitCreateOrJoin::MessageHandler::operator()(JoinGame message) {
+    auto sessionPtr = owner.session.lock();
+    auto gameId = message.getGameId();
+    std::cout << "Session #" << sessionPtr->id << " handling JOIN_GAME for game ID: " << gameId
+              << "\n";
+    return {InGame{owner.session, gameId}, JoinedGame{gameId}};
+}
+
+Session::Result Session::AwaitCreateOrJoin::MessageHandler::operator()(CreateGame message) {
+    auto sessionPtr = owner.session.lock();
+    std::cout << "Session #" << sessionPtr->id << " handling CREATE_GAME, awaiting creation file\n";
+    return {AwaitCreationFile{owner.session}, std::nullopt};
+}
+
+Session::Result Session::AwaitCreateOrJoin::MessageHandler::operator()(auto message) {
+    throw SessionError("Unexpected message.");
+};
+
+Session::Result Session::AwaitCreateOrJoin::handleMessage(std::string_view message) {
+    return std::visit(MessageHandler{*this}, MessageParser::parseJson(message));
+}
+
+}  // namespace networking::session

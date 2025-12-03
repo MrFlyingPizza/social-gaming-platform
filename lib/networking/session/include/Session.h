@@ -2,12 +2,16 @@
 
 #include <boost/beast/core.hpp>
 #include <boost/beast/websocket.hpp>
+#include <iostream>
 #include <memory>
 #include <nlohmann/json.hpp>
 #include <optional>
+#include <variant>
 
 #include "GenericMessage.h"
 #include "Message.h"
+#include "MessageParser.h"
+#include "Parser/Parse.h"
 
 namespace beast = boost::beast;
 namespace net = boost::asio;
@@ -30,6 +34,7 @@ class SessionError : public std::runtime_error {
 };
 
 class Session : public std::enable_shared_from_this<Session> {
+  public:
     /**
      * A type that guarantees uniqueness of session IDs upon construction.
      */
@@ -49,22 +54,51 @@ class Session : public std::enable_shared_from_this<Session> {
         }
     };
 
-    struct AwaitCreateOrJoin {};
-    struct AwaitCreateGameFile {};
-    struct AwaitGameMessage {};
+    struct InGame;
+    struct AwaitCreateOrJoin;
+    struct AwaitCreationFile;
 
-    using State = std::variant<AwaitCreateOrJoin, AwaitCreateGameFile, AwaitGameMessage>;
+    using State = std::variant<AwaitCreateOrJoin, AwaitCreationFile, InGame>;
 
-    State state;
+    using Response = std::variant<JoinedGame, TextMessage>;
+
+    using Result = std::pair<std::optional<State>, std::optional<Response>>;
+
+    struct InGame {
+        struct MessageHandler {
+            InGame& owner;
+            Result operator()(auto);
+        };
+
+        std::weak_ptr<Session> session;
+
+        size_t gameId;
+
+        Result handleMessage(std::string_view);
+    };
+
+    struct AwaitCreationFile {
+        std::weak_ptr<Session> session;
+
+        Result handleMessage(std::string_view);
+    };
+
+    struct AwaitCreateOrJoin {
+        struct MessageHandler {
+            AwaitCreateOrJoin& owner;
+
+            Result operator()(JoinGame);
+            Result operator()(CreateGame);
+            Result operator()(auto);
+        };
+
+        std::weak_ptr<Session> session;
+
+        Result handleMessage(std::string_view);
+    };
 
     const Id id;
 
-    websocket::stream<beast::tcp_stream> ws;
-    beast::flat_buffer buffer;
-
-    std::optional<size_t> gameId_;
-
-  public:
     explicit Session(ip::tcp::socket&&);
     /**
      * Handshake and start reading messages
@@ -79,35 +113,15 @@ class Session : public std::enable_shared_from_this<Session> {
     void onRead(beast::error_code, std::size_t);
     void onWrite(beast::error_code, std::size_t);
 
-    /**
-     * Get the game ID if session has joined a game
-     */
-    std::optional<size_t> getGameId() const {
-        return gameId_;
-    }
-
   private:
-    // Message handling methods
-    void handleInitialMessage(const std::string& message);
-    void handleBinaryData(const std::string& data);
-    void handleRegularMessage(const std::string& message);
-    void handleNetworkingMessages(const nlohmann::json& json);
+    State state;
 
-    // JSON message handlers (stubbed - to be implemented by game logic)
-    void handleTextMessage(const TextMessage& msg);
-    void handleScoreMessage(const ScoreMessage& msg);
-    void handleChoicePrompt(const ChoicePrompt& msg);
-    void handleTextPrompt(const TextPrompt& msg);
-    void handleRangePrompt(const RangePrompt& msg);
-    void handleCreateGame(const CreateGame& msg);
-    void handleJoinGame(const JoinGame& msg);
-    void handleJoinedGame(const JoinedGame& msg);
-    void handleChoiceInput(const ChoiceInput& msg);
-    void handleTextInput(const TextInput& msg);
-    void handleRangeInput(const RangeInput& msg);
+    websocket::stream<beast::tcp_stream> ws;
+    beast::flat_buffer buffer;
 
     // Helper methods
     void sendMessage(const Message& msg);
     void sendError(const std::string& errorMsg);
 };
+
 }  // namespace networking::session
