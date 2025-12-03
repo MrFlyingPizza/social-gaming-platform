@@ -1,7 +1,9 @@
 #include "ChoicePrompt.h"
+
+#include <nlohmann/json.hpp>
+
 #include "GenericMessage.h"
 #include "MessageParser.h"
-#include <nlohmann/json.hpp>
 
 using json = nlohmann::json;
 
@@ -23,7 +25,7 @@ ChoicePrompt ChoicePrompt::fromJson(std::string_view jsonStr) {
     // parse mandatory `choices` array field
     std::vector<std::string> choices;
     json choicesArray = MessageParser::parseRequiredArray(j, "choices");
-    
+
     for (const auto& choice : choicesArray) {
         if (!choice.is_string()) {
             throw MessageParseException("All elements in 'choices' array must be strings");
@@ -41,17 +43,17 @@ std::string ChoicePrompt::toJson() const {
     json j;
     j["type"] = messageTypeToString(MessageType::CHOICE_PROMPT);
     j["prompt"] = prompt_;
-    
+
     json choicesArray = json::array();
     for (const auto& choice : choices_) {
         choicesArray.push_back(choice);
     }
     j["choices"] = choicesArray;
-    
+
     if (timeout_ != -1) {
         j["timeout"] = timeout_;
     }
-    
+
     return j.dump();
 }
 

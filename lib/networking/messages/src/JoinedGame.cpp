@@ -1,13 +1,14 @@
 #include "JoinedGame.h"
-#include "MessageParser.h"
+
 #include <nlohmann/json.hpp>
+
+#include "MessageParser.h"
 
 using json = nlohmann::json;
 
 namespace networking {
 
-JoinedGame::JoinedGame(size_t gameId)
-    : gameId_(gameId) {}
+JoinedGame::JoinedGame(size_t gameId) : gameId_(gameId) {}
 
 JoinedGame JoinedGame::fromJson(std::string_view jsonStr) {
     // validate and parse if JSON is valid

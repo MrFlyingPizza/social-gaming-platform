@@ -1,12 +1,12 @@
 #pragma once
 
-#include "Message.h"
 #include <string>
 #include <string_view>
 #include <vector>
 
-namespace networking {
+#include "Message.h"
 
+namespace networking {
 
 // An individual player's score entry
 
@@ -19,7 +19,7 @@ struct PlayerScore {
 
 /**
  * ScoreMessage is a list of scores sent from server to client(s).
- * 
+ *
  * JSON format:
  * {
  *   "type": "SCORE",
@@ -31,21 +31,23 @@ struct PlayerScore {
  * }
  */
 class ScoreMessage : public Message {
-public:
+  public:
     ScoreMessage(std::vector<PlayerScore> scores);
-    
-    static ScoreMessage fromJson(std::string_view json);
-    
-    std::string toJson() const override;
-    
-    MessageType getType() const override { return MessageType::SCORE; }
-    
-    const std::vector<PlayerScore>& getScores() const { return scores_; }
 
-private:
+    static ScoreMessage fromJson(std::string_view json);
+
+    std::string toJson() const override;
+
+    MessageType getType() const override {
+        return MessageType::SCORE;
+    }
+
+    const std::vector<PlayerScore>& getScores() const {
+        return scores_;
+    }
+
+  private:
     std::vector<PlayerScore> scores_;
 };
 
 }  // namespace networking
-
-

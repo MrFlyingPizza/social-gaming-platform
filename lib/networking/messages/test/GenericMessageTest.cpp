@@ -61,7 +61,7 @@ TEST_F(GenericMessageTest, ParseAllMessageTypeStrings) {
 
 // Test parsing all message types as integers
 TEST_F(GenericMessageTest, ParseAllMessageTypeIntegers) {
-    std::vector<MessageType> types = {MessageType::TEXT_MESSAGE,   MessageType::SCORE,
+    std::vector<MessageType> types = {MessageType::TEXT_MESSAGE,  MessageType::SCORE,
                                       MessageType::CHOICE_PROMPT, MessageType::TEXT_PROMPT,
                                       MessageType::RANGE_PROMPT,  MessageType::CHOICE_INPUT,
                                       MessageType::TEXT_INPUT,    MessageType::RANGE_INPUT};
@@ -81,10 +81,8 @@ TEST_F(GenericMessageTest, ParseJsonWithoutTypeThrows) {
     json j;
     j["message"] = "Hello";
     std::string jsonStr = j.dump();
-    
-    EXPECT_THROW({
-        GenericMessage::fromJson(jsonStr);
-    }, MessageParseException);
+
+    EXPECT_THROW({ GenericMessage::fromJson(jsonStr); }, MessageParseException);
 }
 
 // Test parsing invalid JSON throws exception
@@ -99,10 +97,8 @@ TEST_F(GenericMessageTest, ParseUnknownTypeStringThrows) {
     json j;
     j["type"] = "INVALID_TYPE";
     std::string jsonStr = j.dump();
-    
-    EXPECT_THROW({
-        GenericMessage::fromJson(jsonStr);
-    }, MessageParseException);
+
+    EXPECT_THROW({ GenericMessage::fromJson(jsonStr); }, MessageParseException);
 }
 
 // Test parsing type field with wrong data type throws exception
@@ -110,10 +106,8 @@ TEST_F(GenericMessageTest, ParseTypeFieldWithWrongTypeThrows) {
     json j;
     j["type"] = true;  // boolean instead of string or int
     std::string jsonStr = j.dump();
-    
-    EXPECT_THROW({
-        GenericMessage::fromJson(jsonStr);
-    }, MessageParseException);
+
+    EXPECT_THROW({ GenericMessage::fromJson(jsonStr); }, MessageParseException);
 }
 
 // Test that type checking works for conversion methods

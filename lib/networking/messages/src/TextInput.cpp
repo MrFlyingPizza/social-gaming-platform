@@ -1,13 +1,14 @@
 #include "TextInput.h"
-#include "MessageParser.h"
+
 #include <nlohmann/json.hpp>
+
+#include "MessageParser.h"
 
 using json = nlohmann::json;
 
 namespace networking {
 
-TextInput::TextInput(std::string text)
-    : text_(std::move(text)) {}
+TextInput::TextInput(std::string text) : text_(std::move(text)) {}
 
 TextInput TextInput::fromJson(std::string_view jsonStr) {
     // validate and parse if JSON is valid

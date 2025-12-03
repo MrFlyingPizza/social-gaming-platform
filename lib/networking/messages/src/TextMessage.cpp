@@ -1,14 +1,15 @@
 #include "TextMessage.h"
+
+#include <nlohmann/json.hpp>
+
 #include "GenericMessage.h"
 #include "MessageParser.h"
-#include <nlohmann/json.hpp>
 
 using json = nlohmann::json;
 
 namespace networking {
 
-TextMessage::TextMessage(std::string message)
-    : message_(std::move(message)) {}
+TextMessage::TextMessage(std::string message) : message_(std::move(message)) {}
 
 TextMessage TextMessage::fromJson(std::string_view jsonStr) {
     // validate and parse if JSON is parse-able

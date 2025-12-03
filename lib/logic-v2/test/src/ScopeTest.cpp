@@ -1,35 +1,31 @@
-#include "gtest/gtest.h"
-
-#include "Game/Scope.h"
 #include "Game/Game.h"
+#include "Game/Scope.h"
 #include "Interpreter/Interpreter.h"
 #include "Parser/Value.h"
+#include "gtest/gtest.h"
 
 using namespace scope;
 using namespace parser;
 
 class ScopeTest : public ::testing::Test {
-protected:
+  protected:
     size_t gameID = 1;
     std::unique_ptr<game::Game> game;
 
     void SetUp() override {
         // Use existing game file
-        game = std::make_unique<game::Game>(gameID, "/workspaces/373-25-okroshka/games/werewolf.game", "HostPlayer");
+        game = std::make_unique<game::Game>(
+            gameID, "/workspaces/373-25-okroshka/games/werewolf.game", "HostPlayer");
     }
 
-    void TearDown() override {
-        
-    }
+    void TearDown() override {}
 };
-
 
 // ========================================================================
 // Scopes Adding/Getting/Updating Variables
 //
 // Note: For Running Rules, see MockScopeTest.cpp
 // ========================================================================
-
 
 // ============ TEST 1 ============
 // Test creating a Scope and adding variables
@@ -76,4 +72,3 @@ TEST_F(ScopeTest, NestedScopes) {
     EXPECT_EQ(childScope->getVariable("y").asDouble(), 123);
     EXPECT_EQ(scope.getNestedScope("child")->getVariable("y").asDouble(), 123);
 }
-

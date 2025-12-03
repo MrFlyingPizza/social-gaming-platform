@@ -4,9 +4,9 @@
 #include <string>
 #include <vector>
 
+#include "Parser/ExpressionParser.h"
 #include "Parser/Spec.h"
 #include "Parser/Value.h"
-#include "Parser/ExpressionParser.h"
 
 namespace print_helpers {
 

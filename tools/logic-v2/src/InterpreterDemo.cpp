@@ -1,13 +1,14 @@
 #include <cpp-tree-sitter.h>
+
 #include <fstream>
 #include <iostream>
 #include <sstream>
 #include <string>
 
-#include "PrintHelper.h"
 #include "Interpreter/Interpreter.h"
 #include "Parser/Parse.h"
 #include "Parser/Spec.h"
+#include "PrintHelper.h"
 
 int main(int argc, char** argv) {
     if (argc < 2) {

@@ -4,10 +4,9 @@
 
 namespace networking {
 
-
 /**
- * This enum specifies the type of messages that will be used. It was initially specified in Issue #16.
- * Add more types as needed later
+ * This enum specifies the type of messages that will be used. It was initially specified in Issue
+ * #16. Add more types as needed later
  */
 enum class MessageType {
     // Server to Client messages
@@ -23,9 +22,9 @@ enum class MessageType {
     RANGE_INPUT,   // Client sends range selection to server
 
     // Connection messages
-    CREATE_GAME,    // Client creates a new game (and joins it automatically if successful)
-    JOIN_GAME,      // Client joins a game with a game ID 
-    JOINED_GAME,    // Server confirms client joined or created a game
+    CREATE_GAME,  // Client creates a new game (and joins it automatically if successful)
+    JOIN_GAME,    // Client joins a game with a game ID
+    JOINED_GAME,  // Server confirms client joined or created a game
 
     UNKNOWN  // For error handling
 };
@@ -47,7 +46,6 @@ class Message {
      * Gets the MessageType of the object
      */
     virtual MessageType getType() const = 0;
-
 };
 
 /**
@@ -61,4 +59,3 @@ std::string messageTypeToString(MessageType type);
 MessageType stringToMessageType(const std::string& str);
 
 }  // namespace networking
-

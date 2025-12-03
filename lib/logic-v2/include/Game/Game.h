@@ -1,18 +1,18 @@
 #pragma once
 
 #include <cstddef>
+#include <memory>
+#include <ostream>
 #include <queue>
 #include <string>
 #include <unordered_map>
-#include <ostream>
 
+#include "Interpreter/Interpreter.h"
 #include "Parser/Spec.h"
 #include "Parser/Value.h"
-#include "Interpreter/Interpreter.h"
-#include <memory>
 
 namespace scope {
-    class Scope;
+class Scope;
 }
 namespace game {
 
@@ -28,7 +28,6 @@ namespace game {
 
 // Scope forward declaration
 
-
 /**
  * Game
  *
@@ -41,7 +40,7 @@ namespace game {
  * Delegates rule execution entirely to the interpreter.
  */
 class Game {
-public:
+  public:
     /**
      * Construct a game instance.
      *
@@ -56,10 +55,10 @@ public:
      *  - initializes the interpreter environment from the spec
      *  - creates the host player with per-player defaults.
      */
-    Game(std::size_t id,
-         const std::string& gameFile,
-         const std::string& hostName,
+    Game(std::size_t id, const std::string& gameFile, const std::string& hostName,
          std::ostream& out = std::cout);
+
+    ~Game();  // declaration only
 
     // Add a new player to the game by name.
     int64_t addPlayer(const std::string& playerName);
@@ -89,24 +88,36 @@ public:
     void step();
 
     // Whether the game is still considered running.
-    bool running() const noexcept { return running_; }
+    bool running() const noexcept {
+        return running_;
+    }
 
     // Access to the parsed spec (read/write).
-    parser::GameSpec& spec() noexcept { return spec_; }
-    const parser::GameSpec& spec() const noexcept { return spec_; }
+    parser::GameSpec& spec() noexcept {
+        return spec_;
+    }
+    const parser::GameSpec& spec() const noexcept {
+        return spec_;
+    }
 
     parser::Map getPlayerMap() const;
     parser::Map getConfigMap() const;
 
     // Access to the underlying interpreter.
-    interpreter::Interpreter& interpreter() noexcept { return interp_; }
-    const interpreter::Interpreter& interpreter() const noexcept { return interp_; }
+    interpreter::Interpreter& interpreter() noexcept {
+        return interp_;
+    }
+    const interpreter::Interpreter& interpreter() const noexcept {
+        return interp_;
+    }
 
     // Game only stores the FINAL outbound queue after step()
-    bool hasOutbound() const noexcept { return !outbound_.empty(); }
+    bool hasOutbound() const noexcept {
+        return !outbound_.empty();
+    }
     interpreter::OutboundEvent popOutbound();
 
-private:
+  private:
     // Initialize interpreter::Environment from top-level spec fields:
     //  - variables      -> env.variables
     //  - constants      -> env.constants
@@ -127,11 +138,10 @@ private:
     // Is the game currently running?
     bool running_{false};
 
-
     // Outbound queue with structured events (token / target / value).
     std::queue<interpreter::OutboundEvent> outbound_;
     // Inbound queue with raw string events (e.g. player commands)
-    std::queue<std::string> inbound_; // TODO: this is unused right now
+    std::queue<std::string> inbound_;  // TODO: this is unused right now
 
     const int64_t hostId_{0};
     // Player ID bookkeeping, next id to assign to a player (host gets id=0)

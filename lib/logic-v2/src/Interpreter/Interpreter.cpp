@@ -49,8 +49,7 @@ void Interpreter::run() {
                     ruleObj(cx);
                 }
             },
-            nodeInfo.rule
-        );
+            nodeInfo.rule);
     }
     while (!cx.outbound.empty()) {
         outbound_.push(std::move(cx.outbound.front()));

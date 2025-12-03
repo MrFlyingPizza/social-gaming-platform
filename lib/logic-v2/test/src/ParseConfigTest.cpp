@@ -1,4 +1,4 @@
-#include <cpp-tree-sitter.h> 
+#include <cpp-tree-sitter.h>
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -16,9 +16,8 @@ namespace parser {
 
 class ParseConfigTest : public BaseParseTest {
   protected:
-
     void SetUp() override {
-        // `spec` loaded from BaseParseTest 
+        // `spec` loaded from BaseParseTest
         loadAndParseGameFile("/workspaces/373-25-okroshka/games/test/config-coverage.game");
     }
 
@@ -243,4 +242,4 @@ TEST_F(ParseConfigTest, JsonSetupParsesCorrectly) {
     EXPECT_EQ(tagsList[1].asString(), "fun");
 }
 
-}  // namespace sg
+}  // namespace parser

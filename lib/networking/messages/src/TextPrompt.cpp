@@ -1,7 +1,9 @@
 #include "TextPrompt.h"
+
+#include <nlohmann/json.hpp>
+
 #include "GenericMessage.h"
 #include "MessageParser.h"
-#include <nlohmann/json.hpp>
 
 using json = nlohmann::json;
 
@@ -30,11 +32,11 @@ std::string TextPrompt::toJson() const {
     json j;
     j["type"] = messageTypeToString(MessageType::TEXT_PROMPT);
     j["prompt"] = prompt_;
-    
+
     if (timeout_ != -1) {
         j["timeout"] = timeout_;
     }
-    
+
     return j.dump();
 }
 

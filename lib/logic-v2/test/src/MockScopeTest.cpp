@@ -1,25 +1,25 @@
-#include "gtest/gtest.h"
-#include "Game/Scope.h"
 #include "Game/Game.h"
+#include "Game/Scope.h"
 #include "Interpreter/Interpreter.h"
 #include "Parser/Value.h"
+#include "gtest/gtest.h"
 
 using namespace scope;
 using namespace parser;
 
 class MockScope : public Scope {
-public:
+  public:
     int rulesRunCount = 0;
     int numberOfTestRules = 0;
 
-    MockScope(game::Game& game, interpreter::Interpreter& interp)
-        : Scope(game, interp) {}
+    MockScope(game::Game& game, interpreter::Interpreter& interp) : Scope(game, interp) {}
 
     MockScope(game::Game& game, Scope* parent, interpreter::Interpreter& interp)
         : Scope(game, parent, interp) {}
 
     void step() override {
-        if (isFinished()) return;
+        if (isFinished())
+            return;
 
         bool allChildrenFinished = true;
         for (Scope* child : getChildScopes()) {
@@ -29,7 +29,8 @@ public:
             }
         }
 
-        if (!allChildrenFinished) return;
+        if (!allChildrenFinished)
+            return;
 
         if (numberOfTestRules > 0) {
             rulesRunCount++;
@@ -45,7 +46,7 @@ public:
         numberOfTestRules = count;
     }
 
-protected:
+  protected:
     // Helper to access child scopes safely
     std::vector<Scope*> getChildScopes() {
         std::vector<Scope*> children;
@@ -54,18 +55,16 @@ protected:
         }
         return children;
     }
-
 };
 
 // Test fixture
 class MockScopeTest : public ::testing::Test {
-protected:
+  protected:
     std::unique_ptr<game::Game> game;
 
     void SetUp() override {
-        game = std::make_unique<game::Game>(
-            1, "/workspaces/373-25-okroshka/games/werewolf.game", "HostPlayer"
-        );
+        game = std::make_unique<game::Game>(1, "/workspaces/373-25-okroshka/games/werewolf.game",
+                                            "HostPlayer");
     }
 };
 
@@ -76,12 +75,9 @@ static void runToCompletion(Scope& s) {
     }
 }
 
-
-
 // ========================================================================
 // MockScopes Running Rules
 // ========================================================================
-
 
 // ============ TEST 0 ============
 // Test single scope
@@ -96,7 +92,6 @@ TEST_F(MockScopeTest, SingleScopeStepIncrementsCount) {
     EXPECT_EQ(scope.isFinished(), true);
 }
 
-
 // ============ TEST 1 ============
 // Only one scope, has X rules, runs until finished.
 TEST_F(MockScopeTest, SingleScopeRunsAllRules) {
@@ -108,7 +103,6 @@ TEST_F(MockScopeTest, SingleScopeRunsAllRules) {
     EXPECT_TRUE(scope.isFinished());
     EXPECT_EQ(scope.rulesRunCount, 5);
 }
-
 
 // ============ TEST 2 ============
 // Parent has 0 rules, child has X rules → ensure child finishes.
@@ -131,7 +125,6 @@ TEST_F(MockScopeTest, ParentEmptyChildRunsRules) {
     EXPECT_EQ(childPtr->rulesRunCount, 3);
     EXPECT_EQ(parent.rulesRunCount, 0);
 }
-
 
 // ============ TEST 3 ============
 // Parent with two children, each child has different numbers of rules.
@@ -159,7 +152,6 @@ TEST_F(MockScopeTest, TwoChildrenWithDifferentRuleCounts) {
     EXPECT_EQ(a->rulesRunCount, 2);
     EXPECT_EQ(b->rulesRunCount, 5);
 }
-
 
 // ============ TEST 4 ============
 // 5 scopes:
@@ -211,7 +203,6 @@ TEST_F(MockScopeTest, FiveScopeThreeLevelTreeBottomOnlyHasRules) {
     EXPECT_EQ(c2a->rulesRunCount, 4);
 }
 
-
 // ============ TEST 5 ============
 // Same structure as 4, but ALL scopes have rule counts.
 TEST_F(MockScopeTest, FiveScopeTreeAllHaveRules) {
@@ -258,4 +249,3 @@ TEST_F(MockScopeTest, FiveScopeTreeAllHaveRules) {
     EXPECT_EQ(c1a->rulesRunCount, 4);
     EXPECT_EQ(c2a->rulesRunCount, 1);
 }
-
