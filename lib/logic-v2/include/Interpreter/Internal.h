@@ -1,13 +1,14 @@
 #pragma once
 #include <iostream>
 #include <optional>
+#include <queue>
 #include <string>
 #include <unordered_map>
+#include <variant>
 #include <vector>
-#include <queue>
+
 #include "Parser/Spec.h"
 #include "Parser/Value.h"
-#include <variant>
 
 namespace interpreter {
 
@@ -17,35 +18,30 @@ struct OutputEvent {
     std::string value;
 };
 
-struct ControlStructureEvent{
-	// TODO
+struct ControlStructureEvent {
+    // TODO
 };
 
 struct ListOperationEvent {
-	// TODO
+    // TODO
 };
 
 struct TimingEvent {
-	// TODO
+    // TODO
 };
 
 struct HumanInputEvent {
-	// TODO
+    // TODO
 };
 
-using OutboundEvent = std::variant<
-    OutputEvent,
-    ControlStructureEvent,
-    ListOperationEvent,
-    TimingEvent,
-	HumanInputEvent
->;
+using OutboundEvent = std::variant<OutputEvent, ControlStructureEvent, ListOperationEvent,
+                                   TimingEvent, HumanInputEvent>;
 
 // Minimal player view for interpreter
 struct Player {
     int64_t id;
     std::string name;
-    parser::Map perPlayer; // includes perPlayer fields
+    parser::Map perPlayer;  // includes perPlayer fields
 };
 
 // Shared GameState snapshot that all rule structs can see.

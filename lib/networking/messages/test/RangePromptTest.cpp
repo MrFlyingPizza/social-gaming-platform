@@ -1,13 +1,15 @@
 #include <gtest/gtest.h>
-#include "RangePrompt.h"
-#include "GenericMessage.h"
+
 #include <nlohmann/json.hpp>
+
+#include "GenericMessage.h"
+#include "RangePrompt.h"
 
 using namespace networking;
 using json = nlohmann::json;
 
 class RangePromptTest : public ::testing::Test {
-protected:
+  protected:
     void SetUp() override {}
     void TearDown() override {}
 };
@@ -15,7 +17,7 @@ protected:
 // Test constructor with timeout
 TEST_F(RangePromptTest, ConstructWithValidDataAndTimeout) {
     RangePrompt msg("Select a number:", 1, 10, 30);
-    
+
     EXPECT_EQ(msg.getType(), MessageType::RANGE_PROMPT);
     EXPECT_EQ(msg.getPrompt(), "Select a number:");
     EXPECT_EQ(msg.getMin(), 1);
@@ -26,7 +28,7 @@ TEST_F(RangePromptTest, ConstructWithValidDataAndTimeout) {
 // Test constructor without timeout
 TEST_F(RangePromptTest, ConstructWithValidDataNoTimeout) {
     RangePrompt msg("Pick a value:", 0, 100);
-    
+
     EXPECT_EQ(msg.getType(), MessageType::RANGE_PROMPT);
     EXPECT_EQ(msg.getPrompt(), "Pick a value:");
     EXPECT_EQ(msg.getMin(), 0);
@@ -38,7 +40,7 @@ TEST_F(RangePromptTest, ConstructWithValidDataNoTimeout) {
 TEST_F(RangePromptTest, ToJsonProducesValidJsonWithTimeout) {
     RangePrompt msg("Choose:", 5, 15, 20);
     std::string jsonStr = msg.toJson();
-    
+
     json j = json::parse(jsonStr);
     EXPECT_EQ(j["type"].get<std::string>(), "RANGE_PROMPT");
     EXPECT_EQ(j["prompt"].get<std::string>(), "Choose:");
@@ -51,7 +53,7 @@ TEST_F(RangePromptTest, ToJsonProducesValidJsonWithTimeout) {
 TEST_F(RangePromptTest, ToJsonProducesValidJsonWithoutTimeout) {
     RangePrompt msg("Enter value:", 1, 50);
     std::string jsonStr = msg.toJson();
-    
+
     json j = json::parse(jsonStr);
     EXPECT_EQ(j["type"].get<std::string>(), "RANGE_PROMPT");
     EXPECT_EQ(j["prompt"].get<std::string>(), "Enter value:");
@@ -68,9 +70,9 @@ TEST_F(RangePromptTest, FromJsonWithStringFieldsAndTimeout) {
     j["min"] = 1;
     j["max"] = 100;
     j["timeout"] = 45;
-    
+
     RangePrompt msg = RangePrompt::fromJson(j.dump());
-    
+
     EXPECT_EQ(msg.getType(), MessageType::RANGE_PROMPT);
     EXPECT_EQ(msg.getPrompt(), "Pick a number:");
     EXPECT_EQ(msg.getMin(), 1);
@@ -85,9 +87,9 @@ TEST_F(RangePromptTest, FromJsonWithStringFieldsNoTimeout) {
     j["prompt"] = "Select:";
     j["min"] = 10;
     j["max"] = 20;
-    
+
     RangePrompt msg = RangePrompt::fromJson(j.dump());
-    
+
     EXPECT_EQ(msg.getType(), MessageType::RANGE_PROMPT);
     EXPECT_EQ(msg.getPrompt(), "Select:");
     EXPECT_EQ(msg.getMin(), 10);
@@ -103,9 +105,9 @@ TEST_F(RangePromptTest, FromJsonWithIntegerFields) {
     j["min"] = 0;
     j["max"] = 1000;
     j["timeout"] = 60;
-    
+
     RangePrompt msg = RangePrompt::fromJson(j.dump());
-    
+
     EXPECT_EQ(msg.getType(), MessageType::RANGE_PROMPT);
     EXPECT_EQ(msg.getPrompt(), "Server prompt");
     EXPECT_EQ(msg.getMin(), 0);
@@ -118,7 +120,7 @@ TEST_F(RangePromptTest, RoundTripSerializationWithTimeout) {
     RangePrompt original("Round trip", 5, 25, 15);
     std::string jsonStr = original.toJson();
     RangePrompt reconstructed = RangePrompt::fromJson(jsonStr);
-    
+
     EXPECT_EQ(reconstructed.getType(), original.getType());
     EXPECT_EQ(reconstructed.getPrompt(), original.getPrompt());
     EXPECT_EQ(reconstructed.getMin(), original.getMin());
@@ -131,7 +133,7 @@ TEST_F(RangePromptTest, RoundTripSerializationNoTimeout) {
     RangePrompt original("Another round trip", 100, 200);
     std::string jsonStr = original.toJson();
     RangePrompt reconstructed = RangePrompt::fromJson(jsonStr);
-    
+
     EXPECT_EQ(reconstructed.getType(), original.getType());
     EXPECT_EQ(reconstructed.getPrompt(), original.getPrompt());
     EXPECT_EQ(reconstructed.getMin(), original.getMin());
@@ -145,10 +147,8 @@ TEST_F(RangePromptTest, FromJsonMissingTypeThrows) {
     j["prompt"] = "Test";
     j["min"] = 1;
     j["max"] = 10;
-    
-    EXPECT_THROW({
-        RangePrompt::fromJson(j.dump());
-    }, MessageParseException);
+
+    EXPECT_THROW({ RangePrompt::fromJson(j.dump()); }, MessageParseException);
 }
 
 // Test missing prompt field
@@ -157,10 +157,8 @@ TEST_F(RangePromptTest, FromJsonMissingPromptThrows) {
     j["type"] = "RANGE_PROMPT";
     j["min"] = 1;
     j["max"] = 10;
-    
-    EXPECT_THROW({
-        RangePrompt::fromJson(j.dump());
-    }, MessageParseException);
+
+    EXPECT_THROW({ RangePrompt::fromJson(j.dump()); }, MessageParseException);
 }
 
 // Test missing min field
@@ -169,10 +167,8 @@ TEST_F(RangePromptTest, FromJsonMissingMinThrows) {
     j["type"] = "RANGE_PROMPT";
     j["prompt"] = "Test";
     j["max"] = 10;
-    
-    EXPECT_THROW({
-        RangePrompt::fromJson(j.dump());
-    }, MessageParseException);
+
+    EXPECT_THROW({ RangePrompt::fromJson(j.dump()); }, MessageParseException);
 }
 
 // Test missing max field
@@ -181,10 +177,8 @@ TEST_F(RangePromptTest, FromJsonMissingMaxThrows) {
     j["type"] = "RANGE_PROMPT";
     j["prompt"] = "Test";
     j["min"] = 1;
-    
-    EXPECT_THROW({
-        RangePrompt::fromJson(j.dump());
-    }, MessageParseException);
+
+    EXPECT_THROW({ RangePrompt::fromJson(j.dump()); }, MessageParseException);
 }
 
 // Test prompt field wrong type
@@ -194,10 +188,8 @@ TEST_F(RangePromptTest, FromJsonPromptNotStringThrows) {
     j["prompt"] = 12345;
     j["min"] = 1;
     j["max"] = 10;
-    
-    EXPECT_THROW({
-        RangePrompt::fromJson(j.dump());
-    }, MessageParseException);
+
+    EXPECT_THROW({ RangePrompt::fromJson(j.dump()); }, MessageParseException);
 }
 
 // Test min field wrong type
@@ -207,10 +199,8 @@ TEST_F(RangePromptTest, FromJsonMinNotIntThrows) {
     j["prompt"] = "Test";
     j["min"] = "one";
     j["max"] = 10;
-    
-    EXPECT_THROW({
-        RangePrompt::fromJson(j.dump());
-    }, MessageParseException);
+
+    EXPECT_THROW({ RangePrompt::fromJson(j.dump()); }, MessageParseException);
 }
 
 // Test max field wrong type
@@ -220,10 +210,8 @@ TEST_F(RangePromptTest, FromJsonMaxNotIntThrows) {
     j["prompt"] = "Test";
     j["min"] = 1;
     j["max"] = "ten";
-    
-    EXPECT_THROW({
-        RangePrompt::fromJson(j.dump());
-    }, MessageParseException);
+
+    EXPECT_THROW({ RangePrompt::fromJson(j.dump()); }, MessageParseException);
 }
 
 // Test wrong message type
@@ -233,17 +221,15 @@ TEST_F(RangePromptTest, FromJsonWrongType) {
     j["prompt"] = "Wrong type";
     j["min"] = 1;
     j["max"] = 10;
-    
-    EXPECT_THROW({
-        RangePrompt::fromJson(j.dump());
-    }, MessageParseException);
+
+    EXPECT_THROW({ RangePrompt::fromJson(j.dump()); }, MessageParseException);
 }
 
 // Test empty prompt
 TEST_F(RangePromptTest, EmptyPromptIsValid) {
     RangePrompt msg("", 1, 5);
     EXPECT_EQ(msg.getPrompt(), "");
-    
+
     std::string jsonStr = msg.toJson();
     RangePrompt reconstructed = RangePrompt::fromJson(jsonStr);
     EXPECT_EQ(reconstructed.getPrompt(), "");
@@ -257,10 +243,10 @@ TEST_F(RangePromptTest, ConversionFromGenericMessageWithTimeout) {
     j["min"] = 1;
     j["max"] = 5;
     j["timeout"] = 10;
-    
+
     GenericMessage generic = GenericMessage::fromJson(j.dump());
     EXPECT_EQ(generic.getType(), MessageType::RANGE_PROMPT);
-    
+
     RangePrompt msg = generic.toRangePrompt();
     EXPECT_EQ(msg.getPrompt(), "Via generic");
     EXPECT_EQ(msg.getMin(), 1);
@@ -275,10 +261,10 @@ TEST_F(RangePromptTest, ConversionFromGenericMessageNoTimeout) {
     j["prompt"] = "Via generic no timeout";
     j["min"] = 50;
     j["max"] = 100;
-    
+
     GenericMessage generic = GenericMessage::fromJson(j.dump());
     EXPECT_EQ(generic.getType(), MessageType::RANGE_PROMPT);
-    
+
     RangePrompt msg = generic.toRangePrompt();
     EXPECT_EQ(msg.getPrompt(), "Via generic no timeout");
     EXPECT_EQ(msg.getMin(), 50);
@@ -290,7 +276,7 @@ TEST_F(RangePromptTest, ConversionFromGenericMessageNoTimeout) {
 TEST_F(RangePromptTest, ZeroTimeout) {
     RangePrompt msg("Hurry!", 1, 2, 0);
     EXPECT_EQ(msg.getTimeout(), 0);
-    
+
     std::string jsonStr = msg.toJson();
     RangePrompt reconstructed = RangePrompt::fromJson(jsonStr);
     EXPECT_EQ(reconstructed.getTimeout(), 0);
@@ -300,7 +286,7 @@ TEST_F(RangePromptTest, ZeroTimeout) {
 TEST_F(RangePromptTest, LargeTimeout) {
     RangePrompt msg("Take your time", 1, 1000000, 999999);
     EXPECT_EQ(msg.getTimeout(), 999999);
-    
+
     std::string jsonStr = msg.toJson();
     RangePrompt reconstructed = RangePrompt::fromJson(jsonStr);
     EXPECT_EQ(reconstructed.getTimeout(), 999999);
@@ -311,7 +297,7 @@ TEST_F(RangePromptTest, NegativeRangeValues) {
     RangePrompt msg("Pick negative:", -100, -10);
     EXPECT_EQ(msg.getMin(), -100);
     EXPECT_EQ(msg.getMax(), -10);
-    
+
     std::string jsonStr = msg.toJson();
     RangePrompt reconstructed = RangePrompt::fromJson(jsonStr);
     EXPECT_EQ(reconstructed.getMin(), -100);
@@ -330,7 +316,7 @@ TEST_F(RangePromptTest, MinEqualsMax) {
     RangePrompt msg("Only one choice:", 42, 42);
     EXPECT_EQ(msg.getMin(), 42);
     EXPECT_EQ(msg.getMax(), 42);
-    
+
     std::string jsonStr = msg.toJson();
     RangePrompt reconstructed = RangePrompt::fromJson(jsonStr);
     EXPECT_EQ(reconstructed.getMin(), 42);
@@ -341,20 +327,20 @@ TEST_F(RangePromptTest, MinEqualsMax) {
 TEST_F(RangePromptTest, SpecialCharactersInPrompt) {
     std::string specialPrompt = "Pick: \"1-10\", [or] (pick) 'carefully'";
     RangePrompt msg(specialPrompt, 1, 10, 5);
-    
+
     std::string jsonStr = msg.toJson();
     RangePrompt reconstructed = RangePrompt::fromJson(jsonStr);
-    
+
     EXPECT_EQ(reconstructed.getPrompt(), specialPrompt);
 }
 
 // Test large range
 TEST_F(RangePromptTest, LargeRange) {
     RangePrompt msg("Pick from large range:", -1000000, 1000000);
-    
+
     std::string jsonStr = msg.toJson();
     RangePrompt reconstructed = RangePrompt::fromJson(jsonStr);
-    
+
     EXPECT_EQ(reconstructed.getMin(), -1000000);
     EXPECT_EQ(reconstructed.getMax(), 1000000);
 }
@@ -364,10 +350,8 @@ TEST_F(RangePromptTest, GenericMessageWrongTypeConversion) {
     json j;
     j["type"] = "TEXT_MESSAGE";
     j["message"] = "This is a broadcast";
-    
+
     GenericMessage generic = GenericMessage::fromJson(j.dump());
-    
-    EXPECT_THROW({
-        generic.toRangePrompt();
-    }, MessageTypeException);
+
+    EXPECT_THROW({ generic.toRangePrompt(); }, MessageTypeException);
 }

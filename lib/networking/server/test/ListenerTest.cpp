@@ -24,9 +24,7 @@ TEST_F(ListenerTest, ConstructorWithValidEndpoint) {
     net::io_context ioc;
     ip::tcp::endpoint endpoint{ip::make_address("127.0.0.1"), testPort_};
 
-    EXPECT_NO_THROW({
-        auto listener = std::make_shared<Listener>(ioc, endpoint, htmlContent_);
-    });
+    EXPECT_NO_THROW({ auto listener = std::make_shared<Listener>(ioc, endpoint, htmlContent_); });
 }
 
 // Test Listener construction with IPv4 loopback
@@ -34,9 +32,7 @@ TEST_F(ListenerTest, ConstructorWithLoopback) {
     net::io_context ioc;
     ip::tcp::endpoint endpoint{ip::make_address("127.0.0.1"), testPort_};
 
-    EXPECT_NO_THROW({
-        auto listener = std::make_shared<Listener>(ioc, endpoint, htmlContent_);
-    });
+    EXPECT_NO_THROW({ auto listener = std::make_shared<Listener>(ioc, endpoint, htmlContent_); });
 }
 
 // Test Listener construction with all interfaces
@@ -44,9 +40,7 @@ TEST_F(ListenerTest, ConstructorWithAllInterfaces) {
     net::io_context ioc;
     ip::tcp::endpoint endpoint{ip::make_address("0.0.0.0"), testPort_};
 
-    EXPECT_NO_THROW({
-        auto listener = std::make_shared<Listener>(ioc, endpoint, htmlContent_);
-    });
+    EXPECT_NO_THROW({ auto listener = std::make_shared<Listener>(ioc, endpoint, htmlContent_); });
 }
 
 // Test Listener starts successfully
@@ -66,9 +60,7 @@ TEST_F(ListenerTest, ConstructorWithPort0) {
     ip::tcp::endpoint endpoint{ip::make_address("127.0.0.1"), 0};
 
     // Port 0 means "assign any available port" - should work
-    EXPECT_NO_THROW({
-        auto listener = std::make_shared<Listener>(ioc, endpoint, htmlContent_);
-    });
+    EXPECT_NO_THROW({ auto listener = std::make_shared<Listener>(ioc, endpoint, htmlContent_); });
 }
 
 // Test Listener with IPv6 endpoint (if system supports it)
@@ -76,9 +68,8 @@ TEST_F(ListenerTest, ConstructorWithIPv6) {
     net::io_context ioc;
     try {
         ip::tcp::endpoint endpoint{ip::make_address("::1"), testPort_};
-        EXPECT_NO_THROW({
-            auto listener = std::make_shared<Listener>(ioc, endpoint, htmlContent_);
-        });
+        EXPECT_NO_THROW(
+            { auto listener = std::make_shared<Listener>(ioc, endpoint, htmlContent_); });
     } catch (const std::exception&) {
         // Skip test if IPv6 is not available
         GTEST_SKIP() << "IPv6 not available on this system";

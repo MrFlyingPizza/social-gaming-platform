@@ -13,7 +13,7 @@ namespace parser {
 class ParseTest : public BaseParseTest {
   protected:
     void SetUp() override {
-        // `spec` loaded from BaseParseTest 
+        // `spec` loaded from BaseParseTest
         loadAndParseGameFile("/workspaces/373-25-okroshka/games/rock-paper-scissors.game");
     }
 
@@ -48,7 +48,10 @@ TEST_F(ParseTest, WeaponsParsed) {
     const List& weapons = requireList(getRequiredValue(spec.constants, "weapons"));
     ASSERT_EQ(weapons.size(), 3u) << "Expected 3 weapons defined";
 
-    struct ExpectedWeapon { std::string name; std::string beats; };
+    struct ExpectedWeapon {
+        std::string name;
+        std::string beats;
+    };
     std::vector<ExpectedWeapon> expected = {
         {"Rock", "Scissors"},
         {"Paper", "Rock"},
@@ -77,7 +80,7 @@ TEST_F(ParseTest, ConstantsStructureValidation) {
     auto weapons = spec.constants.at("weapons").asList();
 
     // Ensure every weapon has required fields and types
-    for (auto &w : weapons) {
+    for (auto& w : weapons) {
         auto weapon = w.asMap();
         ASSERT_TRUE(weapon.contains("name"));
         ASSERT_TRUE(weapon.contains("beats"));
@@ -96,7 +99,7 @@ TEST_F(ParseTest, ConstantsStructureValidation) {
 // Ensure weapon relationships are consistent (no weapon beats itself)
 TEST_F(ParseTest, WeaponsNoSelfBeat) {
     auto weapons = spec.constants.at("weapons").asList();
-    for (auto &w : weapons) {
+    for (auto& w : weapons) {
         auto weapon = w.asMap();
         auto name = weapon.at("name").asString();
         auto beats = weapon.at("beats").asString();
@@ -109,14 +112,13 @@ TEST_F(ParseTest, WeaponsBeatReferenceValid) {
     auto weapons = spec.constants.at("weapons").asList();
 
     std::set<std::string> weaponNames;
-    for (auto &w : weapons) {
+    for (auto& w : weapons) {
         weaponNames.insert(w.asMap().at("name").asString());
     }
 
-    for (auto &w : weapons) {
+    for (auto& w : weapons) {
         auto beats = w.asMap().at("beats").asString();
-        EXPECT_TRUE(weaponNames.count(beats)) 
-            << "Weapon beats invalid target: " << beats;
+        EXPECT_TRUE(weaponNames.count(beats)) << "Weapon beats invalid target: " << beats;
     }
 }
 
@@ -150,8 +152,7 @@ TEST_F(ParseTest, PerAudienceParsed) {
 
 // Ensure per-audience is indeed empty and no unrecognized keys exist
 TEST_F(ParseTest, PerAudienceEmpty) {
-    EXPECT_TRUE(spec.perAudience.empty())
-        << "Per-audience section should start empty.";
+    EXPECT_TRUE(spec.perAudience.empty()) << "Per-audience section should start empty.";
 }
 
 // === CROSS-SECTION CONSISTENCY ===
@@ -205,12 +206,12 @@ TEST_F(ParseTest, SpecConsistency) {
     auto wins = spec.perPlayer.at("wins");
 
     auto winnersValue = spec.variables.at("winners");
-   
-    EXPECT_TRUE(winnersValue.isList()); 
-                   
-    auto winnersList = winnersValue.asList();    
-        
-    EXPECT_TRUE(winnersList.empty());                  
+
+    EXPECT_TRUE(winnersValue.isList());
+
+    auto winnersList = winnersValue.asList();
+
+    EXPECT_TRUE(winnersList.empty());
     EXPECT_TRUE(wins.isInt());
     EXPECT_TRUE(!weapons.empty());
 }
@@ -235,4 +236,4 @@ TEST_F(ParseTest, SpecNoUnexpectedKeys) {
     EXPECT_TRUE(spec.perAudience.empty()) << "Per-audience should have no keys.";
 }
 
-}  // namespace sg
+}  // namespace parser

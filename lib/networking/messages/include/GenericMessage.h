@@ -4,18 +4,18 @@
 #include <string>
 #include <string_view>
 
-#include "Message.h"
-#include "TextMessage.h"
-#include "ScoreMessage.h"
-#include "ChoicePrompt.h"
 #include "ChoiceInput.h"
-#include "TextPrompt.h"
-#include "TextInput.h"
-#include "RangePrompt.h"
-#include "RangeInput.h"
+#include "ChoicePrompt.h"
 #include "CreateGame.h"
 #include "JoinGame.h"
 #include "JoinedGame.h"
+#include "Message.h"
+#include "RangeInput.h"
+#include "RangePrompt.h"
+#include "ScoreMessage.h"
+#include "TextInput.h"
+#include "TextMessage.h"
+#include "TextPrompt.h"
 
 namespace networking {
 
@@ -82,8 +82,9 @@ class GenericMessage : public Message {
     /**
      * Get the original JSON string (same as toJson(), kept for backward compatibility)
      */
-    const std::string& getRawJson() const { return rawJson_; }
-    
+    const std::string& getRawJson() const {
+        return rawJson_;
+    }
 
     // Methods to convert GenericMessage to specific types
     // Each will throw MessageTypeException if the type doesn't match

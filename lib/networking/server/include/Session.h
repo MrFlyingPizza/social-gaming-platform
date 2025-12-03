@@ -3,8 +3,8 @@
 #include <boost/beast/core.hpp>
 #include <boost/beast/websocket.hpp>
 #include <memory>
-#include <optional>
 #include <nlohmann/json.hpp>
+#include <optional>
 
 #include "GenericMessage.h"
 #include "Message.h"
@@ -59,12 +59,16 @@ class Session : public std::enable_shared_from_this<Session> {
     /**
      * Get the session ID
      */
-    size_t getId() const { return id_; }
+    size_t getId() const {
+        return id_;
+    }
 
     /**
      * Get the game ID if session has joined a game
      */
-    std::optional<size_t> getGameId() const { return gameId_; }
+    std::optional<size_t> getGameId() const {
+        return gameId_;
+    }
 
   private:
     // Message handling methods

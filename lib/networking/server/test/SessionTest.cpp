@@ -171,7 +171,7 @@ TEST_F(SessionTest, ConcurrentSessionCreation) {
 TEST_F(SessionTest, SessionErrorDifferentErrorCodes) {
     std::vector<boost::system::error_code> errorCodes = {
         boost::asio::error::connection_refused, boost::asio::error::connection_reset,
-        boost::asio::error::eof,                 boost::asio::error::operation_aborted};
+        boost::asio::error::eof, boost::asio::error::operation_aborted};
 
     for (const auto& ec : errorCodes) {
         SessionError error(ec, "test");

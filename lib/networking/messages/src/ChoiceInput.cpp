@@ -1,13 +1,14 @@
 #include "ChoiceInput.h"
-#include "MessageParser.h"
+
 #include <nlohmann/json.hpp>
+
+#include "MessageParser.h"
 
 using json = nlohmann::json;
 
 namespace networking {
 
-ChoiceInput::ChoiceInput(std::string choice)
-    : choice_(std::move(choice)) {}
+ChoiceInput::ChoiceInput(std::string choice) : choice_(std::move(choice)) {}
 
 ChoiceInput ChoiceInput::fromJson(std::string_view jsonStr) {
     // validate and parse if JSON is valid

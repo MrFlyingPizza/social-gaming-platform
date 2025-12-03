@@ -63,14 +63,13 @@ TEST_F(ServerTest, ConstructorWithAllInterfaces) {
 
 // Test Server constructor with invalid address
 TEST_F(ServerTest, ConstructorWithInvalidAddress) {
-    EXPECT_THROW({ Server server("999.999.999.999", testPort_, testHtmlPath_); },
-                 std::exception);
+    EXPECT_THROW({ Server server("999.999.999.999", testPort_, testHtmlPath_); }, std::exception);
 }
 
 // Test Server constructor with missing HTML file
 TEST_F(ServerTest, ConstructorWithMissingHtmlFile) {
-    EXPECT_THROW({ Server server("127.0.0.1", testPort_, "nonexistent.html"); },
-                 std::runtime_error);
+    EXPECT_THROW(
+        { Server server("127.0.0.1", testPort_, "nonexistent.html"); }, std::runtime_error);
 }
 
 // Test Server constructor with empty HTML file path
