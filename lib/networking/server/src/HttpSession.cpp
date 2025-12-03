@@ -37,7 +37,7 @@ void HttpSession::handleRequest() {
     if (websocket::is_upgrade(req_)) {
         std::cout << "WebSocket upgrade requested\n";
         // Create a WebSocket session and transfer the socket
-        std::make_shared<Session>(std::move(socket_))->run(std::move(req_));
+        std::make_shared<session::Session>(std::move(socket_))->run(std::move(req_));
         return;
     }
 

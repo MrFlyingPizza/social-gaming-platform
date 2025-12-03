@@ -21,6 +21,7 @@ target_link_libraries(networking
     Boost::boost
     session
     lobby
+    messages
     sg_logic
 )
 

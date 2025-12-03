@@ -10,6 +10,7 @@
 #include "Session.h"
 
 using namespace networking;
+using namespace networking::session;
 namespace net = boost::asio;
 namespace ip = net::ip;
 namespace beast = boost::beast;

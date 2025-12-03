@@ -10,7 +10,9 @@ add_executable(sessionIdTest
 
 target_link_libraries(sessionIdTest
   PRIVATE
+    sg_logic
     session
+    messages
     gtest_main
 )
 
