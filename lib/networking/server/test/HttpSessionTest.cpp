@@ -217,7 +217,7 @@ TEST_F(HttpSessionTest, HtmlContentNotModified) {
 TEST_F(HttpSessionTest, HtmlWithEmbeddedScripts) {
     net::io_context ioc;
     ip::tcp::socket socket(ioc);
-    std::string htmlWithScript = R"(
+    std::string htmlWithScript = R"HTML(
         <!DOCTYPE html>
         <html>
         <head>
@@ -232,11 +232,10 @@ TEST_F(HttpSessionTest, HtmlWithEmbeddedScripts) {
             <h1>WebSocket Test</h1>
         </body>
         </html>
-    )";
+    )HTML";
 
-    EXPECT_NO_THROW({
-        auto session = std::make_shared<HttpSession>(std::move(socket), htmlWithScript);
-    });
+    EXPECT_NO_THROW(
+        { auto session = std::make_shared<HttpSession>(std::move(socket), htmlWithScript); });
 }
 
 // Test HttpSession rapid creation and destruction
