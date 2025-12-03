@@ -464,3 +464,17 @@ TEST_F(MessageParserTest, TemplateParseRequiredStringRejectsBool) {
 
     EXPECT_THROW({ MessageParser::parseRequired<std::string>(j, "value"); }, MessageParseException);
 }
+
+TEST_F(MessageParserTest, ParseValidJsonWithStringType) {
+    json j;
+    j["type"] = "TEXT_MESSAGE";
+    j["message"] = "Hello, world!";
+
+    std::string jsonStr = j.dump();
+
+    auto result = MessageParser::parseJson(jsonStr);
+    auto msg = std::get<TextMessage>(result);
+
+    EXPECT_EQ(msg.getType(), MessageType::TEXT_MESSAGE);
+    EXPECT_EQ(msg.toJson(), jsonStr);
+}

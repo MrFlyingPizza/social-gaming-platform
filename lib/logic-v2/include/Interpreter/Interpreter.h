@@ -43,9 +43,9 @@ class Interpreter {
 
   private:
     const parser::GameSpec& spec_;
+    Environment env_;  // live interpreter environment
     std::ostream& out_;
 
-    Environment env_;               // live interpreter environment
     std::deque<ExecNode> program_;  // flattened list of rule executions
 
     // Queue populated at the end of run() by moving Context.outbound into this

@@ -1,3 +1,6 @@
+set(CPM_PACKAGE_LOCK_PATH "${CMAKE_BINARY_DIR}/cpm-lock.cmake")
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/CPM.cmake)
+
 cmake_minimum_required(VERSION 3.31)
 project(SocialGamingPlatform LANGUAGES C CXX)
 

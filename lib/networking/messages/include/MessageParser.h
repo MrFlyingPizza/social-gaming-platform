@@ -3,6 +3,11 @@
 #include <nlohmann/json.hpp>
 #include <string>
 #include <string_view>
+#include <variant>
+
+#include "GenericMessage.h"
+#include "JsonTypeChecker.h"
+#include "Message.h"
 
 #include "GenericMessage.h"
 #include "JsonTypeChecker.h"
@@ -128,6 +133,52 @@ class MessageParser {
         JsonTypeChecker<T>::checkType(j, fieldName);
 
         return j[fieldName].get<T>();
+    }
+
+    using Result =
+        std::variant<TextMessage, ScoreMessage, ChoicePrompt, TextPrompt, RangePrompt, ChoiceInput,
+                     TextInput, RangeInput, CreateGame, JoinGame, JoinedGame>;
+
+    static Result parseJson(std::string_view json) {
+        auto message = GenericMessage::fromJson(json);
+        switch (message.getType()) {
+            case MessageType::TEXT_MESSAGE:
+                return message.toTextMessage();
+
+            case MessageType::SCORE:
+                return message.toScoreMessage();
+
+            case MessageType::CHOICE_PROMPT:
+                return message.toChoicePrompt();
+
+            case MessageType::TEXT_PROMPT:
+                return message.toTextPrompt();
+
+            case MessageType::RANGE_PROMPT:
+                return message.toRangePrompt();
+
+            case MessageType::CHOICE_INPUT:
+                return message.toChoiceInput();
+
+            case MessageType::TEXT_INPUT:
+                return message.toTextInput();
+
+            case MessageType::RANGE_INPUT:
+                return message.toRangeInput();
+
+            case MessageType::CREATE_GAME:
+                return message.toCreateGame();
+
+            case MessageType::JOIN_GAME:
+                return message.toJoinGame();
+
+            case MessageType::JOINED_GAME:
+                return message.toJoinedGame();
+
+            case MessageType::UNKNOWN:
+            default:
+                throw std::runtime_error("Unknown message type in parseJson");
+        }
     }
 };
 
