@@ -1,39 +1,38 @@
 #include "Parser/ExpressionParser.h"
 
 namespace parser {
-    std::string actionKeywordToString(int keyword){
+    std::string actionKeywordToString(ActionKeyword keyword){
         switch(keyword){
-            case 0: return "upfrom";
-            case 1: return "size";
-            case 2: return "contain";
-            case 3: return "collect";
-            case 4: return "elements";
+            case ActionKeyword::upfrom: return sg::attribute_keys::UpFrom;
+            case ActionKeyword::size: return sg::attribute_keys::Size;
+            case ActionKeyword::contains: return sg::attribute_keys::Contains;
+            case ActionKeyword::collect: return sg::attribute_keys::Collect;
         }
         return "Unknown!";
     };
 
-    std::string identKeywordToString(int keyword){
+    std::string identKeywordToString(IdentifierKeyword keyword){
         switch(keyword){
-            case 0: return "players";
-            case 1: return "audience";
-            case 2: return "elements";
-            case 3: return "configuration";
+            case IdentifierKeyword::players: return sg::attribute_keys::Players;
+            case IdentifierKeyword::audience: return sg::attribute_keys::Audience;
+            case IdentifierKeyword::elements: return sg::attribute_keys::Elements;
+            case IdentifierKeyword::configuration: return sg::attribute_keys::Configuration;
         }
         return "Unknown!";
     };
 
-    std::string operatorToString(int op) {
+    std::string operatorToString(Operator op) {
         switch (op) {
-            case 0: return "+";
-            case 1: return "-";
-            case 2: return "*";
-            case 3: return "/";
-            case 4: return "!";
-            case 5: return ".";
-            case 6: return "||";
-            case 7: return "=";
-            case 8: return "&&";
-            case 9: return "<-";
+            case Operator::Add: return "+";
+            case Operator::Sub: return "-";
+            case Operator::Mul: return "*";
+            case Operator::Div: return "/";
+            case Operator::Negate: return "!";
+            case Operator::Dot: return ".";
+            case Operator::OR: return "||";
+            case Operator::Equal: return "=";
+            case Operator::AND: return "&&";
+            case Operator::Assign: return "<-";
             default: 
                 throw std::runtime_error("Unknown Operator enum value");
         }
@@ -41,10 +40,10 @@ namespace parser {
 
     std::optional<ActionKeyword> stringToActionKeyword(const std::string& s) {
         static const std::unordered_map<std::string, ActionKeyword> table {
-            {"upfrom", ActionKeyword::upfrom},
-            {"size", ActionKeyword::size},
-            {"contains", ActionKeyword::contains},
-            {"collect", ActionKeyword::collect}
+            {sg::attribute_keys::UpFrom, ActionKeyword::upfrom},
+            {sg::attribute_keys::Size, ActionKeyword::size},
+            {sg::attribute_keys::Contains, ActionKeyword::contains},
+            {sg::attribute_keys::Collect, ActionKeyword::collect}
         };
 
         auto it = table.find(s);
@@ -54,10 +53,10 @@ namespace parser {
 
     std::optional<IdentifierKeyword> stringToIdentKeyword(const std::string& s) {
         static const std::unordered_map<std::string, IdentifierKeyword> table {
-            {"players", IdentifierKeyword::players},
-            {"audience", IdentifierKeyword::audience},
-            {"elements", IdentifierKeyword::elements},
-            {"configuration", IdentifierKeyword::configuration}
+            {sg::attribute_keys::Players, IdentifierKeyword::players},
+            {sg::attribute_keys::Audience, IdentifierKeyword::audience},
+            {sg::attribute_keys::Elements, IdentifierKeyword::elements},
+            {sg::attribute_keys::Configuration, IdentifierKeyword::configuration}
         };
 
         auto it = table.find(s);
