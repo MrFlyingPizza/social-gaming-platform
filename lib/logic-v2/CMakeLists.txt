@@ -51,6 +51,7 @@ target_sources(sg_logic
 target_include_directories(sg_logic PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
+  ${CMAKE_BINARY_DIR}/_deps/cpp-tree-sitter-src/include
 )
 
 # Link to parser/logic target that provides Spec.h, Value.h, Parse.h, etc.
@@ -97,7 +98,6 @@ if(BUILD_TESTING)
 
   # 2) General parser tests
   add_executable(parse_test
-
     test/src/ParseTest.cpp                     
   )
   target_link_libraries(parse_test PRIVATE test_common)
@@ -117,5 +117,19 @@ if(BUILD_TESTING)
   )
   target_link_libraries(parse_rules_test PRIVATE test_common)
   add_test(NAME ParseRulesTest COMMAND parse_rules_test)
+
+  add_executable(scope_test
+    test/src/ScopeTest.cpp
+  )
+
+  target_link_libraries(scope_test PRIVATE test_common)
+  add_test(NAME ScopeTest COMMAND scope_test)
+
+  add_executable(mock_scope_test
+    test/src/MockScopeTest.cpp
+  )
+
+  target_link_libraries(mock_scope_test PRIVATE test_common)
+  add_test(NAME MockScopeTest COMMAND mock_scope_test)
 
 endif()

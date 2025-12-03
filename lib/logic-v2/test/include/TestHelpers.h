@@ -5,10 +5,10 @@
 #include <sstream>
 #include <stdexcept>
 
-#include "Parse.h"
-#include "Spec.h"
+#include "Parser/Parse.h"
+#include "Parser/Spec.h"
 
-namespace sg {
+namespace parser {
 
 
     /**
@@ -38,7 +38,7 @@ namespace sg {
          */
         void loadAndParseGameFile(const std::string& gameFilePath) {
             std::string gameSourceText = readFileContents(gameFilePath);
-            Parser parser(gameSourceText, spec);
+            Parse parser(gameSourceText, spec);
             parser.parse();
         }
     };

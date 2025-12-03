@@ -4,11 +4,11 @@
 #include <sstream>
 #include <string>
 
-#include "Parse.h"  // for sg::parseSpec
-#include "Spec.h"   // for sg::GameSpec
+#include "Parser/Parse.h"  // for sg::parseSpec
+#include "Parser/Spec.h"   // for sg::GameSpec
 #include "TestHelpers.h"
 
-namespace sg {
+namespace parser {
 
 class ParseTest : public BaseParseTest {
   protected:

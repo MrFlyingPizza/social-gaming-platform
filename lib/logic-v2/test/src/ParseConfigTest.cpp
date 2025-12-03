@@ -8,11 +8,11 @@
 #include <string>
 #include <vector>
 
-#include "Parse.h"  // for sg::Parser / sg::parseSpec
-#include "Spec.h"   // for sg::GameSpec, sg::Value, sg::Map, sg::List
+#include "Parser/Parse.h"  // for sg::Parser / sg::parseSpec
+#include "Parser/Spec.h"   // for sg::GameSpec, sg::Value, sg::Map, sg::List
 #include "TestHelpers.h"
 
-namespace sg {
+namespace parser {
 
 class ParseConfigTest : public BaseParseTest {
   protected:
