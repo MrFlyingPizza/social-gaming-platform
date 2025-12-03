@@ -23,6 +23,15 @@ protected:
     }
 };
 
+
+// ========================================================================
+// Scopes Adding/Getting/Updating Variables
+//
+// Note: For Running Rules, see MockScopeTest.cpp
+// ========================================================================
+
+
+// ============ TEST 1 ============
 // Test creating a Scope and adding variables
 TEST_F(ScopeTest, AddAndGetVariable) {
     Scope scope(*game, game->interpreter());
@@ -35,6 +44,7 @@ TEST_F(ScopeTest, AddAndGetVariable) {
     EXPECT_EQ(retrieved.asDouble(), 42);
 }
 
+// ============ TEST 2 ============
 // Test updating variables
 TEST_F(ScopeTest, UpdateVariable) {
     Scope scope(*game, game->interpreter());
@@ -51,6 +61,7 @@ TEST_F(ScopeTest, UpdateVariable) {
     EXPECT_EQ(retrieved.asDouble(), 99);
 }
 
+// ============ TEST 3 ============
 // Test nested scopes
 TEST_F(ScopeTest, NestedScopes) {
     Scope scope(*game, game->interpreter());
