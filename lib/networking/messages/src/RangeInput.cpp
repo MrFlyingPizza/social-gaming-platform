@@ -1,13 +1,14 @@
 #include "RangeInput.h"
-#include "MessageParser.h"
+
 #include <nlohmann/json.hpp>
+
+#include "MessageParser.h"
 
 using json = nlohmann::json;
 
 namespace networking {
 
-RangeInput::RangeInput(int value)
-    : value_(value) {}
+RangeInput::RangeInput(int value) : value_(value) {}
 
 RangeInput RangeInput::fromJson(std::string_view jsonStr) {
     // validate and parse if JSON is valid

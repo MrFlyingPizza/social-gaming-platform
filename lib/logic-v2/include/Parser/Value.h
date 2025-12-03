@@ -15,21 +15,36 @@ using Map = std::unordered_map<std::string, Value>;
 
 struct Value {
     // monostate represents null/empty
-    using Var = std::variant<std::monostate, bool, int64_t, 
-        double, std::string, List, 
-        Map, std::pair<int64_t, int64_t>>;
+    using Var = std::variant<std::monostate, bool, int64_t, double, std::string, List, Map,
+                             std::pair<int64_t, int64_t>>;
     Var v;
 
     Value() = default;
 
-    Value(bool b) { v = b; }
-    Value(int64_t i) { v = i; }
-    Value(double d) { v = d; }
-    Value(std::string s) { v = std::move(s); }
-    Value(const char* s) { v = std::string(s); }   // optional convenience
-    Value(List lst) { v = std::move(lst); }
-    Value(Map mp) { v = std::move(mp); }
-    Value(std::pair<int64_t,int64_t> p) { v = std::move(p); }
+    Value(bool b) {
+        v = b;
+    }
+    Value(int64_t i) {
+        v = i;
+    }
+    Value(double d) {
+        v = d;
+    }
+    Value(std::string s) {
+        v = std::move(s);
+    }
+    Value(const char* s) {
+        v = std::string(s);
+    }  // optional convenience
+    Value(List lst) {
+        v = std::move(lst);
+    }
+    Value(Map mp) {
+        v = std::move(mp);
+    }
+    Value(std::pair<int64_t, int64_t> p) {
+        v = std::move(p);
+    }
 
     std::string getType() const {
         if (isNull()) {

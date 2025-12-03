@@ -7,6 +7,7 @@
 #include <iostream>
 #include <optional>
 #include <sstream>
+
 #include "Utils/AttributeKeys.h"
 namespace parser {
 
@@ -30,11 +31,13 @@ std::string unquote(const std::string& s) {
 
 std::string Parse::slice(const ts::Node& n) const {
     auto range = n.getByteRange();
-    if (range.end < range.start) return {};
+    if (range.end < range.start)
+        return {};
 
     size_t start = range.start;
-    size_t end   = range.end;
-    if (start >= source.size()) return {};
+    size_t end = range.end;
+    if (start >= source.size())
+        return {};
     size_t len = end > source.size() ? source.size() - start : end - start;
 
     return source.substr(start, len);
@@ -55,7 +58,7 @@ Value Parse::parseExpression(const ts::Node& n) const {
 
     std::string_view type = node.getType();
     if (type.empty()) {
-        return Value{}; // monostate/null
+        return Value{};  // monostate/null
     }
 
     if (type == "quoted_string") {
@@ -76,7 +79,8 @@ Value Parse::parseExpression(const ts::Node& n) const {
 
     if (type == "integer" || type == "number") {
         std::string num = slice(node);
-        if (num.empty()) return Value{};
+        if (num.empty())
+            return Value{};
         if (num.find_first_of(".eE") != std::string::npos)
             return Value{std::stod(num)};
         return Value{static_cast<int64_t>(std::stoll(num))};
@@ -125,7 +129,8 @@ Map Parse::parseValueMap(const ts::Node& n) const {
     for (uint32_t i = 0; i < n.getNumNamedChildren(); ++i) {
         auto ch = n.getNamedChild(i);
         std::string_view entryType = ch.getType();
-        if (entryType != "map_entry") continue;
+        if (entryType != "map_entry")
+            continue;
 
         std::string key;
         Value value;
@@ -151,12 +156,14 @@ Map Parse::parseValueMap(const ts::Node& n) const {
 
 void Parse::parseChildren(const ts::Node& type) {
     std::string_view t = type.getType();
-    if (t.empty()) return;
+    if (t.empty())
+        return;
 
     for (uint32_t j = 0; j < type.getNumNamedChildren(); ++j) {
         auto nm = type.getNamedChild(j);
         std::string_view nt = nm.getType();
-        if (nt.empty()) continue;
+        if (nt.empty())
+            continue;
 
         if (nt == "value_map") {
             if (t == "constants") {
@@ -171,12 +178,10 @@ void Parse::parseChildren(const ts::Node& type) {
                 std::cerr << "Unexpected value_map parent: " << t << "\n";
                 std::exit(EXIT_FAILURE);
             }
-        }
-        else if (nt == "body") {
+        } else if (nt == "body") {
             parseRules(nm);
-        }
-        else if (nt == "quoted_string" || nt == "number_range" ||
-                 nt == "boolean" || nt == "setup_rule") {
+        } else if (nt == "quoted_string" || nt == "number_range" || nt == "boolean" ||
+                   nt == "setup_rule") {
             parseConfig(nm);
         }
     }
@@ -186,7 +191,8 @@ void Parse::parseRoot(const ts::Node& root) {
     for (uint32_t i = 0; i < root.getNumNamedChildren(); ++i) {
         auto ch = root.getNamedChild(i);
         std::string_view t = ch.getType();
-        if (t == "comments" || t.empty()) continue;
+        if (t == "comments" || t.empty())
+            continue;
         parseChildren(ch);
     }
 }
@@ -196,61 +202,56 @@ void Parse::parseRoot(const ts::Node& root) {
 */
 std::vector<Expression> Parse::parseRuleExpression(const ts::Node& n) const {
     std::vector<Expression> exprList;
-    for (uint32_t i = 0; i < n.getNumChildren(); ++i){
+    for (uint32_t i = 0; i < n.getNumChildren(); ++i) {
         ts::Node ch = n.getChild(i);
         auto childExprs = parseRuleExpression(ch);
         exprList.insert(exprList.end(), childExprs.begin(), childExprs.end());
     }
     std::string text = slice(n);
-    if (n.getType() != sg::attribute_keys::Expression){
-        //check if its an operator otherwise we ignore
-        if (!n.isNamed()){
-            if(auto maybeOp = stringToOperator(text)){
+    if (n.getType() != sg::attribute_keys::Expression) {
+        // check if its an operator otherwise we ignore
+        if (!n.isNamed()) {
+            if (auto maybeOp = stringToOperator(text)) {
                 Expression e(*maybeOp);
                 exprList.push_back(e);
             }
-        }//parse remaining kinds
-        else{
-            if(auto maybeAct = stringToActionKeyword(text)){
+        }  // parse remaining kinds
+        else {
+            if (auto maybeAct = stringToActionKeyword(text)) {
                 Expression e(*maybeAct);
                 exprList.push_back(e);
-            }
-            else if (auto maybeIdent = stringToIdentKeyword(text)){
+            } else if (auto maybeIdent = stringToIdentKeyword(text)) {
                 Expression e(*maybeIdent);
                 exprList.push_back(e);
-            }
-            else if (n.getType() == sg::attribute_keys::Boolean){
+            } else if (n.getType() == sg::attribute_keys::Boolean) {
                 Expression e(stob(text));
                 exprList.push_back(e);
-            }
-            else if (n.getType() == sg::attribute_keys::Number){
+            } else if (n.getType() == sg::attribute_keys::Number) {
                 Expression e(stoi(text));
                 exprList.push_back(e);
-            }//should be variable name
-            else if (n.getType() == sg::attribute_keys::Identifier){
+            }  // should be variable name
+            else if (n.getType() == sg::attribute_keys::Identifier) {
                 VariableName var;
                 var.name = text;
                 Expression e(var);
                 exprList.push_back(e);
-            }
-            else if (n.getType() == sg::attribute_keys::StringText){
-                if (n.getParent().getParent().getParent().getParent().getParent().getType() == sg::attribute_keys::Scores){
+            } else if (n.getType() == sg::attribute_keys::StringText) {
+                if (n.getParent().getParent().getParent().getParent().getParent().getType() ==
+                    sg::attribute_keys::Scores) {
                     VariableName var;
                     var.name = text;
                     Expression e(var);
                     exprList.push_back(e);
                 }
-            }
-            else{
-                //otherwise we ignore
+            } else {
+                // otherwise we ignore
             }
         }
     }
     return exprList;
 }
 
-Parse::Parse(const std::string& source, GameSpec& spec) noexcept
-    : source(source), spec(spec) {}
+Parse::Parse(const std::string& source, GameSpec& spec) noexcept : source(source), spec(spec) {}
 
 void Parse::parse() {
     ts::Language language = tree_sitter_socialgaming();
@@ -260,4 +261,4 @@ void Parse::parse() {
     parseRoot(root);
 }
 
-} // namespace parser
+}  // namespace parser

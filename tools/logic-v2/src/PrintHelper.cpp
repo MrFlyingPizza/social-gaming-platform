@@ -122,7 +122,7 @@ void printRule(const parser::Rule& r, int indent) {
         }
     }
 
-    if (!r.flattenedExprList.empty()){
+    if (!r.flattenedExprList.empty()) {
         std::cout << pad << "  Expression:\n";
         for (const auto& e : r.flattenedExprList)
             printExpr(e, indent + 4);
@@ -137,32 +137,30 @@ void printRule(const parser::Rule& r, int indent) {
 
 void printExpr(parser::Expression expr, int indent) {
     std::string pad(indent, ' ');
-    std::visit([pad](auto&& node) {
-        using T = std::decay_t<decltype(node)>;
-        if constexpr (std::is_same_v<T, parser::ActionKeyword>) {
-            std::cout << pad << "  ActionKeyword: " << parser::actionKeywordToString(node) << "\n";
-        } 
-        else if constexpr (std::is_same_v<T, parser::IdentifierKeyword>) {
-            std::cout << pad << "  IdentifierKeyword: " << parser::identKeywordToString(node) << "\n";
-        }
-        else if constexpr (std::is_same_v<T, parser::VariableName>) {
-            std::cout << pad << "  Variable: " << node.name << "\n";
-        }
-        else if constexpr (std::is_same_v<T, bool>) {
-            if (node == 1){
-                std::cout << pad << "  Bool literal: true" << "\n";
+    std::visit(
+        [pad](auto&& node) {
+            using T = std::decay_t<decltype(node)>;
+            if constexpr (std::is_same_v<T, parser::ActionKeyword>) {
+                std::cout << pad << "  ActionKeyword: " << parser::actionKeywordToString(node)
+                          << "\n";
+            } else if constexpr (std::is_same_v<T, parser::IdentifierKeyword>) {
+                std::cout << pad << "  IdentifierKeyword: " << parser::identKeywordToString(node)
+                          << "\n";
+            } else if constexpr (std::is_same_v<T, parser::VariableName>) {
+                std::cout << pad << "  Variable: " << node.name << "\n";
+            } else if constexpr (std::is_same_v<T, bool>) {
+                if (node == 1) {
+                    std::cout << pad << "  Bool literal: true" << "\n";
+                } else {
+                    std::cout << pad << "  Bool literal: false" << "\n";
+                }
+            } else if constexpr (std::is_same_v<T, int>) {
+                std::cout << pad << "  Int literal: " << node << "\n";
+            } else if constexpr (std::is_same_v<T, parser::Operator>) {
+                std::cout << pad << "  Operator: " << parser::operatorToString(node) << "\n";
             }
-            else{
-                std::cout << pad << "  Bool literal: false"  << "\n";
-            }
-        }
-        else if constexpr (std::is_same_v<T, int>) {
-            std::cout << pad << "  Int literal: " << node << "\n";
-        }
-        else if constexpr (std::is_same_v<T, parser::Operator>) {
-            std::cout << pad << "  Operator: " << parser::operatorToString(node) << "\n";
-        }
-    }, expr.node); // visit the node inside each expression
+        },
+        expr.node);  // visit the node inside each expression
 }
 
 void printRules(const std::vector<parser::Rule>& rules) {
@@ -199,8 +197,8 @@ void printConfig(const parser::Config& config) {
 void printAllParse(const parser::GameSpec& spec) {
     printConfig(spec.config);  // config always present
 
-    if (spec.constants.empty()){
-         std::cout << "No constants found.\n";
+    if (spec.constants.empty()) {
+        std::cout << "No constants found.\n";
     } else {
         std::cout << "=== Constants ===\n";
         for (const auto& [key, val] : spec.constants) {

@@ -1,7 +1,9 @@
 #include "GenericMessage.h"
-#include "MessageParser.h"
+
 #include <nlohmann/json.hpp>
 #include <sstream>
+
+#include "MessageParser.h"
 
 using json = nlohmann::json;
 
@@ -89,14 +91,14 @@ GenericMessage GenericMessage::fromJson(std::string_view jsonStr) {
     } else {
         throw MessageParseException("`type` field must be a string or integer");
     }
-    
+
     if (type == MessageType::UNKNOWN) {
         throw MessageParseException("Unknown or invalid message type");
     }
-    
+
     // Store the original JSON string
     std::string rawJson(jsonStr);
-    
+
     return GenericMessage(type, std::move(rawJson));
 }
 

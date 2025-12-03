@@ -1,13 +1,15 @@
 #include <gtest/gtest.h>
+
+#include <nlohmann/json.hpp>
+
 #include "ChoiceInput.h"
 #include "GenericMessage.h"
-#include <nlohmann/json.hpp>
 
 using namespace networking;
 using json = nlohmann::json;
 
 class ChoiceInputTest : public ::testing::Test {
-protected:
+  protected:
     void SetUp() override {}
     void TearDown() override {}
 };
@@ -15,7 +17,7 @@ protected:
 // Test constructor
 TEST_F(ChoiceInputTest, ConstructWithValidData) {
     ChoiceInput msg("Rock");
-    
+
     EXPECT_EQ(msg.getType(), MessageType::CHOICE_INPUT);
     EXPECT_EQ(msg.getChoice(), "Rock");
 }
@@ -24,7 +26,7 @@ TEST_F(ChoiceInputTest, ConstructWithValidData) {
 TEST_F(ChoiceInputTest, ToJsonProducesValidJson) {
     ChoiceInput msg("Paper");
     std::string jsonStr = msg.toJson();
-    
+
     json j = json::parse(jsonStr);
     EXPECT_EQ(j["type"].get<std::string>(), "CHOICE_INPUT");
     EXPECT_EQ(j["choice"].get<std::string>(), "Paper");
@@ -35,9 +37,9 @@ TEST_F(ChoiceInputTest, FromJsonWithStringFields) {
     json j;
     j["type"] = "CHOICE_INPUT";
     j["choice"] = "Scissors";
-    
+
     ChoiceInput msg = ChoiceInput::fromJson(j.dump());
-    
+
     EXPECT_EQ(msg.getType(), MessageType::CHOICE_INPUT);
     EXPECT_EQ(msg.getChoice(), "Scissors");
 }
@@ -47,9 +49,9 @@ TEST_F(ChoiceInputTest, FromJsonWithIntegerFields) {
     json j;
     j["type"] = static_cast<int>(MessageType::CHOICE_INPUT);
     j["choice"] = "Rock";
-    
+
     ChoiceInput msg = ChoiceInput::fromJson(j.dump());
-    
+
     EXPECT_EQ(msg.getType(), MessageType::CHOICE_INPUT);
     EXPECT_EQ(msg.getChoice(), "Rock");
 }
@@ -59,7 +61,7 @@ TEST_F(ChoiceInputTest, RoundTripSerializationDeserialization) {
     ChoiceInput original("Paper");
     std::string jsonStr = original.toJson();
     ChoiceInput reconstructed = ChoiceInput::fromJson(jsonStr);
-    
+
     EXPECT_EQ(reconstructed.getType(), original.getType());
     EXPECT_EQ(reconstructed.getChoice(), original.getChoice());
 }
@@ -68,20 +70,16 @@ TEST_F(ChoiceInputTest, RoundTripSerializationDeserialization) {
 TEST_F(ChoiceInputTest, FromJsonMissingTypeThrows) {
     json j;
     j["choice"] = "Rock";
-    
-    EXPECT_THROW({
-        ChoiceInput::fromJson(j.dump());
-    }, MessageParseException);
+
+    EXPECT_THROW({ ChoiceInput::fromJson(j.dump()); }, MessageParseException);
 }
 
 // Test missing choice field
 TEST_F(ChoiceInputTest, FromJsonMissingChoiceThrows) {
     json j;
     j["type"] = "CHOICE_INPUT";
-    
-    EXPECT_THROW({
-        ChoiceInput::fromJson(j.dump());
-    }, MessageParseException);
+
+    EXPECT_THROW({ ChoiceInput::fromJson(j.dump()); }, MessageParseException);
 }
 
 // Test choice field wrong type (it expects a string for `choice`)
@@ -90,17 +88,15 @@ TEST_F(ChoiceInputTest, FromJsonChoiceNotStringThrows) {
     json j;
     j["type"] = "CHOICE_INPUT";
     j["choice"] = 12345;
-    
-    EXPECT_THROW({
-        ChoiceInput::fromJson(j.dump());
-    }, MessageParseException);
+
+    EXPECT_THROW({ ChoiceInput::fromJson(j.dump()); }, MessageParseException);
 }
 
 // Test empty choice
 TEST_F(ChoiceInputTest, EmptyChoiceIsValid) {
     ChoiceInput msg("");
     EXPECT_EQ(msg.getChoice(), "");
-    
+
     std::string jsonStr = msg.toJson();
     ChoiceInput reconstructed = ChoiceInput::fromJson(jsonStr);
     EXPECT_EQ(reconstructed.getChoice(), "");
@@ -111,10 +107,10 @@ TEST_F(ChoiceInputTest, ConversionFromGenericMessage) {
     json j;
     j["type"] = "CHOICE_INPUT";
     j["choice"] = "Spock";
-    
+
     GenericMessage generic = GenericMessage::fromJson(j.dump());
     EXPECT_EQ(generic.getType(), MessageType::CHOICE_INPUT);
-    
+
     ChoiceInput msg = generic.toChoiceInput();
     EXPECT_EQ(msg.getChoice(), "Spock");
 }

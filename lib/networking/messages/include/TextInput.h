@@ -1,15 +1,16 @@
 #pragma once
 
-#include "Message.h"
 #include <string>
 #include <string_view>
+
+#include "Message.h"
 
 namespace networking {
 
 /**
  * TextInput represents a client sending text input to the server.
  * This is sent from client to server.
- * 
+ *
  * JSON format:
  * {
  *   "type": "TEXT_INPUT",
@@ -17,18 +18,22 @@ namespace networking {
  * }
  */
 class TextInput : public Message {
-public:
+  public:
     TextInput(std::string text);
-    
+
     static TextInput fromJson(std::string_view json);
 
     std::string toJson() const override;
-    
-    MessageType getType() const override { return MessageType::TEXT_INPUT; }
 
-    const std::string& getText() const { return text_; }
+    MessageType getType() const override {
+        return MessageType::TEXT_INPUT;
+    }
 
-private:
+    const std::string& getText() const {
+        return text_;
+    }
+
+  private:
     std::string text_;
 };
 

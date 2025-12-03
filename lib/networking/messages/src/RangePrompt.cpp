@@ -1,7 +1,9 @@
 #include "RangePrompt.h"
+
+#include <nlohmann/json.hpp>
+
 #include "GenericMessage.h"
 #include "MessageParser.h"
-#include <nlohmann/json.hpp>
 
 using json = nlohmann::json;
 
@@ -38,11 +40,11 @@ std::string RangePrompt::toJson() const {
     j["prompt"] = prompt_;
     j["min"] = min_;
     j["max"] = max_;
-    
+
     if (timeout_ != -1) {
         j["timeout"] = timeout_;
     }
-    
+
     return j.dump();
 }
 

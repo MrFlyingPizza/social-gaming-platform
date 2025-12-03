@@ -9,6 +9,10 @@
 #include "JsonTypeChecker.h"
 #include "Message.h"
 
+#include "GenericMessage.h"
+#include "JsonTypeChecker.h"
+#include "Message.h"
+
 namespace networking {
 
 /**

@@ -8,16 +8,16 @@
 #include <string>
 #include <vector>
 
-#include "Parse.h"
-#include "Spec.h"
+#include "Parser/Parse.h"
+#include "Parser/Spec.h"
 #include "TestHelpers.h"
 
-namespace sg {
+namespace parser {
 
 class ParseRulesTest : public BaseParseTest {
   protected:
     void SetUp() override {
-        loadAndParseGameFile("../games/test/rules-coverage.game");
+        loadAndParseGameFile("/workspaces/373-25-okroshka/games/test/rules-coverage.game");
     }
 
     static const Value& getRequiredValue(const Map& valueMap, const std::string& key) {
@@ -31,7 +31,8 @@ class ParseRulesTest : public BaseParseTest {
 
     static const Rule& getRule(const std::vector<Rule>& rules, size_t index) {
         if (index >= rules.size()) {
-            ADD_FAILURE() << "Rule index " << index << " out of bounds (size: " << rules.size() << ")";
+            ADD_FAILURE() << "Rule index " << index << " out of bounds (size: " << rules.size()
+                          << ")";
             throw std::runtime_error("Rule index out of bounds");
         }
         return rules[index];
@@ -77,7 +78,6 @@ TEST_F(ParseRulesTest, DiscardStatementStructureAndContent) {
     EXPECT_EQ(discard.exprs[0].asString(), "winners.size()");
     EXPECT_EQ(discard.exprs[1].asString(), "winners");
 }
-
 
 // ============================================================================
 // Message Statement
@@ -132,7 +132,8 @@ TEST_F(ParseRulesTest, WeaponForLoopStructureAndAttributes) {
 TEST_F(ParseRulesTest, FirstMatchStructureAndCase) {
     const auto& match = getRule(spec.rules[0].body[3].body, 0);
     EXPECT_EQ(match.kind, "match");
-    EXPECT_EQ(getAttr(match, "target").asString(), "!players.elements.weapon.contains(weapon.name)");
+    EXPECT_EQ(getAttr(match, "target").asString(),
+              "!players.elements.weapon.contains(weapon.name)");
     EXPECT_EQ(match.body.size(), 1) << "First match should have one case";
 
     const auto& caseRule = getRule(match.body, 0);
@@ -241,4 +242,4 @@ TEST_F(ParseRulesTest, NegationPreservedInMatchTarget) {
     EXPECT_EQ(target.front(), '!') << "Negation operator should be preserved in match target";
 }
 
-}  // namespace sg
+}  // namespace parser

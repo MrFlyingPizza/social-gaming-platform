@@ -36,9 +36,8 @@ TEST_F(HttpSessionTest, ConstructWithValidSocket) {
     net::io_context ioc;
     ip::tcp::socket socket(ioc);
 
-    EXPECT_NO_THROW({
-        auto session = std::make_shared<HttpSession>(std::move(socket), htmlContent_);
-    });
+    EXPECT_NO_THROW(
+        { auto session = std::make_shared<HttpSession>(std::move(socket), htmlContent_); });
 }
 
 // Test HttpSession construction with moved socket
@@ -58,9 +57,8 @@ TEST_F(HttpSessionTest, EmptyHtmlContent) {
     ip::tcp::socket socket(ioc);
     std::string emptyHtml = "";
 
-    EXPECT_NO_THROW({
-        auto session = std::make_shared<HttpSession>(std::move(socket), emptyHtml);
-    });
+    EXPECT_NO_THROW(
+        { auto session = std::make_shared<HttpSession>(std::move(socket), emptyHtml); });
 }
 
 // Test HttpSession with large HTML content
@@ -75,9 +73,8 @@ TEST_F(HttpSessionTest, LargeHtmlContent) {
     }
     largeHtml += "</body></html>";
 
-    EXPECT_NO_THROW({
-        auto session = std::make_shared<HttpSession>(std::move(socket), largeHtml);
-    });
+    EXPECT_NO_THROW(
+        { auto session = std::make_shared<HttpSession>(std::move(socket), largeHtml); });
 }
 
 // Test HttpSession with HTML containing special characters
@@ -95,20 +92,19 @@ TEST_F(HttpSessionTest, HtmlWithSpecialCharacters) {
         </html>
     )";
 
-    EXPECT_NO_THROW({
-        auto session = std::make_shared<HttpSession>(std::move(socket), specialHtml);
-    });
+    EXPECT_NO_THROW(
+        { auto session = std::make_shared<HttpSession>(std::move(socket), specialHtml); });
 }
 
 // Test HttpSession with HTML containing newlines and tabs
 TEST_F(HttpSessionTest, HtmlWithWhitespace) {
     net::io_context ioc;
     ip::tcp::socket socket(ioc);
-    std::string htmlWithWhitespace = "<!DOCTYPE html>\n\t<html>\n\t\t<body>\n\t\t\t<h1>Test</h1>\n\t\t</body>\n\t</html>";
+    std::string htmlWithWhitespace =
+        "<!DOCTYPE html>\n\t<html>\n\t\t<body>\n\t\t\t<h1>Test</h1>\n\t\t</body>\n\t</html>";
 
-    EXPECT_NO_THROW({
-        auto session = std::make_shared<HttpSession>(std::move(socket), htmlWithWhitespace);
-    });
+    EXPECT_NO_THROW(
+        { auto session = std::make_shared<HttpSession>(std::move(socket), htmlWithWhitespace); });
 }
 
 // Test HttpSession lifecycle
@@ -160,27 +156,24 @@ TEST_F(HttpSessionTest, VariousHtmlSizes) {
     {
         ip::tcp::socket socket(ioc);
         std::string tinyHtml = "<html></html>";
-        EXPECT_NO_THROW({
-            auto session = std::make_shared<HttpSession>(std::move(socket), tinyHtml);
-        });
+        EXPECT_NO_THROW(
+            { auto session = std::make_shared<HttpSession>(std::move(socket), tinyHtml); });
     }
 
     // Medium HTML
     {
         ip::tcp::socket socket(ioc);
         std::string mediumHtml(5000, 'x');
-        EXPECT_NO_THROW({
-            auto session = std::make_shared<HttpSession>(std::move(socket), mediumHtml);
-        });
+        EXPECT_NO_THROW(
+            { auto session = std::make_shared<HttpSession>(std::move(socket), mediumHtml); });
     }
 
     // Large HTML
     {
         ip::tcp::socket socket(ioc);
         std::string largeHtml(100000, 'y');
-        EXPECT_NO_THROW({
-            auto session = std::make_shared<HttpSession>(std::move(socket), largeHtml);
-        });
+        EXPECT_NO_THROW(
+            { auto session = std::make_shared<HttpSession>(std::move(socket), largeHtml); });
     }
 }
 
@@ -205,9 +198,7 @@ TEST_F(HttpSessionTest, Utf8HtmlContent) {
         </html>
     )";
 
-    EXPECT_NO_THROW({
-        auto session = std::make_shared<HttpSession>(std::move(socket), utf8Html);
-    });
+    EXPECT_NO_THROW({ auto session = std::make_shared<HttpSession>(std::move(socket), utf8Html); });
 }
 
 // Test HttpSession construction doesn't modify HTML content reference
@@ -305,9 +296,8 @@ TEST_F(HttpSessionTest, MinimalValidHtml) {
     ip::tcp::socket socket(ioc);
     std::string minimalHtml = "<!DOCTYPE html><html><head></head><body></body></html>";
 
-    EXPECT_NO_THROW({
-        auto session = std::make_shared<HttpSession>(std::move(socket), minimalHtml);
-    });
+    EXPECT_NO_THROW(
+        { auto session = std::make_shared<HttpSession>(std::move(socket), minimalHtml); });
 }
 
 // Test HttpSession with HTML5 doctype
@@ -328,9 +318,8 @@ TEST_F(HttpSessionTest, Html5Doctype) {
 </body>
 </html>)";
 
-    EXPECT_NO_THROW({
-        auto session = std::make_shared<HttpSession>(std::move(socket), html5Content);
-    });
+    EXPECT_NO_THROW(
+        { auto session = std::make_shared<HttpSession>(std::move(socket), html5Content); });
 }
 
 // Note: Testing actual HTTP request handling and WebSocket routing requires

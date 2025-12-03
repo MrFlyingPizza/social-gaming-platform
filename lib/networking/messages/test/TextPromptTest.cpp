@@ -1,13 +1,15 @@
 #include <gtest/gtest.h>
-#include "TextPrompt.h"
-#include "GenericMessage.h"
+
 #include <nlohmann/json.hpp>
+
+#include "GenericMessage.h"
+#include "TextPrompt.h"
 
 using namespace networking;
 using json = nlohmann::json;
 
 class TextPromptTest : public ::testing::Test {
-protected:
+  protected:
     void SetUp() override {}
     void TearDown() override {}
 };
@@ -15,7 +17,7 @@ protected:
 // Test constructor with timeout
 TEST_F(TextPromptTest, ConstructWithValidDataAndTimeout) {
     TextPrompt msg("Enter your name:", 30);
-    
+
     EXPECT_EQ(msg.getType(), MessageType::TEXT_PROMPT);
     EXPECT_EQ(msg.getPrompt(), "Enter your name:");
     EXPECT_EQ(msg.getTimeout(), 30);
@@ -24,7 +26,7 @@ TEST_F(TextPromptTest, ConstructWithValidDataAndTimeout) {
 // Test constructor without timeout
 TEST_F(TextPromptTest, ConstructWithValidDataNoTimeout) {
     TextPrompt msg("Enter your answer:");
-    
+
     EXPECT_EQ(msg.getType(), MessageType::TEXT_PROMPT);
     EXPECT_EQ(msg.getPrompt(), "Enter your answer:");
     EXPECT_EQ(msg.getTimeout(), -1);
@@ -34,7 +36,7 @@ TEST_F(TextPromptTest, ConstructWithValidDataNoTimeout) {
 TEST_F(TextPromptTest, ToJsonProducesValidJsonWithTimeout) {
     TextPrompt msg("Input text:", 15);
     std::string jsonStr = msg.toJson();
-    
+
     json j = json::parse(jsonStr);
     EXPECT_EQ(j["type"].get<std::string>(), "TEXT_PROMPT");
     EXPECT_EQ(j["prompt"].get<std::string>(), "Input text:");
@@ -45,7 +47,7 @@ TEST_F(TextPromptTest, ToJsonProducesValidJsonWithTimeout) {
 TEST_F(TextPromptTest, ToJsonProducesValidJsonWithoutTimeout) {
     TextPrompt msg("Just type something:");
     std::string jsonStr = msg.toJson();
-    
+
     json j = json::parse(jsonStr);
     EXPECT_EQ(j["type"].get<std::string>(), "TEXT_PROMPT");
     EXPECT_EQ(j["prompt"].get<std::string>(), "Just type something:");
@@ -58,9 +60,9 @@ TEST_F(TextPromptTest, FromJsonWithStringFieldsAndTimeout) {
     j["type"] = "TEXT_PROMPT";
     j["prompt"] = "What is your name?";
     j["timeout"] = 20;
-    
+
     TextPrompt msg = TextPrompt::fromJson(j.dump());
-    
+
     EXPECT_EQ(msg.getType(), MessageType::TEXT_PROMPT);
     EXPECT_EQ(msg.getPrompt(), "What is your name?");
     EXPECT_EQ(msg.getTimeout(), 20);
@@ -71,9 +73,9 @@ TEST_F(TextPromptTest, FromJsonWithStringFieldsNoTimeout) {
     json j;
     j["type"] = "TEXT_PROMPT";
     j["prompt"] = "Enter text:";
-    
+
     TextPrompt msg = TextPrompt::fromJson(j.dump());
-    
+
     EXPECT_EQ(msg.getType(), MessageType::TEXT_PROMPT);
     EXPECT_EQ(msg.getPrompt(), "Enter text:");
     EXPECT_EQ(msg.getTimeout(), -1);
@@ -85,9 +87,9 @@ TEST_F(TextPromptTest, FromJsonWithIntegerFields) {
     j["type"] = static_cast<int>(MessageType::TEXT_PROMPT);
     j["prompt"] = "Server prompt";
     j["timeout"] = 45;
-    
+
     TextPrompt msg = TextPrompt::fromJson(j.dump());
-    
+
     EXPECT_EQ(msg.getType(), MessageType::TEXT_PROMPT);
     EXPECT_EQ(msg.getPrompt(), "Server prompt");
     EXPECT_EQ(msg.getTimeout(), 45);
@@ -98,7 +100,7 @@ TEST_F(TextPromptTest, RoundTripSerializationDeserializationWithTimeout) {
     TextPrompt original("Round trip test", 25);
     std::string jsonStr = original.toJson();
     TextPrompt reconstructed = TextPrompt::fromJson(jsonStr);
-    
+
     EXPECT_EQ(reconstructed.getType(), original.getType());
     EXPECT_EQ(reconstructed.getPrompt(), original.getPrompt());
     EXPECT_EQ(reconstructed.getTimeout(), original.getTimeout());
@@ -109,7 +111,7 @@ TEST_F(TextPromptTest, RoundTripSerializationDeserializationNoTimeout) {
     TextPrompt original("Another round trip test");
     std::string jsonStr = original.toJson();
     TextPrompt reconstructed = TextPrompt::fromJson(jsonStr);
-    
+
     EXPECT_EQ(reconstructed.getType(), original.getType());
     EXPECT_EQ(reconstructed.getPrompt(), original.getPrompt());
     EXPECT_EQ(reconstructed.getTimeout(), original.getTimeout());
@@ -119,20 +121,16 @@ TEST_F(TextPromptTest, RoundTripSerializationDeserializationNoTimeout) {
 TEST_F(TextPromptTest, FromJsonMissingTypeThrows) {
     json j;
     j["prompt"] = "Test";
-    
-    EXPECT_THROW({
-        TextPrompt::fromJson(j.dump());
-    }, MessageParseException);
+
+    EXPECT_THROW({ TextPrompt::fromJson(j.dump()); }, MessageParseException);
 }
 
 // Test missing prompt field
 TEST_F(TextPromptTest, FromJsonMissingPromptThrows) {
     json j;
     j["type"] = "TEXT_PROMPT";
-    
-    EXPECT_THROW({
-        TextPrompt::fromJson(j.dump());
-    }, MessageParseException);
+
+    EXPECT_THROW({ TextPrompt::fromJson(j.dump()); }, MessageParseException);
 }
 
 // Test prompt field wrong type
@@ -140,10 +138,8 @@ TEST_F(TextPromptTest, FromJsonPromptNotStringThrows) {
     json j;
     j["type"] = "TEXT_PROMPT";
     j["prompt"] = 12345;
-    
-    EXPECT_THROW({
-        TextPrompt::fromJson(j.dump());
-    }, MessageParseException);
+
+    EXPECT_THROW({ TextPrompt::fromJson(j.dump()); }, MessageParseException);
 }
 
 // Test wrong message type
@@ -151,17 +147,15 @@ TEST_F(TextPromptTest, FromJsonWrongType) {
     json j;
     j["type"] = "TEXT_MESSAGE";
     j["prompt"] = "Wrong type";
-    
-    EXPECT_THROW({
-        TextPrompt::fromJson(j.dump());
-    }, MessageParseException);
+
+    EXPECT_THROW({ TextPrompt::fromJson(j.dump()); }, MessageParseException);
 }
 
 // Test empty prompt
 TEST_F(TextPromptTest, EmptyPromptIsValid) {
     TextPrompt msg("");
     EXPECT_EQ(msg.getPrompt(), "");
-    
+
     std::string jsonStr = msg.toJson();
     TextPrompt reconstructed = TextPrompt::fromJson(jsonStr);
     EXPECT_EQ(reconstructed.getPrompt(), "");
@@ -173,10 +167,10 @@ TEST_F(TextPromptTest, ConversionFromGenericMessageWithTimeout) {
     j["type"] = "TEXT_PROMPT";
     j["prompt"] = "Via generic";
     j["timeout"] = 10;
-    
+
     GenericMessage generic = GenericMessage::fromJson(j.dump());
     EXPECT_EQ(generic.getType(), MessageType::TEXT_PROMPT);
-    
+
     TextPrompt msg = generic.toTextPrompt();
     EXPECT_EQ(msg.getPrompt(), "Via generic");
     EXPECT_EQ(msg.getTimeout(), 10);
@@ -187,10 +181,10 @@ TEST_F(TextPromptTest, ConversionFromGenericMessageNoTimeout) {
     json j;
     j["type"] = "TEXT_PROMPT";
     j["prompt"] = "Via generic no timeout";
-    
+
     GenericMessage generic = GenericMessage::fromJson(j.dump());
     EXPECT_EQ(generic.getType(), MessageType::TEXT_PROMPT);
-    
+
     TextPrompt msg = generic.toTextPrompt();
     EXPECT_EQ(msg.getPrompt(), "Via generic no timeout");
     EXPECT_EQ(msg.getTimeout(), -1);
@@ -200,7 +194,7 @@ TEST_F(TextPromptTest, ConversionFromGenericMessageNoTimeout) {
 TEST_F(TextPromptTest, ZeroTimeout) {
     TextPrompt msg("Hurry!", 0);
     EXPECT_EQ(msg.getTimeout(), 0);
-    
+
     std::string jsonStr = msg.toJson();
     TextPrompt reconstructed = TextPrompt::fromJson(jsonStr);
     EXPECT_EQ(reconstructed.getTimeout(), 0);
@@ -210,7 +204,7 @@ TEST_F(TextPromptTest, ZeroTimeout) {
 TEST_F(TextPromptTest, LargeTimeout) {
     TextPrompt msg("Take your time", 999999);
     EXPECT_EQ(msg.getTimeout(), 999999);
-    
+
     std::string jsonStr = msg.toJson();
     TextPrompt reconstructed = TextPrompt::fromJson(jsonStr);
     EXPECT_EQ(reconstructed.getTimeout(), 999999);
@@ -220,21 +214,22 @@ TEST_F(TextPromptTest, LargeTimeout) {
 TEST_F(TextPromptTest, SpecialCharactersInPrompt) {
     std::string specialPrompt = "Enter: \"quoted\", 'apostrophe', \\backslash, \ttab, \nnewline";
     TextPrompt msg(specialPrompt, 5);
-    
+
     std::string jsonStr = msg.toJson();
     TextPrompt reconstructed = TextPrompt::fromJson(jsonStr);
-    
+
     EXPECT_EQ(reconstructed.getPrompt(), specialPrompt);
 }
 
 // Test multiline prompt
 TEST_F(TextPromptTest, MultilinePrompt) {
-    std::string multilinePrompt = "Please enter your response:\nYou have limited time.\nMake it count!";
+    std::string multilinePrompt =
+        "Please enter your response:\nYou have limited time.\nMake it count!";
     TextPrompt msg(multilinePrompt, 30);
-    
+
     std::string jsonStr = msg.toJson();
     TextPrompt reconstructed = TextPrompt::fromJson(jsonStr);
-    
+
     EXPECT_EQ(reconstructed.getPrompt(), multilinePrompt);
 }
 
@@ -243,10 +238,8 @@ TEST_F(TextPromptTest, GenericMessageWrongTypeConversion) {
     json j;
     j["type"] = "TEXT_MESSAGE";
     j["message"] = "This is a broadcast";
-    
+
     GenericMessage generic = GenericMessage::fromJson(j.dump());
-    
-    EXPECT_THROW({
-        generic.toTextPrompt();
-    }, MessageTypeException);
+
+    EXPECT_THROW({ generic.toTextPrompt(); }, MessageTypeException);
 }

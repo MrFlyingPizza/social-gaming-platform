@@ -1,8 +1,9 @@
 #pragma once
 
-#include "Message.h"
 #include <string>
 #include <string_view>
+
+#include "Message.h"
 
 namespace networking {
 
@@ -11,7 +12,7 @@ namespace networking {
  * Creating a game should automatically join it as well.
  * This is sent from server to client.
  * gameId is a size_t field, as specified by game.h
- * 
+ *
  * JSON format:
  * {
  *   "type": "JOINED_GAME",
@@ -19,18 +20,22 @@ namespace networking {
  * }
  */
 class JoinedGame : public Message {
-public:
+  public:
     JoinedGame(size_t gameId);
-    
+
     static JoinedGame fromJson(std::string_view json);
 
     std::string toJson() const override;
-    
-    MessageType getType() const override { return MessageType::JOINED_GAME; }
 
-    size_t getGameId() const { return gameId_; }
+    MessageType getType() const override {
+        return MessageType::JOINED_GAME;
+    }
 
-private:
+    size_t getGameId() const {
+        return gameId_;
+    }
+
+  private:
     size_t gameId_;
 };
 

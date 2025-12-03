@@ -1,13 +1,15 @@
 #include <gtest/gtest.h>
-#include "RangeInput.h"
-#include "GenericMessage.h"
+
 #include <nlohmann/json.hpp>
+
+#include "GenericMessage.h"
+#include "RangeInput.h"
 
 using namespace networking;
 using json = nlohmann::json;
 
 class RangeInputTest : public ::testing::Test {
-protected:
+  protected:
     void SetUp() override {}
     void TearDown() override {}
 };
@@ -15,7 +17,7 @@ protected:
 // Test constructor
 TEST_F(RangeInputTest, ConstructWithValidData) {
     RangeInput msg(7);
-    
+
     EXPECT_EQ(msg.getType(), MessageType::RANGE_INPUT);
     EXPECT_EQ(msg.getValue(), 7);
 }
@@ -24,7 +26,7 @@ TEST_F(RangeInputTest, ConstructWithValidData) {
 TEST_F(RangeInputTest, ToJsonProducesValidJson) {
     RangeInput msg(42);
     std::string jsonStr = msg.toJson();
-    
+
     json j = json::parse(jsonStr);
     EXPECT_EQ(j["type"].get<std::string>(), "RANGE_INPUT");
     EXPECT_EQ(j["value"].get<int>(), 42);
@@ -35,9 +37,9 @@ TEST_F(RangeInputTest, FromJsonWithStringFields) {
     json j;
     j["type"] = "RANGE_INPUT";
     j["value"] = 10;
-    
+
     RangeInput msg = RangeInput::fromJson(j.dump());
-    
+
     EXPECT_EQ(msg.getType(), MessageType::RANGE_INPUT);
     EXPECT_EQ(msg.getValue(), 10);
 }
@@ -47,9 +49,9 @@ TEST_F(RangeInputTest, FromJsonWithIntegerFields) {
     json j;
     j["type"] = static_cast<int>(MessageType::RANGE_INPUT);
     j["value"] = 5;
-    
+
     RangeInput msg = RangeInput::fromJson(j.dump());
-    
+
     EXPECT_EQ(msg.getType(), MessageType::RANGE_INPUT);
     EXPECT_EQ(msg.getValue(), 5);
 }
@@ -59,7 +61,7 @@ TEST_F(RangeInputTest, RoundTripSerializationDeserialization) {
     RangeInput original(25);
     std::string jsonStr = original.toJson();
     RangeInput reconstructed = RangeInput::fromJson(jsonStr);
-    
+
     EXPECT_EQ(reconstructed.getType(), original.getType());
     EXPECT_EQ(reconstructed.getValue(), original.getValue());
 }
@@ -68,20 +70,16 @@ TEST_F(RangeInputTest, RoundTripSerializationDeserialization) {
 TEST_F(RangeInputTest, FromJsonMissingTypeThrows) {
     json j;
     j["value"] = 5;
-    
-    EXPECT_THROW({
-        RangeInput::fromJson(j.dump());
-    }, MessageParseException);
+
+    EXPECT_THROW({ RangeInput::fromJson(j.dump()); }, MessageParseException);
 }
 
 // Test missing value field
 TEST_F(RangeInputTest, FromJsonMissingValueThrows) {
     json j;
     j["type"] = "RANGE_INPUT";
-    
-    EXPECT_THROW({
-        RangeInput::fromJson(j.dump());
-    }, MessageParseException);
+
+    EXPECT_THROW({ RangeInput::fromJson(j.dump()); }, MessageParseException);
 }
 
 // Test value field wrong type
@@ -89,10 +87,8 @@ TEST_F(RangeInputTest, FromJsonValueNotIntThrows) {
     json j;
     j["type"] = "RANGE_INPUT";
     j["value"] = "ten";
-    
-    EXPECT_THROW({
-        RangeInput::fromJson(j.dump());
-    }, MessageParseException);
+
+    EXPECT_THROW({ RangeInput::fromJson(j.dump()); }, MessageParseException);
 }
 
 // Test integration with GenericMessage
@@ -100,10 +96,10 @@ TEST_F(RangeInputTest, ConversionFromGenericMessage) {
     json j;
     j["type"] = "RANGE_INPUT";
     j["value"] = 99;
-    
+
     GenericMessage generic = GenericMessage::fromJson(j.dump());
     EXPECT_EQ(generic.getType(), MessageType::RANGE_INPUT);
-    
+
     RangeInput msg = generic.toRangeInput();
     EXPECT_EQ(msg.getValue(), 99);
 }
