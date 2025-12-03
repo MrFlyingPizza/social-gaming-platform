@@ -116,19 +116,15 @@ TEST_F(MockScopeTest, ParentEmptyChildRunsRules) {
     MockScope parent(*game, game->interpreter());
     parent.setNumberOfTestRules(0);
 
-    // Create a single child with 3 rules
     auto child = std::make_unique<MockScope>(*game, &parent, game->interpreter());
     child->setNumberOfTestRules(3);
 
     MockScope* childPtr = child.get();
 
-    // Insert into parent's child map
     parent.getChildScopesMap().emplace("child", std::move(child));
 
-    // Run until all scopes finish
     runToCompletion(parent);
 
-    // Assertions
     EXPECT_TRUE(childPtr->isFinished());
     EXPECT_TRUE(parent.isFinished());
 
