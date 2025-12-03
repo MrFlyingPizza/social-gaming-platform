@@ -40,10 +40,10 @@ class Scope {
 
   private:
     game::Game& gameRef;  // reference to the main game object // stack of rules to be executed
+    Scope* parentScope = nullptr;  // pointer to the parent scope (nullptr for global scope)
     interpreter::Interpreter interpreter;
     std::unordered_map<std::string, std::unique_ptr<Scope>> childScopes;
-    GameContext scopeVariables;    // variables specific to this scope
-    Scope* parentScope = nullptr;  // pointer to the parent scope (nullptr for global scope)
-    bool finished = false;         // indicates if this scope has finished executing all its rules
+    GameContext scopeVariables;  // variables specific to this scope
+    bool finished = false;       // indicates if this scope has finished executing all its rules
 };
 }  // namespace scope
