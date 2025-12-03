@@ -1,10 +1,11 @@
 #pragma once
 #include <iostream>
-#include <memory>
+#include <memory> 
 #include <unordered_map>
 #include <optional>
 #include <vector>
 #include <variant>
+#include "Utils/AttributeKeys.h"
 /*
     Used to help parse expression strings into expression objects
 */
@@ -21,9 +22,9 @@ namespace parser {
         Expression(Kind k) : node(std::move(k)) {}
     };
     //helpers for implementation later in evaluator or in parseRules
-    std::string actionKeywordToString(int keyword);
-    std::string identKeywordToString(int keyword);
-    std::string operatorToString(int op);
+    std::string actionKeywordToString(ActionKeyword keyword);
+    std::string identKeywordToString(IdentifierKeyword keyword);
+    std::string operatorToString(Operator op);
     std::optional<ActionKeyword> stringToActionKeyword(const std::string& s);
     std::optional<Operator> stringToOperator(std::string opType);
     std::optional<IdentifierKeyword> stringToIdentKeyword(const std::string& s);

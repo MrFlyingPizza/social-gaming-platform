@@ -140,10 +140,10 @@ void printExpr(parser::Expression expr, int indent) {
     std::visit([pad](auto&& node) {
         using T = std::decay_t<decltype(node)>;
         if constexpr (std::is_same_v<T, parser::ActionKeyword>) {
-            std::cout << pad << "  ActionKeyword: " << parser::actionKeywordToString(static_cast<int>(node)) << "\n";
+            std::cout << pad << "  ActionKeyword: " << parser::actionKeywordToString(node) << "\n";
         } 
         else if constexpr (std::is_same_v<T, parser::IdentifierKeyword>) {
-            std::cout << pad << "  IdentifierKeyword: " << parser::identKeywordToString(static_cast<int>(node)) << "\n";
+            std::cout << pad << "  IdentifierKeyword: " << parser::identKeywordToString(node) << "\n";
         }
         else if constexpr (std::is_same_v<T, parser::VariableName>) {
             std::cout << pad << "  Variable: " << node.name << "\n";
@@ -160,7 +160,7 @@ void printExpr(parser::Expression expr, int indent) {
             std::cout << pad << "  Int literal: " << node << "\n";
         }
         else if constexpr (std::is_same_v<T, parser::Operator>) {
-            std::cout << pad << "  Operator: " << parser::operatorToString(static_cast<int>(node)) << "\n";
+            std::cout << pad << "  Operator: " << parser::operatorToString(node) << "\n";
         }
     }, expr.node); // visit the node inside each expression
 }
