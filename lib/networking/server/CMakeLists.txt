@@ -17,11 +17,10 @@ target_include_directories(networking
 find_package(Boost 1.72 REQUIRED)
 
 target_link_libraries(networking
-  PRIVATE
+  PUBLIC
     Boost::boost
     session
     lobby
-    messages
     sg_logic
 )
 
@@ -30,19 +29,6 @@ install(TARGETS networking
 )
 
 # ================== Tests ==================
-
-# SessionId Test
-add_executable(sessionIdTest
-  test/SessionIdTest.cpp
-)
-
-target_link_libraries(sessionIdTest
-  PRIVATE
-    networking
-    gtest_main
-)
-
-add_test(SessionIdTest sessionIdTest)
 
 # Server Test
 add_executable(serverTest

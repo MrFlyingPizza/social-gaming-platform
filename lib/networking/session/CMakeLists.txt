@@ -17,7 +17,8 @@ find_package(Boost 1.72 REQUIRED)
 target_link_libraries(session
   PRIVATE
     Boost::boost
-    sg_parser
+    messages
+    sg_logic
 )
 
 install(TARGETS session

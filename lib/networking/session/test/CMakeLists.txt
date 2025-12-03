@@ -14,19 +14,4 @@ target_link_libraries(sessionIdTest
     gtest_main
 )
 
-#
-# Session Message Parser
-#
-
-add_executable(sessionMessageParserTest
-  SessionMessageParserTest.cpp
-)
-
-target_link_libraries(sessionMessageParserTest
-  PRIVATE
-    session
-    gtest_main
-)
-
 add_test(SessionIdTest sessionIdTest)
-add_test(SessionMessageParserTest sessionMessageParserTest)

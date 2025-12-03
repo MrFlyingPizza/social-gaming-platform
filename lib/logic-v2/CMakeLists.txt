@@ -59,22 +59,6 @@ target_link_libraries(sg_logic PUBLIC
     tree-sitter-socialgaming
 )
 
-add_executable(game_test
-  ../../tools/logic-v2/src/GameDemo.cpp
-)
-
-target_include_directories(game_test
-  PUBLIC
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-    $<INSTALL_INTERFACE:include>
-)
-
-target_link_libraries(game_test
-  PRIVATE
-   game  
-)
-
-
 
 #add_executable(demo tools/logic/src/demo.cpp)
 #target_link_libraries(demo PRIVATE sg_parser)
